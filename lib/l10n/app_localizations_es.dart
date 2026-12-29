@@ -1,0 +1,261 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Creador de árbol familiar';
+
+  @override
+  String get myFamilies => 'Mis familias';
+
+  @override
+  String get newFamily => 'Nueva familia';
+
+  @override
+  String get familyName => 'Nombre de la familia';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get rename => 'Renombrar';
+
+  @override
+  String get members => 'Miembros';
+
+  @override
+  String get generations => 'Generaciones';
+
+  @override
+  String get tree => 'Árbol';
+
+  @override
+  String get statistics => 'Estadísticas';
+
+  @override
+  String get searchMembers => 'Buscar miembros';
+
+  @override
+  String get addMember => 'Añadir miembro';
+
+  @override
+  String get editMember => 'Editar miembro';
+
+  @override
+  String get name => 'Nombre';
+
+  @override
+  String get gender => 'Género';
+
+  @override
+  String get male => 'Masculino';
+
+  @override
+  String get female => 'Femenino';
+
+  @override
+  String get other => 'Otro';
+
+  @override
+  String get birthDate => 'Fecha de nacimiento';
+
+  @override
+  String get deathDate => 'Fecha de fallecimiento';
+
+  @override
+  String get notes => 'Notas';
+
+  @override
+  String get father => 'Padre';
+
+  @override
+  String get mother => 'Madre';
+
+  @override
+  String get spouse => 'Cónyuge';
+
+  @override
+  String get children => 'Hijos';
+
+  @override
+  String get siblings => 'Hermanos';
+
+  @override
+  String get parents => 'Padres';
+
+  @override
+  String get none => 'Ninguno';
+
+  @override
+  String get notSet => 'Sin definir';
+
+  @override
+  String get clear => 'Borrar';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get light => 'Claro';
+
+  @override
+  String get dark => 'Oscuro';
+
+  @override
+  String get system => 'Sistema';
+
+  @override
+  String get apiBaseUrl => 'URL base de la API';
+
+  @override
+  String get apiHint => 'Déjalo vacío para el modo local sin conexión';
+
+  @override
+  String get offlineMode => 'Modo local sin conexión';
+
+  @override
+  String get syncPush => 'Enviar al servidor';
+
+  @override
+  String get syncPull => 'Traer del servidor';
+
+  @override
+  String get syncSuccess => 'Sincronización completada';
+
+  @override
+  String get syncFailed =>
+      'La sincronización falló. Revisa la URL y la conexión.';
+
+  @override
+  String get exportJson => 'Exportar JSON';
+
+  @override
+  String get importJson => 'Importar JSON';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get copied => 'Copiado al portapapeles';
+
+  @override
+  String get pasteJsonHere => 'Pega el JSON aquí';
+
+  @override
+  String get import => 'Importar';
+
+  @override
+  String get invalidJson => 'JSON no válido';
+
+  @override
+  String get deleteFamilyTitle => '¿Eliminar familia?';
+
+  @override
+  String get deleteMemberTitle => '¿Eliminar miembro?';
+
+  @override
+  String deleteConfirm(String name) {
+    return '\"$name\" se eliminará permanentemente.';
+  }
+
+  @override
+  String get noFamilies => 'Aún no hay familias. Crea tu primera familia.';
+
+  @override
+  String get noMembers => 'Aún no hay miembros. Añade el primero.';
+
+  @override
+  String get noResults => 'Sin miembros coincidentes';
+
+  @override
+  String get demoFamily => 'Familia de demostración';
+
+  @override
+  String get totalMembers => 'Miembros totales';
+
+  @override
+  String get totalGenerations => 'Generaciones totales';
+
+  @override
+  String get living => 'Vivos';
+
+  @override
+  String get deceased => 'Fallecidos';
+
+  @override
+  String get born => 'Nacimiento';
+
+  @override
+  String get died => 'Fallecimiento';
+
+  @override
+  String ageYears(int age) {
+    return '$age años';
+  }
+
+  @override
+  String get unknown => 'Desconocido';
+
+  @override
+  String memberCount(int count) {
+    return '$count miembros';
+  }
+
+  @override
+  String generationCount(int count) {
+    return '$count generaciones';
+  }
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get details => 'Detalles';
+
+  @override
+  String get oldestMember => 'Miembro de mayor edad';
+
+  @override
+  String get youngestMember => 'Miembro más joven';
+
+  @override
+  String get importSuccess => 'Importación completada';
+
+  @override
+  String get required => 'Este campo es obligatorio';
+
+  @override
+  String get apiEmail => 'Correo de la API (opcional)';
+
+  @override
+  String get apiPassword => 'Contraseña de la API (opcional)';
+
+  @override
+  String get panZoomHint =>
+      'Arrastra para moverte, pellizca para acercar. Toca una persona para ver detalles.';
+}

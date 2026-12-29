@@ -1,0 +1,111 @@
+{
+  "@@locale": "en",
+  "appTitle": "Family Tree Builder",
+  "myFamilies": "My Families",
+  "newFamily": "New Family",
+  "familyName": "Family name",
+  "create": "Create",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "rename": "Rename",
+  "members": "Members",
+  "generations": "Generations",
+  "tree": "Tree",
+  "statistics": "Statistics",
+  "searchMembers": "Search members",
+  "addMember": "Add Member",
+  "editMember": "Edit Member",
+  "name": "Name",
+  "gender": "Gender",
+  "male": "Male",
+  "female": "Female",
+  "other": "Other",
+  "birthDate": "Birth date",
+  "deathDate": "Death date",
+  "notes": "Notes",
+  "father": "Father",
+  "mother": "Mother",
+  "spouse": "Spouse",
+  "children": "Children",
+  "siblings": "Siblings",
+  "parents": "Parents",
+  "none": "None",
+  "notSet": "Not set",
+  "clear": "Clear",
+  "language": "Language",
+  "settings": "Settings",
+  "theme": "Theme",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "apiBaseUrl": "API base URL",
+  "apiHint": "Leave empty for offline local mode",
+  "offlineMode": "Offline local mode",
+  "syncPush": "Push to server",
+  "syncPull": "Pull from server",
+  "syncSuccess": "Sync completed",
+  "syncFailed": "Sync failed. Check the URL and connection.",
+  "exportJson": "Export JSON",
+  "importJson": "Import JSON",
+  "copy": "Copy",
+  "copied": "Copied to clipboard",
+  "pasteJsonHere": "Paste JSON here",
+  "import": "Import",
+  "invalidJson": "Invalid JSON",
+  "deleteFamilyTitle": "Delete family?",
+  "deleteMemberTitle": "Delete member?",
+  "deleteConfirm": "\"{name}\" will be permanently deleted.",
+  "@deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noFamilies": "No families yet. Create your first family.",
+  "noMembers": "No members yet. Add the first member.",
+  "noResults": "No matching members",
+  "demoFamily": "Demo Family",
+  "totalMembers": "Total members",
+  "totalGenerations": "Total generations",
+  "living": "Living",
+  "deceased": "Deceased",
+  "born": "Born",
+  "died": "Died",
+  "ageYears": "{age} years old",
+  "@ageYears": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "unknown": "Unknown",
+  "memberCount": "{count} members",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generationCount": "{count} generations",
+  "@generationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "close": "Close",
+  "details": "Details",
+  "oldestMember": "Oldest member",
+  "youngestMember": "Youngest member",
+  "importSuccess": "Import completed",
+  "required": "This field is required",
+  "apiEmail": "API email (optional)",
+  "apiPassword": "API password (optional)",
+  "panZoomHint": "Drag to pan, pinch or scroll to zoom. Tap a person for details."
+}
