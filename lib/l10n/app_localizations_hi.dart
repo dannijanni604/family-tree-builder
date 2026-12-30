@@ -445,7 +445,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String turningYears(int years) {
-    return '$years वर्ष के होंगे';
+    return '$years साल के हो रहे हैं';
   }
 
   @override
@@ -807,4 +807,175 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get today => 'आज';
+
+  @override
+  String get photoAlbums => 'फोटो एल्बम';
+
+  @override
+  String get albumsSubtitle =>
+      'एक रिश्तेदार अपलोड करे, सब देख और डाउनलोड कर सकते हैं';
+
+  @override
+  String get newAlbum => 'नया एल्बम';
+
+  @override
+  String get albumTitle => 'एल्बम शीर्षक';
+
+  @override
+  String get albumDescription => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get noAlbumsYet => 'अभी कोई एल्बम नहीं। पहला पारिवारिक एल्बम बनाएं।';
+
+  @override
+  String photosCount(int count) {
+    return '$count फोटो';
+  }
+
+  @override
+  String get addPhotos => 'फोटो जोड़ें';
+
+  @override
+  String get uploadPhotos => 'फोटो अपलोड करें';
+
+  @override
+  String get captionOptional => 'कैप्शन (वैकल्पिक)';
+
+  @override
+  String get downloadPhoto => 'डाउनलोड';
+
+  @override
+  String get deletePhoto => 'फोटो हटाएं';
+
+  @override
+  String get deleteAlbum => 'एल्बम हटाएं';
+
+  @override
+  String get editAlbum => 'एल्बम बदलें';
+
+  @override
+  String get albumVisibility => 'यह एल्बम कौन देख सकता है';
+
+  @override
+  String get visibilityFamily => 'पूरा परिवार';
+
+  @override
+  String get visibilityEditors => 'केवल संपादक';
+
+  @override
+  String uploadedBy(String name) {
+    return '$name ने अपलोड किया';
+  }
+
+  @override
+  String get photoSaved => 'फोटो सहेजने/साझा करने के लिए तैयार है';
+
+  @override
+  String get notifications => 'सूचनाएं';
+
+  @override
+  String get noNotifications => 'अभी कोई सूचना नहीं';
+
+  @override
+  String get markAllRead => 'सभी पढ़ा हुआ करें';
+
+  @override
+  String birthdayIn(int days) {
+    return 'जन्मदिन $days दिन में';
+  }
+
+  @override
+  String get birthdayToday => 'आज जन्मदिन है';
+
+  @override
+  String anniversaryIn(int days) {
+    return 'शादी की सालगिरह $days दिन में';
+  }
+
+  @override
+  String get anniversaryToday => 'आज शादी की सालगिरह है';
+
+  @override
+  String remembranceIn(int days) {
+    return 'पुण्यतिथि $days दिन में';
+  }
+
+  @override
+  String get remembranceToday => 'आज पुण्यतिथि है';
+
+  @override
+  String yearsTogether(int years) {
+    return 'साथ $years साल';
+  }
+
+  @override
+  String newMemberJoined(String name) {
+    return '$name परिवार में शामिल हुए';
+  }
+
+  @override
+  String linkRequestReceived(String name) {
+    return '$name से रिश्तेदार लिंक अनुरोध';
+  }
+
+  @override
+  String albumPhotoAdded(String album) {
+    return '$album में नई फोटो';
+  }
+
+  @override
+  String get notificationSettings => 'सूचना सेटिंग';
+
+  @override
+  String get notifyBirthdays => 'जन्मदिन अनुस्मारक';
+
+  @override
+  String get notifyAnniversaries => 'सालगिरह अनुस्मारक';
+
+  @override
+  String get notifyRemembrances => 'पुण्यतिथि अनुस्मारक';
+
+  @override
+  String get notifyFamilyActivity => 'पारिवारिक गतिविधि';
+
+  @override
+  String remindDaysBefore(int days) {
+    return '$days दिन पहले याद दिलाएं';
+  }
+
+  @override
+  String get syncStatus => 'सिंक';
+
+  @override
+  String get syncLocalOnly => 'इस डिवाइस पर सहेजा गया';
+
+  @override
+  String syncPending(int count) {
+    return '$count बदलाव सिंक की प्रतीक्षा में';
+  }
+
+  @override
+  String get syncSyncing => 'सिंक हो रहा है…';
+
+  @override
+  String get syncSynced => 'सभी बदलाव सिंक हो गए';
+
+  @override
+  String get syncError => 'सिंक विफल — फिर प्रयास होगा';
+
+  @override
+  String get syncNow => 'अभी सिंक करें';
+
+  @override
+  String lastSynced(String time) {
+    return 'अंतिम सिंक $time';
+  }
+
+  @override
+  String get offlineSaved => 'ऑफ़लाइन सहेजा गया, ऑनलाइन होने पर सिंक होगा';
+
+  @override
+  String conflictsResolved(int count) {
+    return '$count टकराव सुलझे (नया बदलाव रखा गया)';
+  }
 }

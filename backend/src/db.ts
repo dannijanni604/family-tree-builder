@@ -199,6 +199,32 @@ export function openDb(dbPath: string): Db {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_shares_one_user ON shares(user_id) WHERE user_id IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS idx_members_one_linked_user ON members(linked_user_id) WHERE linked_user_id IS NOT NULL;
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS albums (
+      id TEXT PRIMARY KEY, tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+      visibility TEXT NOT NULL DEFAULT 'family' CHECK (visibility IN ('family','editors')),
+      created_by TEXT NOT NULL DEFAULT '', created_by_user TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS album_photos (
+      id TEXT PRIMARY KEY, album_id TEXT NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
+      tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      caption TEXT NOT NULL DEFAULT '', uploaded_by TEXT NOT NULL DEFAULT '',
+      uploaded_by_user TEXT, mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+      data BLOB, url TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_albums_tree ON albums(tree_id);
+    CREATE INDEX IF NOT EXISTS idx_album_photos_album ON album_photos(album_id, created_at);
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      tree_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
+      body TEXT NOT NULL DEFAULT '', member_id TEXT, member_name TEXT NOT NULL DEFAULT '',
+      read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read, created_at);
+    CREATE TABLE IF NOT EXISTS tombstones (
+      tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      entity_id TEXT NOT NULL, deleted_at TEXT NOT NULL,
+      PRIMARY KEY (tree_id, entity_id));
+  `);
   db.exec("PRAGMA foreign_keys = ON");
   return db;
 }

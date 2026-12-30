@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'enhancements.dart';
 import 'matching.dart';
+import 'notifications_sync.dart';
 import 'models.dart';
 import 'services/api_client.dart';
 import 'services/photo_service.dart';
@@ -39,6 +40,10 @@ class AppState extends ChangeNotifier {
   static const _kApiToken = 'ftb.apiToken';
   static const _kMatchDecisions = 'ftb.matchDecisions.v1';
   static const _kOnboarding = 'ftb.onboardingSeen.v1';
+  static const _kNotifications = 'ftb.notifications.v1';
+  static const _kNotifPrefs = 'ftb.notificationPrefs.v1';
+  static const _kSyncQueue = 'ftb.syncQueue.v1';
+  static const _kLastSync = 'ftb.lastSyncAt.v1';
 
   static const supportedLocales = [
     Locale('en'),
@@ -67,6 +72,14 @@ class AppState extends ChangeNotifier {
   /// Recommendation key -> 'accepted' | 'dismissed' (persisted).
   Map<String, String> matchDecisions = {};
   bool onboardingSeen = false;
+  List<AppNotification> notifications = [];
+  NotificationPrefs notificationPrefs = NotificationPrefs();
+  List<SyncOp> syncQueue = [];
+  SyncStatus syncStatus = SyncStatus.localOnly;
+  DateTime? lastSyncAt;
+  int lastConflictsResolved = 0;
+  int get unreadNotifications => notifications.where((n) => !n.read).length;
+  int get pendingSyncCount => syncQueue.length;
 
   late SharedPreferences _prefs;
 
@@ -120,6 +133,29 @@ class AppState extends ChangeNotifier {
       await state._persistTrees();
     }
     state._enforceSingleClaim();
+    try {
+      final rawN = p.getString(_kNotifications);
+      if (rawN != null) {
+        state.notifications = [
+          for (final n in jsonDecode(rawN) as List)
+            if (n is Map) AppNotification.fromJson(Map<String,dynamic>.from(n)),
+        ];
+      }
+      final rawP = p.getString(_kNotifPrefs);
+      if (rawP != null) state.notificationPrefs = NotificationPrefs.fromJson(Map<String,dynamic>.from(jsonDecode(rawP) as Map));
+      final rawQ = p.getString(_kSyncQueue);
+      if (rawQ != null) {
+        state.syncQueue = [
+          for (final o in jsonDecode(rawQ) as List)
+            if (o is Map) SyncOp.fromJson(Map<String,dynamic>.from(o)),
+        ];
+      }
+      state.lastSyncAt = DateTime.tryParse(p.getString(_kLastSync) ?? '');
+    } catch (_) {}
+    state.syncStatus = !state.syncConfigured
+        ? SyncStatus.localOnly
+        : (state.syncQueue.isEmpty ? SyncStatus.synced : SyncStatus.pending);
+    state.refreshReminderNotifications();
     state.ready = true;
     return state;
   }
@@ -153,9 +189,28 @@ class AppState extends ChangeNotifier {
     jsonEncode(trees.map((t) => t.toJson()).toList()),
   );
 
-  Future<void> _save() async {
+  Future<void> _save({bool queueSync = true}) async {
+    final tree = myFamily;
+    if (tree != null) tree.updatedAt = DateTime.now();
     await _persistTrees();
+    if (queueSync && tree != null) await _enqueue('upsert_tree', tree.id);
     notifyListeners();
+  }
+
+  Future<void> _persistSyncQueue() => _prefs.setString(
+      _kSyncQueue, jsonEncode(syncQueue.map((o) => o.toJson()).toList()));
+  Future<void> _persistNotifications() => _prefs.setString(
+      _kNotifications, jsonEncode(notifications.map((n) => n.toJson()).toList()));
+
+  /// Queue an offline change (coalesced per type+entity). Works with
+  /// no server configured too — ops wait until sync is set up/online.
+  Future<void> _enqueue(String type, String treeId, [String entityId = '']) async {
+    syncQueue.removeWhere((o) => o.type == type && o.entityId == entityId && o.treeId == treeId);
+    syncQueue.add(SyncOp(id: newId(), type: type, treeId: treeId, entityId: entityId));
+    if (syncConfigured && syncStatus != SyncStatus.syncing) {
+      syncStatus = SyncStatus.pending;
+    }
+    await _persistSyncQueue();
   }
 
   FamilyTree? treeById(String id) {
@@ -235,6 +290,8 @@ class AppState extends ChangeNotifier {
   /// with the user first.
   Future<void> leaveFamily() async {
     trees = [];
+    notifications = [];
+    syncQueue = [];
     matchDecisions = {};
     await _prefs.setString(_kMatchDecisions, '{}');
     await _save();
@@ -274,7 +331,15 @@ class AppState extends ChangeNotifier {
         if (m.id != member.id) m.claimedByMe = false;
       }
     }
+    final isNew = tree.byId(member.id) == null;
+    member.updatedAt = DateTime.now();
     tree.upsertMember(member);
+    if (isNew && !member.claimedByMe) {
+      _addNotification(AppNotification(
+        id: 'new_member:${member.id}', kind: NotificationKind.newMember,
+        title: member.name, memberId: member.id, memberName: member.name));
+    }
+    refreshReminderNotifications();
     await _save();
   }
 
@@ -322,6 +387,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteMember(FamilyTree tree, String memberId) async {
     tree.removeMember(memberId);
+    tree.tombstones[memberId] = DateTime.now().toIso8601String();
+    await _enqueue('delete_member', tree.id, memberId);
     await _save();
   }
 
@@ -551,17 +618,218 @@ class AppState extends ChangeNotifier {
     await _prefs.setString(_kApiToken, apiToken!);
   }
 
-  /// Push every local tree to the configured backend.
-  Future<void> syncPush({String email = '', String password = ''}) async {
-    await _maybeLogin(email, password);
-    await _api.pushAll(trees);
+  // ---- albums ----
+  Future<PhotoAlbum> createAlbum(FamilyTree tree,
+      {required String title, String description = '',
+      String visibility = 'family'}) async {
+    final album = PhotoAlbum(id: newId(), title: title.trim(),
+        description: description.trim(), visibility: visibility,
+        createdBy: myProfile?.name ?? '', createdAt: DateTime.now(),
+        updatedAt: DateTime.now());
+    tree.albums.add(album);
+    await _enqueue('upsert_album', tree.id, album.id);
+    await _save();
+    return album;
   }
 
-  /// Pull trees from the backend and merge them by id.
+  Future<void> updateAlbum(FamilyTree tree, PhotoAlbum album,
+      {String? title, String? description, String? visibility}) async {
+    if (title != null) album.title = title.trim();
+    if (description != null) album.description = description.trim();
+    if (visibility != null) album.visibility = visibility;
+    album.updatedAt = DateTime.now();
+    await _enqueue('upsert_album', tree.id, album.id);
+    await _save();
+  }
+
+  Future<void> deleteAlbum(FamilyTree tree, String albumId) async {
+    tree.albums.removeWhere((a) => a.id == albumId);
+    tree.tombstones[albumId] = DateTime.now().toIso8601String();
+    await _enqueue('delete_album', tree.id, albumId);
+    await _save();
+  }
+
+  /// Add uploaded photos (data URIs offline, server URLs when the
+  /// upload succeeded). Everyone in the family can view/download.
+  Future<void> addAlbumPhotos(FamilyTree tree, PhotoAlbum album,
+      List<({String url, String caption})> photos) async {
+    for (final p in photos) {
+      album.photos.add(AlbumPhoto(id: newId(), url: p.url,
+          caption: p.caption, uploadedBy: myProfile?.name ?? '',
+          createdAt: DateTime.now(), updatedAt: DateTime.now()));
+    }
+    album.updatedAt = DateTime.now();
+    if (photos.isNotEmpty) {
+      _addNotification(AppNotification(
+          id: 'album_photo:${album.id}:${DateTime.now().millisecondsSinceEpoch}',
+          kind: NotificationKind.albumPhoto, title: album.title,
+          memberName: album.title));
+    }
+    await _enqueue('upload_album_photo', tree.id, album.id);
+    await _save();
+  }
+
+  Future<void> deleteAlbumPhoto(
+      FamilyTree tree, PhotoAlbum album, String photoId) async {
+    album.photos.removeWhere((p) => p.id == photoId);
+    album.updatedAt = DateTime.now();
+    tree.tombstones[photoId] = DateTime.now().toIso8601String();
+    await _enqueue('delete_album_photo', tree.id, photoId);
+    await _save();
+  }
+
+  // ---- notifications ----
+  void _addNotification(AppNotification n) {
+    if (!notificationPrefs.allows(n.kind)) return;
+    if (notifications.any((x) => x.id == n.id)) return;
+    notifications.insert(0, n);
+    if (notifications.length > 200) notifications.length = 200;
+    _persistNotifications();
+  }
+
+  /// Regenerate birthday/anniversary/remembrance notifications inside
+  /// the lead window; stale reminder entries are replaced, event
+  /// notifications (new member, link request, album) are kept.
+  void refreshReminderNotifications({DateTime? now}) {
+    final tree = myFamily;
+    const reminderKinds = {
+      NotificationKind.birthday, NotificationKind.anniversary,
+      NotificationKind.remembrance,
+    };
+    final readIds = notifications.where((n) => n.read).map((n) => n.id).toSet();
+    notifications.removeWhere((n) => reminderKinds.contains(n.kind));
+    if (tree != null) {
+      for (final n in reminderNotifications(tree, notificationPrefs, now: now)) {
+        n.read = readIds.contains(n.id);
+        notifications.add(n);
+      }
+    }
+    notifications.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _persistNotifications();
+  }
+
+  void addLinkRequestNotification(String fromName) {
+    _addNotification(AppNotification(
+        id: 'link_request:$fromName:${DateTime.now().millisecondsSinceEpoch}',
+        kind: NotificationKind.linkRequest, title: fromName,
+        memberName: fromName));
+    notifyListeners();
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    for (final n in notifications) {
+      if (n.id == id) n.read = true;
+    }
+    await _persistNotifications();
+    notifyListeners();
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    for (final n in notifications) {
+      n.read = true;
+    }
+    await _persistNotifications();
+    notifyListeners();
+  }
+
+  Future<void> setNotificationPrefs(NotificationPrefs prefs) async {
+    notificationPrefs = prefs;
+    await _prefs.setString(_kNotifPrefs, jsonEncode(prefs.toJson()));
+    refreshReminderNotifications();
+    notifyListeners();
+  }
+
+  /// Pull server notifications (new member / link request / album)
+  /// when a backend + token are configured; failures are silent.
+  Future<void> refreshServerNotifications() async {
+    if (!syncConfigured || (apiToken?.isEmpty ?? true)) return;
+    try {
+      for (final raw in await api.fetchNotifications()) {
+        _addNotification(AppNotification.fromJson(raw));
+      }
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  // ---- offline sync ----
+  /// Sync now: fetch the server copy, merge last-write-wins (offline
+  /// edits + tombstones included), push the merged family + queued
+  /// album photos, then clear the queue. On failure the queue is kept
+  /// for retry and [syncStatus] shows the error.
+  Future<bool> syncNow({String email = '', String password = ''}) async {
+    final tree = myFamily;
+    if (!syncConfigured || tree == null) {
+      syncStatus = SyncStatus.localOnly;
+      notifyListeners();
+      return false;
+    }
+    syncStatus = SyncStatus.syncing;
+    notifyListeners();
+    try {
+      await _maybeLogin(email, password);
+      var merged = tree;
+      try {
+        final remote = await _api.fetchTree(tree.id);
+        if (remote != null) {
+          final result = mergeTreesLww(tree, remote);
+          merged = result.tree;
+          lastConflictsResolved = result.conflicts;
+        }
+      } catch (_) {
+        // Tree may not exist on the server yet; push creates it.
+      }
+      trees = [merged];
+      _enforceSingleClaim();
+      await _api.pushSync(merged, syncQueue);
+      // Upload any offline album photos still stored as data URIs.
+      for (final album in merged.albums) {
+        for (final photo in album.photos) {
+          if (photo.url.startsWith('data:image/')) {
+            try {
+              photo.url = await _api.uploadAlbumPhoto(
+                  merged.id, album.id, photo);
+              photo.updatedAt = DateTime.now();
+            } catch (_) {
+              // Keep the data URI; next sync retries.
+            }
+          }
+        }
+      }
+      syncQueue = [];
+      await _persistSyncQueue();
+      lastSyncAt = DateTime.now();
+      await _prefs.setString(_kLastSync, lastSyncAt!.toIso8601String());
+      syncStatus = SyncStatus.synced;
+      refreshReminderNotifications();
+      await _persistTrees();
+      await refreshServerNotifications();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      for (final op in syncQueue) {
+        op.attempts++;
+      }
+      await _persistSyncQueue();
+      syncStatus = SyncStatus.error;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> syncPush({String email = '', String password = ''}) async {
+    if (!await syncNow(email: email, password: password)) {
+      throw const ApiException('Sync failed; changes stay queued offline');
+    }
+  }
+
   Future<void> syncPull({String email = '', String password = ''}) async {
     await _maybeLogin(email, password);
     final remote = await _api.fetchTrees();
     await importTrees(remote);
+    lastSyncAt = DateTime.now();
+    await _prefs.setString(_kLastSync, lastSyncAt!.toIso8601String());
+    syncStatus = syncQueue.isEmpty ? SyncStatus.synced : SyncStatus.pending;
+    notifyListeners();
   }
 }
 

@@ -446,7 +446,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String turningYears(int years) {
-    return 'Cumple $years';
+    return 'Cumple $years años';
   }
 
   @override
@@ -808,4 +808,175 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get today => 'Hoy';
+
+  @override
+  String get photoAlbums => 'Álbumes de fotos';
+
+  @override
+  String get albumsSubtitle => 'Un familiar sube, todos pueden ver y descargar';
+
+  @override
+  String get newAlbum => 'Nuevo álbum';
+
+  @override
+  String get albumTitle => 'Título del álbum';
+
+  @override
+  String get albumDescription => 'Descripción (opcional)';
+
+  @override
+  String get noAlbumsYet =>
+      'Aún no hay álbumes. Crea el primer álbum familiar.';
+
+  @override
+  String photosCount(int count) {
+    return '$count fotos';
+  }
+
+  @override
+  String get addPhotos => 'Añadir fotos';
+
+  @override
+  String get uploadPhotos => 'Subir fotos';
+
+  @override
+  String get captionOptional => 'Pie de foto (opcional)';
+
+  @override
+  String get downloadPhoto => 'Descargar';
+
+  @override
+  String get deletePhoto => 'Eliminar foto';
+
+  @override
+  String get deleteAlbum => 'Eliminar álbum';
+
+  @override
+  String get editAlbum => 'Editar álbum';
+
+  @override
+  String get albumVisibility => 'Quién puede ver este álbum';
+
+  @override
+  String get visibilityFamily => 'Toda la familia';
+
+  @override
+  String get visibilityEditors => 'Solo editores';
+
+  @override
+  String uploadedBy(String name) {
+    return 'Subido por $name';
+  }
+
+  @override
+  String get photoSaved => 'Foto lista para guardar/compartir';
+
+  @override
+  String get notifications => 'Notificaciones';
+
+  @override
+  String get noNotifications => 'Aún no hay notificaciones';
+
+  @override
+  String get markAllRead => 'Marcar todo leído';
+
+  @override
+  String birthdayIn(int days) {
+    return 'Cumpleaños en $days días';
+  }
+
+  @override
+  String get birthdayToday => 'Cumpleaños hoy';
+
+  @override
+  String anniversaryIn(int days) {
+    return 'Aniversario en $days días';
+  }
+
+  @override
+  String get anniversaryToday => 'Aniversario hoy';
+
+  @override
+  String remembranceIn(int days) {
+    return 'Conmemoración en $days días';
+  }
+
+  @override
+  String get remembranceToday => 'Conmemoración hoy';
+
+  @override
+  String yearsTogether(int years) {
+    return '$years años juntos';
+  }
+
+  @override
+  String newMemberJoined(String name) {
+    return '$name se unió a la familia';
+  }
+
+  @override
+  String linkRequestReceived(String name) {
+    return 'Solicitud de vínculo de $name';
+  }
+
+  @override
+  String albumPhotoAdded(String album) {
+    return 'Foto nueva en $album';
+  }
+
+  @override
+  String get notificationSettings => 'Ajustes de notificaciones';
+
+  @override
+  String get notifyBirthdays => 'Recordatorios de cumpleaños';
+
+  @override
+  String get notifyAnniversaries => 'Recordatorios de aniversario';
+
+  @override
+  String get notifyRemembrances => 'Recordatorios de conmemoración';
+
+  @override
+  String get notifyFamilyActivity => 'Actividad familiar';
+
+  @override
+  String remindDaysBefore(int days) {
+    return 'Recuérdame $days días antes';
+  }
+
+  @override
+  String get syncStatus => 'Sincronización';
+
+  @override
+  String get syncLocalOnly => 'Guardado en este dispositivo';
+
+  @override
+  String syncPending(int count) {
+    return '$count cambios esperando sincronización';
+  }
+
+  @override
+  String get syncSyncing => 'Sincronizando…';
+
+  @override
+  String get syncSynced => 'Todo sincronizado';
+
+  @override
+  String get syncError => 'Sincronización fallida — se reintentará';
+
+  @override
+  String get syncNow => 'Sincronizar ahora';
+
+  @override
+  String lastSynced(String time) {
+    return 'Última sincronización $time';
+  }
+
+  @override
+  String get offlineSaved => 'Guardado sin conexión, se sincronizará en línea';
+
+  @override
+  String conflictsResolved(int count) {
+    return '$count conflictos resueltos (se guardó el cambio más nuevo)';
+  }
 }

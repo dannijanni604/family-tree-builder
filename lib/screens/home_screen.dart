@@ -11,7 +11,9 @@ import 'connect_screen.dart';
 import 'dialogs.dart';
 import 'insights_screen.dart';
 import 'map_screen.dart';
+import 'albums_screen.dart';
 import 'member_screens.dart';
+import 'notifications_screen.dart';
 
 /// Families list (home).
 class HomeScreen extends StatelessWidget {
@@ -25,6 +27,18 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.myFamilies),
         actions: [
+          IconButton(
+            tooltip: l10n.notifications,
+            icon: Badge(
+              isLabelVisible: state.unreadNotifications > 0,
+              label: Text('${state.unreadNotifications}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.connectFamily,
             icon: const Icon(Icons.people_outline),
@@ -744,6 +758,22 @@ class _Dashboard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const ConnectScreen()),
         ),
       ),
+      (
+        Icons.photo_album_rounded,
+        l10n.photoAlbums,
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => AlbumsScreen(tree: tree)),
+        ),
+      ),
+      (
+        Icons.notifications_rounded,
+        l10n.notifications,
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+        ),
+      ),
       (Icons.timeline_rounded, l10n.timeline, () => openTab(2)),
       (Icons.insights_rounded, l10n.insights, () => openTab(5)),
     ];
@@ -783,6 +813,8 @@ class _Dashboard extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 14),
+          const SyncStatusCard(),
           const SizedBox(height: 20),
           SectionHeader(
             icon: Icons.public_rounded,

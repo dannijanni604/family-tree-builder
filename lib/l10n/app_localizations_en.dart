@@ -806,4 +806,175 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get today => 'Today';
+
+  @override
+  String get photoAlbums => 'Photo albums';
+
+  @override
+  String get albumsSubtitle =>
+      'One relative uploads, everyone can view and download';
+
+  @override
+  String get newAlbum => 'New album';
+
+  @override
+  String get albumTitle => 'Album title';
+
+  @override
+  String get albumDescription => 'Description (optional)';
+
+  @override
+  String get noAlbumsYet => 'No albums yet. Create the first family album.';
+
+  @override
+  String photosCount(int count) {
+    return '$count photos';
+  }
+
+  @override
+  String get addPhotos => 'Add photos';
+
+  @override
+  String get uploadPhotos => 'Upload photos';
+
+  @override
+  String get captionOptional => 'Caption (optional)';
+
+  @override
+  String get downloadPhoto => 'Download';
+
+  @override
+  String get deletePhoto => 'Delete photo';
+
+  @override
+  String get deleteAlbum => 'Delete album';
+
+  @override
+  String get editAlbum => 'Edit album';
+
+  @override
+  String get albumVisibility => 'Who can see this album';
+
+  @override
+  String get visibilityFamily => 'Whole family';
+
+  @override
+  String get visibilityEditors => 'Editors only';
+
+  @override
+  String uploadedBy(String name) {
+    return 'Uploaded by $name';
+  }
+
+  @override
+  String get photoSaved => 'Photo ready to save/share';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get noNotifications => 'No notifications yet';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String birthdayIn(int days) {
+    return 'Birthday in $days days';
+  }
+
+  @override
+  String get birthdayToday => 'Birthday today';
+
+  @override
+  String anniversaryIn(int days) {
+    return 'Anniversary in $days days';
+  }
+
+  @override
+  String get anniversaryToday => 'Anniversary today';
+
+  @override
+  String remembranceIn(int days) {
+    return 'Remembrance in $days days';
+  }
+
+  @override
+  String get remembranceToday => 'Remembrance today';
+
+  @override
+  String yearsTogether(int years) {
+    return '$years years together';
+  }
+
+  @override
+  String newMemberJoined(String name) {
+    return '$name joined the family';
+  }
+
+  @override
+  String linkRequestReceived(String name) {
+    return 'Relative link request from $name';
+  }
+
+  @override
+  String albumPhotoAdded(String album) {
+    return 'New photo in $album';
+  }
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get notifyBirthdays => 'Birthday reminders';
+
+  @override
+  String get notifyAnniversaries => 'Anniversary reminders';
+
+  @override
+  String get notifyRemembrances => 'Remembrance reminders';
+
+  @override
+  String get notifyFamilyActivity => 'Family activity';
+
+  @override
+  String remindDaysBefore(int days) {
+    return 'Remind me $days days before';
+  }
+
+  @override
+  String get syncStatus => 'Sync';
+
+  @override
+  String get syncLocalOnly => 'Saved on this device';
+
+  @override
+  String syncPending(int count) {
+    return '$count changes waiting to sync';
+  }
+
+  @override
+  String get syncSyncing => 'Syncing…';
+
+  @override
+  String get syncSynced => 'All changes synced';
+
+  @override
+  String get syncError => 'Sync failed — will retry';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String lastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get offlineSaved => 'Saved offline, will sync when online';
+
+  @override
+  String conflictsResolved(int count) {
+    return '$count conflicts resolved (newest change kept)';
+  }
 }

@@ -360,5 +360,151 @@
       }
     }
   },
-  "today": "آج"
+  "today": "آج",
+  "photoAlbums": "تصویری البمز",
+  "albumsSubtitle": "ایک رشتہ دار اپ لوڈ کرے، سب دیکھ اور ڈاؤن لوڈ کر سکتے ہیں",
+  "newAlbum": "نیا البم",
+  "albumTitle": "البم کا عنوان",
+  "albumDescription": "تفصیل (اختیاری)",
+  "noAlbumsYet": "ابھی کوئی البم نہیں۔ پہلا خاندانی البم بنائیں۔",
+  "photosCount": "{count} تصاویر",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotos": "تصاویر شامل کریں",
+  "uploadPhotos": "تصاویر اپ لوڈ کریں",
+  "captionOptional": "کیپشن (اختیاری)",
+  "downloadPhoto": "ڈاؤن لوڈ",
+  "deletePhoto": "تصویر حذف کریں",
+  "deleteAlbum": "البم حذف کریں",
+  "editAlbum": "البم میں تبدیلی",
+  "albumVisibility": "یہ البم کون دیکھ سکتا ہے",
+  "visibilityFamily": "پورا خاندان",
+  "visibilityEditors": "صرف ایڈیٹرز",
+  "uploadedBy": "{name} نے اپ لوڈ کی",
+  "@uploadedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSaved": "تصویر محفوظ/شیئر کرنے کے لیے تیار ہے",
+  "notifications": "اطلاعات",
+  "noNotifications": "ابھی کوئی اطلاع نہیں",
+  "markAllRead": "سب پڑھی ہوئی نشان زد کریں",
+  "birthdayIn": "سالگرہ {days} دن میں",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayToday": "آج سالگرہ ہے",
+  "anniversaryIn": "شادی کی سالگرہ {days} دن میں",
+  "@anniversaryIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryToday": "آج شادی کی سالگرہ ہے",
+  "remembranceIn": "برسی {days} دن میں",
+  "@remembranceIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remembranceToday": "آج برسی ہے",
+  "@turningYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsTogether": "ساتھ {years} سال",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "newMemberJoined": "{name} خاندان میں شامل ہوئے",
+  "@newMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestReceived": "{name} کی طرف سے رشتہ لنک کی درخواست",
+  "@linkRequestReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPhotoAdded": "{album} میں نئی تصویر",
+  "@albumPhotoAdded": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "اطلاعات کی ترتیبات",
+  "notifyBirthdays": "سالگرہ یاد دہانی",
+  "notifyAnniversaries": "شادی کی سالگرہ یاد دہانی",
+  "notifyRemembrances": "برسی یاد دہانی",
+  "notifyFamilyActivity": "خاندانی سرگرمی",
+  "remindDaysBefore": "{days} دن پہلے یاد دلائیں",
+  "@remindDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatus": "ہم آہنگی",
+  "syncLocalOnly": "اس ڈیوائس پر محفوظ ہے",
+  "syncPending": "{count} تبدیلیاں ہم آہنگی کی منتظر ہیں",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "ہم آہنگ ہو رہا ہے…",
+  "syncSynced": "تمام تبدیلیاں ہم آہنگ ہیں",
+  "syncError": "ہم آہنگی ناکام — دوبارہ کوشش ہوگی",
+  "syncNow": "ابھی ہم آہنگ کریں",
+  "lastSynced": "آخری ہم آہنگی {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSaved": "آف لائن محفوظ، آن لائن ہونے پر ہم آہنگ ہوگا",
+  "conflictsResolved": "{count} اختلاف حل ہوئے (نئی تبدیلی رکھی گئی)",
+  "@conflictsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

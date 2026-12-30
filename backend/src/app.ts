@@ -98,7 +98,7 @@ export function createApp(opts: AppOptions = {}) {
   app.use(helmet());
   const origins = (opts.corsOrigin ?? process.env.CORS_ORIGIN ?? "*").split(",").map((s) => s.trim());
   app.use(cors({ origin: origins.includes("*") ? true : origins }));
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "6mb" }));
 
   // tiny in-memory auth rate limit: 100 req / 15 min / IP
   const hits = new Map<string, { n: number; reset: number }>();
@@ -416,6 +416,7 @@ export function createApp(opts: AppOptions = {}) {
            v.birthPlace, v.deathPlace, v.occupation, v.marriageDate,
            v.livingCity, v.livingCountry, v.showOnMap ? 1 : 0, m.created_at, m.updated_at);
     db.prepare("UPDATE trees SET updated_at=? WHERE id=?").run(now(), req.params.treeId);
+    notifyFamily(req.params.treeId, me(req).id, "new_member", v.name, v.name, m.id);
     res.status(201).json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(m.id)) });
   }));
 
@@ -838,6 +839,7 @@ export function createApp(opts: AppOptions = {}) {
                 VALUES (?,?,?,?,?,?,?,?, 'pending', ?)`)
       .run(row.id, me(req).id, sourceTreeId, sourceMemberId, targetTreeId, targetMemberId, kind,
            optString(req.body?.message, "message", 1000), row.created_at);
+    notifyFamily(targetTreeId, me(req).id, "link_request", me(req).name, me(req).name);
     res.status(201).json({ request: linkRequestOut(db.prepare("SELECT * FROM link_requests WHERE id=?").get(row.id)) });
   }));
 
@@ -1208,6 +1210,406 @@ export function createApp(opts: AppOptions = {}) {
       + `<rect width="100%" height="100%" fill="#F7F5EF"/>`
       + `<text x="${w / 2}" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#147A5C">${esc(tree.name)}</text>`
       + cards + `</svg>`);
+  }));
+
+  // ---------- photo albums / notifications / offline sync ----------
+  // Albums: one relative uploads, everyone in the family can view and
+  // download. Viewers read/download family albums; editors upload and
+  // manage; 'editors' albums are hidden from viewers.
+  const albumPhotoOut = (treeId: string, albumId: string, r: any) => ({
+    id: r.id, caption: r.caption, uploadedBy: r.uploaded_by,
+    url: r.url ?? `/trees/${treeId}/albums/${albumId}/photos/${r.id}/download`,
+    createdAt: r.created_at, updatedAt: r.updated_at,
+  });
+  const albumOut = (a: any, role: Role) => ({
+    id: a.id, title: a.title, description: a.description,
+    visibility: a.visibility, createdBy: a.created_by,
+    createdAt: a.created_at, updatedAt: a.updated_at,
+    photos: db.prepare(
+      "SELECT * FROM album_photos WHERE album_id=? ORDER BY created_at"
+    ).all(a.id).map((r: any) => albumPhotoOut(a.tree_id, a.id, r)),
+  });
+  function albumInTree(treeId: string, albumId: string, role: Role) {
+    const album = db.prepare("SELECT * FROM albums WHERE id=? AND tree_id=?")
+      .get(albumId, treeId);
+    if (!album || (album.visibility === "editors" && role === "viewer")) {
+      throw notFound("Album not found");
+    }
+    return album;
+  }
+  /// Notify every other family member (owner + shares).
+  function notifyFamily(treeId: string, exceptUserId: string,
+      kind: string, title: string, memberName = "", memberId: string | null = null) {
+    const tree = db.prepare("SELECT owner_id FROM trees WHERE id=?").get(treeId);
+    const recipients = new Set<string>();
+    if (tree) recipients.add(tree.owner_id);
+    for (const s of db.prepare(
+      "SELECT user_id, email FROM shares WHERE tree_id=?").all(treeId) as any[]) {
+      if (s.user_id) recipients.add(s.user_id);
+      else {
+        const u = db.prepare("SELECT id FROM users WHERE email=?").get(s.email);
+        if (u) recipients.add(u.id);
+      }
+    }
+    for (const userId of recipients) {
+      if (userId === exceptUserId) continue;
+      db.prepare(`INSERT INTO notifications
+        (id,user_id,tree_id,kind,title,member_id,member_name,created_at)
+        VALUES (?,?,?,?,?,?,?,?)`)
+        .run(crypto.randomUUID(), userId, treeId, kind, title, memberId,
+             memberName, now());
+    }
+  }
+
+  app.get("/trees/:treeId/albums", auth, wrap((req, res) => {
+    const { role } = requireRole(req.params.treeId, me(req), "viewer");
+    const rows = db.prepare(
+      "SELECT * FROM albums WHERE tree_id=? ORDER BY created_at"
+    ).all(req.params.treeId)
+      .filter((a: any) => role !== "viewer" || a.visibility === "family");
+    res.json({ albums: rows.map((a: any) => albumOut(a, role)) });
+  }));
+
+  app.post("/trees/:treeId/albums", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const title = reqString(req.body?.title, "title", 200);
+    const description = optString(req.body?.description, "description", 2000);
+    const visibility = req.body?.visibility === "editors" ? "editors" : "family";
+    const id = typeof req.body?.id === "string" && req.body.id
+      ? req.body.id : crypto.randomUUID();
+    const ts = now();
+    db.prepare(`INSERT INTO albums
+      (id,tree_id,title,description,visibility,created_by,created_by_user,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET title=excluded.title,
+        description=excluded.description, visibility=excluded.visibility,
+        updated_at=excluded.updated_at`)
+      .run(id, req.params.treeId, title, description, visibility,
+           me(req).name, me(req).id, ts, ts);
+    const album = db.prepare("SELECT * FROM albums WHERE id=?").get(id);
+    res.status(201).json({ album: albumOut(album, "editor") });
+  }));
+
+  app.put("/trees/:treeId/albums/:albumId", auth, wrap((req, res) => {
+    const { role } = requireRole(req.params.treeId, me(req), "editor");
+    const album = albumInTree(req.params.treeId, req.params.albumId, role);
+    db.prepare("UPDATE albums SET title=?, description=?, visibility=?, updated_at=? WHERE id=?")
+      .run(
+        req.body?.title !== undefined ? reqString(req.body.title, "title", 200) : album.title,
+        req.body?.description !== undefined ? optString(req.body.description, "description", 2000) : album.description,
+        req.body?.visibility === "editors" ? "editors"
+          : req.body?.visibility === "family" ? "family" : album.visibility,
+        now(), album.id);
+    res.json({ album: albumOut(
+      db.prepare("SELECT * FROM albums WHERE id=?").get(album.id), role) });
+  }));
+
+  app.delete("/trees/:treeId/albums/:albumId", auth, wrap((req, res) => {
+    const { role } = requireRole(req.params.treeId, me(req), "editor");
+    const album = albumInTree(req.params.treeId, req.params.albumId, role);
+    db.prepare("DELETE FROM albums WHERE id=?").run(album.id);
+    db.prepare(`INSERT INTO tombstones (tree_id,entity_id,deleted_at)
+      VALUES (?,?,?) ON CONFLICT(tree_id,entity_id)
+      DO UPDATE SET deleted_at=excluded.deleted_at`)
+      .run(req.params.treeId, album.id, now());
+    res.json({ ok: true, deletedAlbumId: album.id });
+  }));
+
+  app.post("/trees/:treeId/albums/:albumId/photos", auth, wrap((req, res) => {
+    const { role } = requireRole(req.params.treeId, me(req), "editor");
+    const album = albumInTree(req.params.treeId, req.params.albumId, role);
+    const caption = optString(req.body?.caption, "caption", 500);
+    const id = typeof req.body?.id === "string" && req.body.id
+      ? req.body.id : crypto.randomUUID();
+    let data: Buffer | null = null;
+    let url: string | null = null;
+    let mimeType = "image/jpeg";
+    if (req.body?.dataBase64) {
+      mimeType = reqString(req.body.mimeType ?? "image/jpeg", "mimeType", 60).toLowerCase();
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+        throw bad("mimeType must be image/jpeg, image/png or image/webp");
+      }
+      data = Buffer.from(reqString(req.body.dataBase64, "dataBase64", 4_400_000), "base64");
+      if (data.length < 100) throw bad("photo data is too small");
+      if (data.length > 3_000_000) throw bad("photo must be at most 3 MB after compression");
+      const isJpeg = data[0] === 0xff && data[1] === 0xd8;
+      const isPng = data.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+      const isWebp = data.subarray(0, 4).toString() === "RIFF" && data.subarray(8, 12).toString() === "WEBP";
+      if ((mimeType === "image/jpeg" && !isJpeg) ||
+          (mimeType === "image/png" && !isPng) ||
+          (mimeType === "image/webp" && !isWebp)) {
+        throw bad("photo bytes do not match mimeType");
+      }
+    } else if (req.body?.url) {
+      url = reqString(req.body.url, "url", 2000);
+    } else {
+      throw bad("dataBase64 or url is required");
+    }
+    const ts = now();
+    db.prepare(`INSERT INTO album_photos
+      (id,album_id,tree_id,caption,uploaded_by,uploaded_by_user,mime_type,data,url,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET caption=excluded.caption,
+        data=excluded.data, url=excluded.url, updated_at=excluded.updated_at`)
+      .run(id, album.id, req.params.treeId, caption, me(req).name,
+           me(req).id, mimeType, data, url, ts, ts);
+    db.prepare("UPDATE albums SET updated_at=? WHERE id=?").run(ts, album.id);
+    notifyFamily(req.params.treeId, me(req).id, "album_photo",
+      album.title, album.title);
+    const row = db.prepare("SELECT * FROM album_photos WHERE id=?").get(id);
+    res.status(201).json({ photo: albumPhotoOut(req.params.treeId, album.id, row) });
+  }));
+
+  // Download/view one album photo. Auth + family role required, so a
+  // viewer can download family albums but not editors-only ones.
+  app.get("/trees/:treeId/albums/:albumId/photos/:photoId/download",
+    auth, wrap((req, res) => {
+      const { role } = requireRole(req.params.treeId, me(req), "viewer");
+      const album = albumInTree(req.params.treeId, req.params.albumId, role);
+      const row = db.prepare(
+        "SELECT * FROM album_photos WHERE id=? AND album_id=?")
+        .get(req.params.photoId, album.id);
+      if (!row) throw notFound("Photo not found");
+      if (!row.data && row.url) return res.redirect(row.url);
+      res.setHeader("Content-Type", row.mime_type);
+      res.setHeader("Content-Disposition",
+        `attachment; filename="family-photo-${row.id}.jpg"`);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.send(Buffer.from(row.data));
+    }));
+
+  app.delete("/trees/:treeId/albums/:albumId/photos/:photoId",
+    auth, wrap((req, res) => {
+      const { role } = requireRole(req.params.treeId, me(req), "editor");
+      const album = albumInTree(req.params.treeId, req.params.albumId, role);
+      const info = db.prepare(
+        "DELETE FROM album_photos WHERE id=? AND album_id=?")
+        .run(req.params.photoId, album.id);
+      if (!info.changes) throw notFound("Photo not found");
+      db.prepare(`INSERT INTO tombstones (tree_id,entity_id,deleted_at)
+        VALUES (?,?,?) ON CONFLICT(tree_id,entity_id)
+        DO UPDATE SET deleted_at=excluded.deleted_at`)
+        .run(req.params.treeId, req.params.photoId, now());
+      res.json({ ok: true });
+    }));
+
+  // ---------- notifications ----------
+  app.get("/notifications", auth, wrap((req, res) => {
+    const rows = db.prepare(
+      "SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 200"
+    ).all(me(req).id);
+    res.json({ notifications: rows.map((n: any) => ({
+      id: n.id, kind: n.kind, title: n.title, body: n.body,
+      memberId: n.member_id, memberName: n.member_name,
+      read: n.read === 1, createdAt: n.created_at,
+    })) });
+  }));
+
+  app.post("/notifications/read", auth, wrap((req, res) => {
+    if (req.body?.id) {
+      db.prepare("UPDATE notifications SET read=1 WHERE id=? AND user_id=?")
+        .run(String(req.body.id), me(req).id);
+    } else {
+      db.prepare("UPDATE notifications SET read=1 WHERE user_id=?")
+        .run(me(req).id);
+    }
+    res.json({ ok: true });
+  }));
+
+  // ---------- offline sync ----------
+  const clientMember = (m: any) => ({
+    id: m.id, name: m.name, gender: m.gender,
+    birthDate: m.birth_date, deathDate: m.death_date, notes: m.notes,
+    fatherId: JSON.parse(m.parent_ids)[0] ?? null,
+    motherId: JSON.parse(m.parent_ids)[1] ?? null,
+    spouseId: JSON.parse(m.spouse_ids)[0] ?? null,
+    photoUrl: m.photo_url ?? null,
+    photoUrls: JSON.parse(m.photo_urls ?? "[]"),
+    birthPlace: m.birth_place ?? "", deathPlace: m.death_place ?? "",
+    livingCity: m.living_city ?? "", livingCountry: m.living_country ?? "",
+    showOnMap: m.show_on_map === 1, occupation: m.occupation ?? "",
+    marriageDate: m.marriage_date ?? null, events: [], memories: [],
+    updatedAt: m.updated_at,
+  });
+  const fullTree = (tree: any, role: Role) => ({
+    id: tree.id, name: tree.name, discoverable: !!tree.discoverable,
+    hideLiving: tree.hide_living === undefined ? true : !!tree.hide_living,
+    updatedAt: tree.updated_at,
+    members: listMembers(tree.id).map(clientMember),
+    albums: db.prepare("SELECT * FROM albums WHERE tree_id=? ORDER BY created_at")
+      .all(tree.id)
+      .filter((a: any) => role !== "viewer" || a.visibility === "family")
+      .map((a: any) => albumOut(a, role)),
+    tombstones: Object.fromEntries(
+      db.prepare("SELECT entity_id, deleted_at FROM tombstones WHERE tree_id=?")
+        .all(tree.id).map((t: any) => [t.entity_id, t.deleted_at])),
+  });
+
+  app.get("/trees/:treeId/full", auth, wrap((req, res) => {
+    const { tree, role } = requireRole(req.params.treeId, me(req), "viewer");
+    res.json({ tree: fullTree(tree, role), role });
+  }));
+
+  /// POST /trees/:id/sync — the offline queue flush. Last-write-wins
+  /// per member/album by updatedAt; tombstones delete unless edited
+  /// after deletion. Creates the family (with the client id) when the
+  /// user has none yet. Returns the merged tree + conflict count.
+  app.post("/trees/:treeId/sync", auth, wrap((req, res) => {
+    const treeId = req.params.treeId;
+    const incoming = req.body?.tree ?? {};
+    let tree = db.prepare("SELECT * FROM trees WHERE id=?").get(treeId);
+    if (!tree) {
+      assertNoFamily(me(req));
+      const ts = now();
+      db.prepare(`INSERT INTO trees
+        (id,owner_id,name,description,discoverable,hide_living,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?)`)
+        .run(treeId, me(req).id,
+             reqString(incoming.name ?? "My family", "name", 200), "",
+             incoming.discoverable ? 1 : 0,
+             incoming.hideLiving === false ? 0 : 1, ts, ts);
+      bindFamily(me(req), treeId);
+      tree = db.prepare("SELECT * FROM trees WHERE id=?").get(treeId);
+    }
+    const { role } = requireRole(treeId, me(req), "editor");
+    let conflicts = 0;
+    const dateOnly = (v: any) =>
+      typeof v === "string" && v.length >= 10 ? v.slice(0, 10) : null;
+    db.exec("BEGIN");
+    try {
+      // Tombstones first (newest deletion wins).
+      for (const [entityId, deletedAt] of
+          Object.entries(incoming.tombstones ?? {})) {
+        db.prepare(`INSERT INTO tombstones (tree_id,entity_id,deleted_at)
+          VALUES (?,?,?) ON CONFLICT(tree_id,entity_id) DO UPDATE SET
+          deleted_at=MAX(tombstones.deleted_at, excluded.deleted_at)`)
+          .run(treeId, entityId, String(deletedAt));
+      }
+      const tomb = new Map<string, string>(
+        db.prepare("SELECT entity_id, deleted_at FROM tombstones WHERE tree_id=?")
+          .all(treeId).map((t: any) => [t.entity_id, t.deleted_at]));
+      const isDeleted = (id: string, updatedAt?: string | null) => {
+        const at = tomb.get(id);
+        return !!at && (!updatedAt || at > updatedAt);
+      };
+      // Members LWW.
+      const memberIds = new Set(listMembers(treeId).map((m: any) => m.id));
+      for (const m of (incoming.members ?? [])) {
+        if (!m || typeof m.id !== "string" || !m.name) continue;
+        if (isDeleted(m.id, m.updatedAt)) continue;
+        const existing = db.prepare(
+          "SELECT * FROM members WHERE id=? AND tree_id=?").get(m.id, treeId);
+        if (existing && existing.updated_at > (m.updatedAt ?? "")) {
+          conflicts++;
+          continue;
+        }
+        if (existing) conflicts++;
+        const parentIds = [m.fatherId, m.motherId].filter(Boolean);
+        const spouseIds = m.spouseId ? [m.spouseId] : [];
+        const values = [
+          reqString(m.name, "name", 200), normGender(m.gender),
+          dateOnly(m.birthDate), dateOnly(m.deathDate),
+          optString(m.notes, "notes", 5000),
+          JSON.stringify(parentIds), JSON.stringify(spouseIds),
+          m.photoUrl ? optString(m.photoUrl, "photoUrl", 600000) : null,
+          JSON.stringify(Array.isArray(m.photoUrls) ? m.photoUrls : []),
+          optString(m.birthPlace, "birthPlace", 300),
+          optString(m.deathPlace, "deathPlace", 300),
+          optString(m.occupation, "occupation", 300),
+          dateOnly(m.marriageDate),
+          optString(m.livingCity, "livingCity", 120),
+          optString(m.livingCountry, "livingCountry", 120),
+          m.showOnMap ? 1 : 0,
+          m.updatedAt ?? now(),
+        ];
+        if (existing) {
+          db.prepare(`UPDATE members SET name=?,gender=?,birth_date=?,
+            death_date=?,notes=?,parent_ids=?,spouse_ids=?,photo_url=?,
+            photo_urls=?,birth_place=?,death_place=?,occupation=?,
+            marriage_date=?,living_city=?,living_country=?,show_on_map=?,
+            updated_at=? WHERE id=?`).run(...values, m.id);
+        } else {
+          db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,
+            death_date,notes,parent_ids,spouse_ids,photo_url,photo_urls,
+            birth_place,death_place,occupation,marriage_date,living_city,
+            living_country,show_on_map,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+            .run(m.id, treeId, ...values.slice(0, 16), now(), values[16]);
+          notifyFamily(treeId, me(req).id, "new_member",
+            String(m.name), String(m.name), m.id);
+        }
+        memberIds.add(m.id);
+      }
+      // Albums LWW (metadata + photo captions/urls; binary uploads go
+      // through the album photo endpoint).
+      for (const a of (incoming.albums ?? [])) {
+        if (!a || typeof a.id !== "string" || !a.title) continue;
+        if (isDeleted(a.id, a.updatedAt)) continue;
+        const existing = db.prepare(
+          "SELECT * FROM albums WHERE id=? AND tree_id=?").get(a.id, treeId);
+        if (existing && existing.updated_at > (a.updatedAt ?? "")) {
+          conflicts++;
+        } else {
+          db.prepare(`INSERT INTO albums (id,tree_id,title,description,
+              visibility,created_by,created_by_user,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET title=excluded.title,
+              description=excluded.description,
+              visibility=excluded.visibility,
+              updated_at=excluded.updated_at`)
+            .run(a.id, treeId, reqString(a.title, "title", 200),
+                 optString(a.description, "description", 2000),
+                 a.visibility === "editors" ? "editors" : "family",
+                 optString(a.createdBy, "createdBy", 200), me(req).id,
+                 a.createdAt ?? now(), a.updatedAt ?? now());
+        }
+        for (const p of (a.photos ?? [])) {
+          if (!p || typeof p.id !== "string") continue;
+          if (isDeleted(p.id, p.updatedAt)) continue;
+          const existingPhoto = db.prepare(
+            "SELECT id FROM album_photos WHERE id=?").get(p.id);
+          if (existingPhoto) continue;
+          // Data URIs stay client-side until uploaded as binary; only
+          // server/asset/http urls are stored here.
+          if (typeof p.url !== "string" || p.url.startsWith("data:")) continue;
+          db.prepare(`INSERT INTO album_photos (id,album_id,tree_id,caption,
+              uploaded_by,uploaded_by_user,mime_type,data,url,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+            .run(p.id, a.id, treeId, optString(p.caption, "caption", 500),
+                 optString(p.uploadedBy, "uploadedBy", 200), me(req).id,
+                 "image/jpeg", null, p.url,
+                 p.createdAt ?? now(), p.updatedAt ?? now());
+        }
+      }
+      // Apply tombstone deletions.
+      for (const [entityId, deletedAt] of tomb) {
+        const member = db.prepare(
+          "SELECT updated_at FROM members WHERE id=? AND tree_id=?")
+          .get(entityId, treeId);
+        if (member && deletedAt > member.updated_at) {
+          db.prepare("DELETE FROM members WHERE id=?").run(entityId);
+        }
+        const album = db.prepare(
+          "SELECT updated_at FROM albums WHERE id=? AND tree_id=?")
+          .get(entityId, treeId);
+        if (album && deletedAt > album.updated_at) {
+          db.prepare("DELETE FROM albums WHERE id=?").run(entityId);
+        }
+        db.prepare("DELETE FROM album_photos WHERE id=? AND tree_id=? AND updated_at<?")
+          .run(entityId, treeId, deletedAt);
+      }
+      if (incoming.name && (incoming.updatedAt ?? "") >= tree.updated_at) {
+        db.prepare("UPDATE trees SET name=?, updated_at=? WHERE id=?")
+          .run(reqString(incoming.name, "name", 200), now(), treeId);
+      } else {
+        db.prepare("UPDATE trees SET updated_at=? WHERE id=?")
+          .run(now(), treeId);
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    const updated = db.prepare("SELECT * FROM trees WHERE id=?").get(treeId);
+    res.json({ ok: true, conflicts, tree: fullTree(updated, role),
+               syncedAt: now() });
   }));
 
   // ---------- errors ----------

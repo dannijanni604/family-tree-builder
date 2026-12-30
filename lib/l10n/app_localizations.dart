@@ -1492,6 +1492,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get today;
+
+  /// No description provided for @photoAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo albums'**
+  String get photoAlbums;
+
+  /// No description provided for @albumsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One relative uploads, everyone can view and download'**
+  String get albumsSubtitle;
+
+  /// No description provided for @newAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'New album'**
+  String get newAlbum;
+
+  /// No description provided for @albumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Album title'**
+  String get albumTitle;
+
+  /// No description provided for @albumDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get albumDescription;
+
+  /// No description provided for @noAlbumsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No albums yet. Create the first family album.'**
+  String get noAlbumsYet;
+
+  /// No description provided for @photosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos'**
+  String photosCount(int count);
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get addPhotos;
+
+  /// No description provided for @uploadPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos'**
+  String get uploadPhotos;
+
+  /// No description provided for @captionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get captionOptional;
+
+  /// No description provided for @downloadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadPhoto;
+
+  /// No description provided for @deletePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get deletePhoto;
+
+  /// No description provided for @deleteAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete album'**
+  String get deleteAlbum;
+
+  /// No description provided for @editAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit album'**
+  String get editAlbum;
+
+  /// No description provided for @albumVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this album'**
+  String get albumVisibility;
+
+  /// No description provided for @visibilityFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole family'**
+  String get visibilityFamily;
+
+  /// No description provided for @visibilityEditors.
+  ///
+  /// In en, this message translates to:
+  /// **'Editors only'**
+  String get visibilityEditors;
+
+  /// No description provided for @uploadedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded by {name}'**
+  String uploadedBy(String name);
+
+  /// No description provided for @photoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo ready to save/share'**
+  String get photoSaved;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @birthdayIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday in {days} days'**
+  String birthdayIn(int days);
+
+  /// No description provided for @birthdayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday today'**
+  String get birthdayToday;
+
+  /// No description provided for @anniversaryIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Anniversary in {days} days'**
+  String anniversaryIn(int days);
+
+  /// No description provided for @anniversaryToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Anniversary today'**
+  String get anniversaryToday;
+
+  /// No description provided for @remembranceIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrance in {days} days'**
+  String remembranceIn(int days);
+
+  /// No description provided for @remembranceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrance today'**
+  String get remembranceToday;
+
+  /// No description provided for @yearsTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} years together'**
+  String yearsTogether(int years);
+
+  /// No description provided for @newMemberJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the family'**
+  String newMemberJoined(String name);
+
+  /// No description provided for @linkRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Relative link request from {name}'**
+  String linkRequestReceived(String name);
+
+  /// No description provided for @albumPhotoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'New photo in {album}'**
+  String albumPhotoAdded(String album);
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @notifyBirthdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday reminders'**
+  String get notifyBirthdays;
+
+  /// No description provided for @notifyAnniversaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Anniversary reminders'**
+  String get notifyAnniversaries;
+
+  /// No description provided for @notifyRemembrances.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrance reminders'**
+  String get notifyRemembrances;
+
+  /// No description provided for @notifyFamilyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Family activity'**
+  String get notifyFamilyActivity;
+
+  /// No description provided for @remindDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me {days} days before'**
+  String remindDaysBefore(int days);
+
+  /// No description provided for @syncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncStatus;
+
+  /// No description provided for @syncLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get syncLocalOnly;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes waiting to sync'**
+  String syncPending(int count);
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// No description provided for @syncSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes synced'**
+  String get syncSynced;
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed — will retry'**
+  String get syncError;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @lastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String lastSynced(String time);
+
+  /// No description provided for @offlineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved offline, will sync when online'**
+  String get offlineSaved;
+
+  /// No description provided for @conflictsResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} conflicts resolved (newest change kept)'**
+  String conflictsResolved(int count);
 }
 
 class _AppLocalizationsDelegate

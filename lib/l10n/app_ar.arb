@@ -184,7 +184,7 @@
   "anniversary": "ذكرى الزواج",
   "remembrance": "ذكرى الوفاة",
   "daysAway": "خلال {count, plural, =1{يوم واحد} other{{count} أيام}}",
-  "turningYears": "يبلغ {years}",
+  "turningYears": "يبلغ {years} عامًا",
   "yearsSince": "{years} سنة",
   "places": "الأماكن",
   "openMap": "افتح الخريطة",
@@ -360,5 +360,151 @@
       }
     }
   },
-  "today": "اليوم"
+  "today": "اليوم",
+  "photoAlbums": "ألبومات الصور",
+  "albumsSubtitle": "يرفع أحد الأقارب، ويمكن للجميع المشاهدة والتنزيل",
+  "newAlbum": "ألبوم جديد",
+  "albumTitle": "عنوان الألبوم",
+  "albumDescription": "الوصف (اختياري)",
+  "noAlbumsYet": "لا توجد ألبومات بعد. أنشئ أول ألبوم عائلي.",
+  "photosCount": "{count} صورة",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotos": "إضافة صور",
+  "uploadPhotos": "رفع الصور",
+  "captionOptional": "تعليق (اختياري)",
+  "downloadPhoto": "تنزيل",
+  "deletePhoto": "حذف الصورة",
+  "deleteAlbum": "حذف الألبوم",
+  "editAlbum": "تعديل الألبوم",
+  "albumVisibility": "من يمكنه رؤية هذا الألبوم",
+  "visibilityFamily": "العائلة كلها",
+  "visibilityEditors": "المحررون فقط",
+  "uploadedBy": "رفعها {name}",
+  "@uploadedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSaved": "الصورة جاهزة للحفظ/المشاركة",
+  "notifications": "الإشعارات",
+  "noNotifications": "لا إشعارات بعد",
+  "markAllRead": "تعليم الكل كمقروء",
+  "birthdayIn": "عيد الميلاد بعد {days} يوم",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayToday": "عيد الميلاد اليوم",
+  "anniversaryIn": "ذكرى الزواج بعد {days} يوم",
+  "@anniversaryIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryToday": "ذكرى الزواج اليوم",
+  "remembranceIn": "ذكرى الوفاة بعد {days} يوم",
+  "@remembranceIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remembranceToday": "ذكرى الوفاة اليوم",
+  "@turningYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsTogether": "{years} عامًا معًا",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "newMemberJoined": "انضم {name} إلى العائلة",
+  "@newMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestReceived": "طلب ربط قريب من {name}",
+  "@linkRequestReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPhotoAdded": "صورة جديدة في {album}",
+  "@albumPhotoAdded": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "إعدادات الإشعارات",
+  "notifyBirthdays": "تذكير أعياد الميلاد",
+  "notifyAnniversaries": "تذكير ذكرى الزواج",
+  "notifyRemembrances": "تذكير ذكرى الوفاة",
+  "notifyFamilyActivity": "نشاط العائلة",
+  "remindDaysBefore": "ذكّرني قبل {days} يوم",
+  "@remindDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatus": "المزامنة",
+  "syncLocalOnly": "محفوظ على هذا الجهاز",
+  "syncPending": "{count} تغييرات بانتظار المزامنة",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "جارٍ المزامنة…",
+  "syncSynced": "تمت مزامنة كل التغييرات",
+  "syncError": "فشلت المزامنة — ستتم إعادة المحاولة",
+  "syncNow": "زامن الآن",
+  "lastSynced": "آخر مزامنة {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSaved": "حُفظ دون اتصال، سيُزامن عند الاتصال",
+  "conflictsResolved": "حُلّ {count} تعارض (احتُفظ بالأحدث)",
+  "@conflictsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

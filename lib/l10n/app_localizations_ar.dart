@@ -443,7 +443,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String turningYears(int years) {
-    return 'يبلغ $years';
+    return 'يبلغ $years عامًا';
   }
 
   @override
@@ -803,4 +803,175 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get today => 'اليوم';
+
+  @override
+  String get photoAlbums => 'ألبومات الصور';
+
+  @override
+  String get albumsSubtitle =>
+      'يرفع أحد الأقارب، ويمكن للجميع المشاهدة والتنزيل';
+
+  @override
+  String get newAlbum => 'ألبوم جديد';
+
+  @override
+  String get albumTitle => 'عنوان الألبوم';
+
+  @override
+  String get albumDescription => 'الوصف (اختياري)';
+
+  @override
+  String get noAlbumsYet => 'لا توجد ألبومات بعد. أنشئ أول ألبوم عائلي.';
+
+  @override
+  String photosCount(int count) {
+    return '$count صورة';
+  }
+
+  @override
+  String get addPhotos => 'إضافة صور';
+
+  @override
+  String get uploadPhotos => 'رفع الصور';
+
+  @override
+  String get captionOptional => 'تعليق (اختياري)';
+
+  @override
+  String get downloadPhoto => 'تنزيل';
+
+  @override
+  String get deletePhoto => 'حذف الصورة';
+
+  @override
+  String get deleteAlbum => 'حذف الألبوم';
+
+  @override
+  String get editAlbum => 'تعديل الألبوم';
+
+  @override
+  String get albumVisibility => 'من يمكنه رؤية هذا الألبوم';
+
+  @override
+  String get visibilityFamily => 'العائلة كلها';
+
+  @override
+  String get visibilityEditors => 'المحررون فقط';
+
+  @override
+  String uploadedBy(String name) {
+    return 'رفعها $name';
+  }
+
+  @override
+  String get photoSaved => 'الصورة جاهزة للحفظ/المشاركة';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get noNotifications => 'لا إشعارات بعد';
+
+  @override
+  String get markAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String birthdayIn(int days) {
+    return 'عيد الميلاد بعد $days يوم';
+  }
+
+  @override
+  String get birthdayToday => 'عيد الميلاد اليوم';
+
+  @override
+  String anniversaryIn(int days) {
+    return 'ذكرى الزواج بعد $days يوم';
+  }
+
+  @override
+  String get anniversaryToday => 'ذكرى الزواج اليوم';
+
+  @override
+  String remembranceIn(int days) {
+    return 'ذكرى الوفاة بعد $days يوم';
+  }
+
+  @override
+  String get remembranceToday => 'ذكرى الوفاة اليوم';
+
+  @override
+  String yearsTogether(int years) {
+    return '$years عامًا معًا';
+  }
+
+  @override
+  String newMemberJoined(String name) {
+    return 'انضم $name إلى العائلة';
+  }
+
+  @override
+  String linkRequestReceived(String name) {
+    return 'طلب ربط قريب من $name';
+  }
+
+  @override
+  String albumPhotoAdded(String album) {
+    return 'صورة جديدة في $album';
+  }
+
+  @override
+  String get notificationSettings => 'إعدادات الإشعارات';
+
+  @override
+  String get notifyBirthdays => 'تذكير أعياد الميلاد';
+
+  @override
+  String get notifyAnniversaries => 'تذكير ذكرى الزواج';
+
+  @override
+  String get notifyRemembrances => 'تذكير ذكرى الوفاة';
+
+  @override
+  String get notifyFamilyActivity => 'نشاط العائلة';
+
+  @override
+  String remindDaysBefore(int days) {
+    return 'ذكّرني قبل $days يوم';
+  }
+
+  @override
+  String get syncStatus => 'المزامنة';
+
+  @override
+  String get syncLocalOnly => 'محفوظ على هذا الجهاز';
+
+  @override
+  String syncPending(int count) {
+    return '$count تغييرات بانتظار المزامنة';
+  }
+
+  @override
+  String get syncSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String get syncSynced => 'تمت مزامنة كل التغييرات';
+
+  @override
+  String get syncError => 'فشلت المزامنة — ستتم إعادة المحاولة';
+
+  @override
+  String get syncNow => 'زامن الآن';
+
+  @override
+  String lastSynced(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String get offlineSaved => 'حُفظ دون اتصال، سيُزامن عند الاتصال';
+
+  @override
+  String conflictsResolved(int count) {
+    return 'حُلّ $count تعارض (احتُفظ بالأحدث)';
+  }
 }

@@ -426,5 +426,144 @@
   },
   "openTree": "Open tree",
   "noRemindersSoon": "No birthdays or anniversaries in the next 60 days.",
-  "today": "Today"
+  "today": "Today",
+  "photoAlbums": "Photo albums",
+  "albumsSubtitle": "One relative uploads, everyone can view and download",
+  "newAlbum": "New album",
+  "albumTitle": "Album title",
+  "albumDescription": "Description (optional)",
+  "noAlbumsYet": "No albums yet. Create the first family album.",
+  "photosCount": "{count} photos",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotos": "Add photos",
+  "uploadPhotos": "Upload photos",
+  "captionOptional": "Caption (optional)",
+  "downloadPhoto": "Download",
+  "deletePhoto": "Delete photo",
+  "deleteAlbum": "Delete album",
+  "editAlbum": "Edit album",
+  "albumVisibility": "Who can see this album",
+  "visibilityFamily": "Whole family",
+  "visibilityEditors": "Editors only",
+  "uploadedBy": "Uploaded by {name}",
+  "@uploadedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSaved": "Photo ready to save/share",
+  "notifications": "Notifications",
+  "noNotifications": "No notifications yet",
+  "markAllRead": "Mark all read",
+  "birthdayIn": "Birthday in {days} days",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayToday": "Birthday today",
+  "anniversaryIn": "Anniversary in {days} days",
+  "@anniversaryIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryToday": "Anniversary today",
+  "remembranceIn": "Remembrance in {days} days",
+  "@remembranceIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remembranceToday": "Remembrance today",
+  "yearsTogether": "{years} years together",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "newMemberJoined": "{name} joined the family",
+  "@newMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestReceived": "Relative link request from {name}",
+  "@linkRequestReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPhotoAdded": "New photo in {album}",
+  "@albumPhotoAdded": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "Notification settings",
+  "notifyBirthdays": "Birthday reminders",
+  "notifyAnniversaries": "Anniversary reminders",
+  "notifyRemembrances": "Remembrance reminders",
+  "notifyFamilyActivity": "Family activity",
+  "remindDaysBefore": "Remind me {days} days before",
+  "@remindDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatus": "Sync",
+  "syncLocalOnly": "Saved on this device",
+  "syncPending": "{count} changes waiting to sync",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "Syncing…",
+  "syncSynced": "All changes synced",
+  "syncError": "Sync failed — will retry",
+  "syncNow": "Sync now",
+  "lastSynced": "Last synced {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSaved": "Saved offline, will sync when online",
+  "conflictsResolved": "{count} conflicts resolved (newest change kept)",
+  "@conflictsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -807,4 +807,175 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get today => 'آج';
+
+  @override
+  String get photoAlbums => 'تصویری البمز';
+
+  @override
+  String get albumsSubtitle =>
+      'ایک رشتہ دار اپ لوڈ کرے، سب دیکھ اور ڈاؤن لوڈ کر سکتے ہیں';
+
+  @override
+  String get newAlbum => 'نیا البم';
+
+  @override
+  String get albumTitle => 'البم کا عنوان';
+
+  @override
+  String get albumDescription => 'تفصیل (اختیاری)';
+
+  @override
+  String get noAlbumsYet => 'ابھی کوئی البم نہیں۔ پہلا خاندانی البم بنائیں۔';
+
+  @override
+  String photosCount(int count) {
+    return '$count تصاویر';
+  }
+
+  @override
+  String get addPhotos => 'تصاویر شامل کریں';
+
+  @override
+  String get uploadPhotos => 'تصاویر اپ لوڈ کریں';
+
+  @override
+  String get captionOptional => 'کیپشن (اختیاری)';
+
+  @override
+  String get downloadPhoto => 'ڈاؤن لوڈ';
+
+  @override
+  String get deletePhoto => 'تصویر حذف کریں';
+
+  @override
+  String get deleteAlbum => 'البم حذف کریں';
+
+  @override
+  String get editAlbum => 'البم میں تبدیلی';
+
+  @override
+  String get albumVisibility => 'یہ البم کون دیکھ سکتا ہے';
+
+  @override
+  String get visibilityFamily => 'پورا خاندان';
+
+  @override
+  String get visibilityEditors => 'صرف ایڈیٹرز';
+
+  @override
+  String uploadedBy(String name) {
+    return '$name نے اپ لوڈ کی';
+  }
+
+  @override
+  String get photoSaved => 'تصویر محفوظ/شیئر کرنے کے لیے تیار ہے';
+
+  @override
+  String get notifications => 'اطلاعات';
+
+  @override
+  String get noNotifications => 'ابھی کوئی اطلاع نہیں';
+
+  @override
+  String get markAllRead => 'سب پڑھی ہوئی نشان زد کریں';
+
+  @override
+  String birthdayIn(int days) {
+    return 'سالگرہ $days دن میں';
+  }
+
+  @override
+  String get birthdayToday => 'آج سالگرہ ہے';
+
+  @override
+  String anniversaryIn(int days) {
+    return 'شادی کی سالگرہ $days دن میں';
+  }
+
+  @override
+  String get anniversaryToday => 'آج شادی کی سالگرہ ہے';
+
+  @override
+  String remembranceIn(int days) {
+    return 'برسی $days دن میں';
+  }
+
+  @override
+  String get remembranceToday => 'آج برسی ہے';
+
+  @override
+  String yearsTogether(int years) {
+    return 'ساتھ $years سال';
+  }
+
+  @override
+  String newMemberJoined(String name) {
+    return '$name خاندان میں شامل ہوئے';
+  }
+
+  @override
+  String linkRequestReceived(String name) {
+    return '$name کی طرف سے رشتہ لنک کی درخواست';
+  }
+
+  @override
+  String albumPhotoAdded(String album) {
+    return '$album میں نئی تصویر';
+  }
+
+  @override
+  String get notificationSettings => 'اطلاعات کی ترتیبات';
+
+  @override
+  String get notifyBirthdays => 'سالگرہ یاد دہانی';
+
+  @override
+  String get notifyAnniversaries => 'شادی کی سالگرہ یاد دہانی';
+
+  @override
+  String get notifyRemembrances => 'برسی یاد دہانی';
+
+  @override
+  String get notifyFamilyActivity => 'خاندانی سرگرمی';
+
+  @override
+  String remindDaysBefore(int days) {
+    return '$days دن پہلے یاد دلائیں';
+  }
+
+  @override
+  String get syncStatus => 'ہم آہنگی';
+
+  @override
+  String get syncLocalOnly => 'اس ڈیوائس پر محفوظ ہے';
+
+  @override
+  String syncPending(int count) {
+    return '$count تبدیلیاں ہم آہنگی کی منتظر ہیں';
+  }
+
+  @override
+  String get syncSyncing => 'ہم آہنگ ہو رہا ہے…';
+
+  @override
+  String get syncSynced => 'تمام تبدیلیاں ہم آہنگ ہیں';
+
+  @override
+  String get syncError => 'ہم آہنگی ناکام — دوبارہ کوشش ہوگی';
+
+  @override
+  String get syncNow => 'ابھی ہم آہنگ کریں';
+
+  @override
+  String lastSynced(String time) {
+    return 'آخری ہم آہنگی $time';
+  }
+
+  @override
+  String get offlineSaved => 'آف لائن محفوظ، آن لائن ہونے پر ہم آہنگ ہوگا';
+
+  @override
+  String conflictsResolved(int count) {
+    return '$count اختلاف حل ہوئے (نئی تبدیلی رکھی گئی)';
+  }
 }

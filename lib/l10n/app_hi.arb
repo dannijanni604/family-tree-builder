@@ -184,7 +184,7 @@
   "anniversary": "विवाह वर्षगांठ",
   "remembrance": "स्मृति दिवस",
   "daysAway": "{count, plural, =1{1 दिन में} other{{count} दिनों में}}",
-  "turningYears": "{years} वर्ष के होंगे",
+  "turningYears": "{years} साल के हो रहे हैं",
   "yearsSince": "{years} वर्ष",
   "places": "स्थान",
   "openMap": "मानचित्र खोलें",
@@ -360,5 +360,151 @@
       }
     }
   },
-  "today": "आज"
+  "today": "आज",
+  "photoAlbums": "फोटो एल्बम",
+  "albumsSubtitle": "एक रिश्तेदार अपलोड करे, सब देख और डाउनलोड कर सकते हैं",
+  "newAlbum": "नया एल्बम",
+  "albumTitle": "एल्बम शीर्षक",
+  "albumDescription": "विवरण (वैकल्पिक)",
+  "noAlbumsYet": "अभी कोई एल्बम नहीं। पहला पारिवारिक एल्बम बनाएं।",
+  "photosCount": "{count} फोटो",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotos": "फोटो जोड़ें",
+  "uploadPhotos": "फोटो अपलोड करें",
+  "captionOptional": "कैप्शन (वैकल्पिक)",
+  "downloadPhoto": "डाउनलोड",
+  "deletePhoto": "फोटो हटाएं",
+  "deleteAlbum": "एल्बम हटाएं",
+  "editAlbum": "एल्बम बदलें",
+  "albumVisibility": "यह एल्बम कौन देख सकता है",
+  "visibilityFamily": "पूरा परिवार",
+  "visibilityEditors": "केवल संपादक",
+  "uploadedBy": "{name} ने अपलोड किया",
+  "@uploadedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSaved": "फोटो सहेजने/साझा करने के लिए तैयार है",
+  "notifications": "सूचनाएं",
+  "noNotifications": "अभी कोई सूचना नहीं",
+  "markAllRead": "सभी पढ़ा हुआ करें",
+  "birthdayIn": "जन्मदिन {days} दिन में",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayToday": "आज जन्मदिन है",
+  "anniversaryIn": "शादी की सालगिरह {days} दिन में",
+  "@anniversaryIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryToday": "आज शादी की सालगिरह है",
+  "remembranceIn": "पुण्यतिथि {days} दिन में",
+  "@remembranceIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remembranceToday": "आज पुण्यतिथि है",
+  "@turningYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsTogether": "साथ {years} साल",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "newMemberJoined": "{name} परिवार में शामिल हुए",
+  "@newMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestReceived": "{name} से रिश्तेदार लिंक अनुरोध",
+  "@linkRequestReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPhotoAdded": "{album} में नई फोटो",
+  "@albumPhotoAdded": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "सूचना सेटिंग",
+  "notifyBirthdays": "जन्मदिन अनुस्मारक",
+  "notifyAnniversaries": "सालगिरह अनुस्मारक",
+  "notifyRemembrances": "पुण्यतिथि अनुस्मारक",
+  "notifyFamilyActivity": "पारिवारिक गतिविधि",
+  "remindDaysBefore": "{days} दिन पहले याद दिलाएं",
+  "@remindDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatus": "सिंक",
+  "syncLocalOnly": "इस डिवाइस पर सहेजा गया",
+  "syncPending": "{count} बदलाव सिंक की प्रतीक्षा में",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "सिंक हो रहा है…",
+  "syncSynced": "सभी बदलाव सिंक हो गए",
+  "syncError": "सिंक विफल — फिर प्रयास होगा",
+  "syncNow": "अभी सिंक करें",
+  "lastSynced": "अंतिम सिंक {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSaved": "ऑफ़लाइन सहेजा गया, ऑनलाइन होने पर सिंक होगा",
+  "conflictsResolved": "{count} टकराव सुलझे (नया बदलाव रखा गया)",
+  "@conflictsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_state.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'services/local_notifications.dart';
 import 'widgets/design.dart';
 
 Future<void> main() async {
@@ -21,6 +23,14 @@ Future<void> main() async {
     demoName: lookupAppLocalizations(seedLocale).demoFamily,
   );
   runApp(FamilyTreeApp(state: state));
+  // Schedule on-device birthday/anniversary/remembrance reminders.
+  final l10n = lookupAppLocalizations(state.locale);
+  LocalReminderService.instance.scheduleReminders(
+    state.notifications.where((n) => n.daysAway != null).toList(),
+    titleFor: (n) => notificationText(l10n, n).title,
+    bodyFor: (n) => notificationText(l10n, n).body,
+    leadDays: state.notificationPrefs.remindDaysBefore,
+  );
 }
 
 class FamilyTreeApp extends StatelessWidget {

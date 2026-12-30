@@ -82,6 +82,8 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('View map').first);
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('View map').first);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));

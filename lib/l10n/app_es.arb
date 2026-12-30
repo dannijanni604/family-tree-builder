@@ -184,7 +184,7 @@
   "anniversary": "Aniversario",
   "remembrance": "Recuerdo",
   "daysAway": "en {count, plural, =1{1 día} other{{count} días}}",
-  "turningYears": "Cumple {years}",
+  "turningYears": "Cumple {years} años",
   "yearsSince": "{years} años",
   "places": "Lugares",
   "openMap": "Abrir mapa",
@@ -360,5 +360,151 @@
       }
     }
   },
-  "today": "Hoy"
+  "today": "Hoy",
+  "photoAlbums": "Álbumes de fotos",
+  "albumsSubtitle": "Un familiar sube, todos pueden ver y descargar",
+  "newAlbum": "Nuevo álbum",
+  "albumTitle": "Título del álbum",
+  "albumDescription": "Descripción (opcional)",
+  "noAlbumsYet": "Aún no hay álbumes. Crea el primer álbum familiar.",
+  "photosCount": "{count} fotos",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addPhotos": "Añadir fotos",
+  "uploadPhotos": "Subir fotos",
+  "captionOptional": "Pie de foto (opcional)",
+  "downloadPhoto": "Descargar",
+  "deletePhoto": "Eliminar foto",
+  "deleteAlbum": "Eliminar álbum",
+  "editAlbum": "Editar álbum",
+  "albumVisibility": "Quién puede ver este álbum",
+  "visibilityFamily": "Toda la familia",
+  "visibilityEditors": "Solo editores",
+  "uploadedBy": "Subido por {name}",
+  "@uploadedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSaved": "Foto lista para guardar/compartir",
+  "notifications": "Notificaciones",
+  "noNotifications": "Aún no hay notificaciones",
+  "markAllRead": "Marcar todo leído",
+  "birthdayIn": "Cumpleaños en {days} días",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayToday": "Cumpleaños hoy",
+  "anniversaryIn": "Aniversario en {days} días",
+  "@anniversaryIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryToday": "Aniversario hoy",
+  "remembranceIn": "Conmemoración en {days} días",
+  "@remembranceIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remembranceToday": "Conmemoración hoy",
+  "@turningYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsTogether": "{years} años juntos",
+  "@yearsTogether": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "newMemberJoined": "{name} se unió a la familia",
+  "@newMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestReceived": "Solicitud de vínculo de {name}",
+  "@linkRequestReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPhotoAdded": "Foto nueva en {album}",
+  "@albumPhotoAdded": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "Ajustes de notificaciones",
+  "notifyBirthdays": "Recordatorios de cumpleaños",
+  "notifyAnniversaries": "Recordatorios de aniversario",
+  "notifyRemembrances": "Recordatorios de conmemoración",
+  "notifyFamilyActivity": "Actividad familiar",
+  "remindDaysBefore": "Recuérdame {days} días antes",
+  "@remindDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatus": "Sincronización",
+  "syncLocalOnly": "Guardado en este dispositivo",
+  "syncPending": "{count} cambios esperando sincronización",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "Sincronizando…",
+  "syncSynced": "Todo sincronizado",
+  "syncError": "Sincronización fallida — se reintentará",
+  "syncNow": "Sincronizar ahora",
+  "lastSynced": "Última sincronización {time}",
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSaved": "Guardado sin conexión, se sincronizará en línea",
+  "conflictsResolved": "{count} conflictos resueltos (se guardó el cambio más nuevo)",
+  "@conflictsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

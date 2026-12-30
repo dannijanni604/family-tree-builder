@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:family_tree_builder/app_state.dart';
 import 'package:family_tree_builder/main.dart';
+import 'package:family_tree_builder/notifications_sync.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -145,6 +146,47 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
 
+    // Photo albums + notification centre.
+    await tester.scrollUntilVisible(find.text('Photo albums'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Photo albums'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/albums-light.png'));
+    await tester.tap(find.text('Family gatherings'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/album-detail-light.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    state.notifications.insertAll(0, [
+      AppNotification(id: 'shot-b', kind: 'birthday', title: 'Ayesha Khan',
+          memberName: 'Ayesha Khan', daysAway: 3, years: 49),
+      AppNotification(id: 'shot-a', kind: 'anniversary',
+          title: 'Bilal Khan & Ayesha Khan',
+          memberName: 'Bilal Khan & Ayesha Khan', daysAway: 5, years: 20),
+      AppNotification(id: 'shot-n', kind: 'new_member', title: 'New Cousin',
+          memberName: 'New Cousin'),
+    ]);
+    await tester.scrollUntilVisible(find.byIcon(Icons.notifications_outlined), -300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.byIcon(Icons.notifications_outlined).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/notifications-light.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+
     // Settings light via popup menu
     await tester.tapAt(const Offset(465, 28));
     await tester.pump(const Duration(milliseconds: 600));
@@ -171,7 +213,10 @@ void main() {
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.text('Demo Family'));
+    await tester.scrollUntilVisible(find.text('Demo Family'), 400,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Demo Family').last);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
     await expectLater(

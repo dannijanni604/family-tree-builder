@@ -35,7 +35,25 @@ an optional REST backend can be configured in Settings for sync.
   opt-in, hide living), possible-relative recommendations including
   **common-ancestor** matching (online against discoverable families), link requests accept/reject,
   relationship/cousin finder. Competitor research: `docs/competitor-research.md`.
-- API client stub (`lib/services/api_client.dart`, `http` package): base URL
+- **Photo albums**: shared family albums — one relative uploads
+  (multi-pick, compressed, caption), everyone in the family views and
+  downloads (full-screen viewer, save/share). Album visibility:
+  whole family or editors-only (backend enforces: viewers read/download
+  family albums, editors upload/manage). Demo album seeded.
+- **Notifications**: centre (bell + unread badge) for birthdays,
+  wedding anniversaries, remembrance days, new members, link requests
+  and album photos; settings per kind + remind-days-before slider.
+  On-device local reminders scheduled 9am on the day and lead days
+  before (`flutter_local_notifications`, Android/iOS; web uses the
+  in-app centre). Backend notifies family on new member / album
+  photo / link request (`GET /notifications`, mark read).
+- **Offline sync**: every change is queued (persisted) and shown on
+  the dashboard sync card (pending count, last synced, conflicts).
+  Sync merges last-write-wins per member/album with tombstones for
+  deletes and photo union, then pushes (`POST /trees/:id/sync`,
+  `GET /trees/:id/full`); offline album photos upload on sync.
+  Failures keep the queue for retry.
+- API client (`lib/services/api_client.dart`, `http` package): base URL
   configurable in Settings, offline local mode by default. When a URL is set,
   sync push/pull uses `POST /auth`, `GET|POST /trees`, `PUT /trees/:id`,
   `GET|PUT /trees/:id/members` with the same JSON shape as local storage.

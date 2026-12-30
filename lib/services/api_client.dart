@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../models.dart';
+import '../notifications_sync.dart';
 
 /// REST client for the optional Family Tree Builder backend.
 ///
@@ -224,6 +225,65 @@ class ApiClient {
     if (url.isEmpty) throw const ApiException('Upload returned no URL');
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}$url';
+  }
+
+
+  /// GET /trees/:id with members + albums, as a local [FamilyTree].
+  Future<FamilyTree?> fetchTree(String treeId) async {
+    final body = await _json('GET', '/trees/$treeId/full');
+    final tree = body['tree'];
+    if (tree is! Map) return null;
+    return FamilyTree.fromJson(Map<String, dynamic>.from(tree));
+  }
+
+  /// POST /trees/:id/sync — last-write-wins merge on the server;
+  /// returns conflicts resolved. Creates the tree when missing.
+  Future<int> pushSync(FamilyTree tree, List<SyncOp> ops) async {
+    try {
+      final body = await _json('POST', '/trees/${tree.id}/sync', {
+        'tree': tree.toJson(),
+        'ops': ops.map((o) => o.toJson()).toList(),
+      });
+      return (body['conflicts'] as num?)?.toInt() ?? 0;
+    } on ApiException catch (e) {
+      if (!e.message.contains('404')) rethrow;
+      await _json('POST', '/trees/import', {'tree': tree.toJson()});
+      final body = await _json('POST', '/trees/${tree.id}/sync', {
+        'tree': tree.toJson(),
+        'ops': ops.map((o) => o.toJson()).toList(),
+      });
+      return (body['conflicts'] as num?)?.toInt() ?? 0;
+    }
+  }
+
+  /// Upload one offline album photo (data URI) and return its URL.
+  Future<String> uploadAlbumPhoto(
+      String treeId, String albumId, AlbumPhoto photo) async {
+    final comma = photo.url.indexOf(',');
+    final b64 = comma >= 0 ? photo.url.substring(comma + 1) : photo.url;
+    final body = await _json(
+        'POST', '/trees/$treeId/albums/$albumId/photos', {
+      'id': photo.id, 'caption': photo.caption,
+      'mimeType': 'image/jpeg', 'dataBase64': b64,
+    });
+    final url = (body['photo'] as Map?)?['url']?.toString() ?? '';
+    if (url.isEmpty) throw const ApiException('Upload returned no URL');
+    return url.startsWith('http')
+        ? url
+        : '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}$url';
+  }
+
+  Future<List<Map<String, dynamic>>> fetchNotifications() async {
+    final body = await _json('GET', '/notifications');
+    return [
+      for (final n in (body['notifications'] as List? ?? const []))
+        if (n is Map) Map<String, dynamic>.from(n),
+    ];
+  }
+
+  Future<void> markNotificationsRead({String? id}) async {
+    await _json('POST', '/notifications/read',
+        {'id': ?id});
   }
 
   void _ensureOk(http.Response res) {
