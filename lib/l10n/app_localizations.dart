@@ -580,6 +580,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag to pan, pinch or scroll to zoom. Tap a person for details.'**
   String get panZoomHint;
+
+  /// No description provided for @connectFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Family'**
+  String get connectFamily;
+
+  /// No description provided for @familyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Family code'**
+  String get familyCode;
+
+  /// No description provided for @yourFamilyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family code'**
+  String get yourFamilyCode;
+
+  /// No description provided for @generateCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate code'**
+  String get generateCode;
+
+  /// No description provided for @regenerateCode.
+  ///
+  /// In en, this message translates to:
+  /// **'New code'**
+  String get regenerateCode;
+
+  /// No description provided for @shareCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code with relatives. They enter it to join this family and bind their profile.'**
+  String get shareCodeHint;
+
+  /// No description provided for @joinFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a family'**
+  String get joinFamily;
+
+  /// No description provided for @enterFamilyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter family code'**
+  String get enterFamilyCode;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @joinedFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {name}'**
+  String joinedFamily(String name);
+
+  /// No description provided for @codeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No family found with this code on this device. Check the code, or set up the server in Settings to join online.'**
+  String get codeNotFound;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @discoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Discoverable for relative matching'**
+  String get discoverable;
+
+  /// No description provided for @discoverableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other families can get a suggestion when you share a common ancestor. Living people stay hidden.'**
+  String get discoverableHint;
+
+  /// No description provided for @hideLiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide living people'**
+  String get hideLiving;
+
+  /// No description provided for @hideLivingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Living members are hidden from matching and viewers.'**
+  String get hideLivingHint;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible relatives'**
+  String get recommendations;
+
+  /// No description provided for @noRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'No possible relatives found yet. Import or add another family branch, or turn on discoverable.'**
+  String get noRecommendations;
+
+  /// No description provided for @commonAncestor.
+  ///
+  /// In en, this message translates to:
+  /// **'Common ancestor'**
+  String get commonAncestor;
+
+  /// No description provided for @possibleSamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible same person'**
+  String get possibleSamePerson;
+
+  /// No description provided for @matchScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% match'**
+  String matchScore(int score);
+
+  /// No description provided for @generationsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} generations above you'**
+  String generationsUp(int count);
+
+  /// No description provided for @acceptLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link profiles'**
+  String get acceptLink;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles linked'**
+  String get linked;
+
+  /// No description provided for @relationshipFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship finder'**
+  String get relationshipFinder;
+
+  /// No description provided for @selectPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Select person'**
+  String get selectPerson;
+
+  /// No description provided for @relationshipResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship: {result}'**
+  String relationshipResult(String result);
+
+  /// No description provided for @relSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'same person'**
+  String get relSelf;
+
+  /// No description provided for @relSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'spouse'**
+  String get relSpouse;
+
+  /// No description provided for @relSibling.
+  ///
+  /// In en, this message translates to:
+  /// **'siblings'**
+  String get relSibling;
+
+  /// No description provided for @relAncestor.
+  ///
+  /// In en, this message translates to:
+  /// **'ancestor ({count} generations up)'**
+  String relAncestor(int count);
+
+  /// No description provided for @relDescendant.
+  ///
+  /// In en, this message translates to:
+  /// **'descendant ({count} generations down)'**
+  String relDescendant(int count);
+
+  /// No description provided for @relCousin.
+  ///
+  /// In en, this message translates to:
+  /// **'cousin (degree {degree}, removed {removed})'**
+  String relCousin(int degree, int removed);
+
+  /// No description provided for @relUnrelated.
+  ///
+  /// In en, this message translates to:
+  /// **'no known relation'**
+  String get relUnrelated;
+
+  /// No description provided for @selectFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Select family'**
+  String get selectFamily;
+
+  /// No description provided for @onlineRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Online recommendations'**
+  String get onlineRecommendations;
+
+  /// No description provided for @linkRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Link requests'**
+  String get linkRequests;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link request sent'**
+  String get requestSent;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No link requests'**
+  String get noRequests;
+
+  /// No description provided for @boundProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is bound to this family'**
+  String get boundProfile;
+
+  /// No description provided for @gedcomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GEDCOM works with Ancestry, MyHeritage and FamilySearch.'**
+  String get gedcomHint;
 }
 
 class _AppLocalizationsDelegate

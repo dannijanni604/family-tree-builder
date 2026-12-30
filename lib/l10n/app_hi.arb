@@ -79,5 +79,102 @@
   "required": "यह फ़ील्ड आवश्यक है",
   "apiEmail": "API ईमेल (वैकल्पिक)",
   "apiPassword": "API पासवर्ड (वैकल्पिक)",
-  "panZoomHint": "घुमाने के लिए खींचें, ज़ूम के लिए पिंच करें। विवरण के लिए व्यक्ति पर टैप करें।"
+  "panZoomHint": "घुमाने के लिए खींचें, ज़ूम के लिए पिंच करें। विवरण के लिए व्यक्ति पर टैप करें।",
+  "connectFamily": "परिवार जोड़ें",
+  "familyCode": "परिवार कोड",
+  "yourFamilyCode": "आपका परिवार कोड",
+  "generateCode": "कोड बनाएँ",
+  "regenerateCode": "नया कोड",
+  "shareCodeHint": "यह कोड रिश्तेदारों को दें। वे इसे डालकर इस परिवार में शामिल होकर अपनी प्रोफ़ाइल जोड़ सकते हैं।",
+  "joinFamily": "परिवार में शामिल हों",
+  "enterFamilyCode": "परिवार कोड लिखें",
+  "yourName": "आपका नाम",
+  "join": "शामिल हों",
+  "joinedFamily": "{name} में शामिल हो गए",
+  "@joinedFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeNotFound": "इस कोड का परिवार इस डिवाइस पर नहीं मिला। कोड जाँचें, या ऑनलाइन शामिल होने के लिए सेटिंग्स में सर्वर लगाएँ।",
+  "privacy": "गोपनीयता",
+  "discoverable": "रिश्तेदार मिलान के लिए दिखाएँ",
+  "discoverableHint": "साझा पूर्वज होने पर दूसरे परिवारों को सुझाव मिल सकता है। जीवित लोग छिपे रहेंगे।",
+  "hideLiving": "जीवित लोगों को छिपाएँ",
+  "hideLivingHint": "जीवित सदस्य मिलान और देखने वालों से छिपे रहेंगे।",
+  "recommendations": "संभावित रिश्तेदार",
+  "noRecommendations": "अभी कोई संभावित रिश्तेदार नहीं मिला। दूसरी शाखा जोड़ें या दिखाना चालू करें।",
+  "commonAncestor": "साझा पूर्वज",
+  "possibleSamePerson": "संभवतः एक ही व्यक्ति",
+  "matchScore": "{score}% मिलान",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "generationsUp": "आपसे {count} पीढ़ियाँ ऊपर",
+  "@generationsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptLink": "प्रोफ़ाइल जोड़ें",
+  "dismiss": "छोड़ें",
+  "linked": "प्रोफ़ाइल जुड़ गईं",
+  "relationshipFinder": "रिश्ता जानें",
+  "selectPerson": "व्यक्ति चुनें",
+  "relationshipResult": "रिश्ता: {result}",
+  "@relationshipResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "relSelf": "एक ही व्यक्ति",
+  "relSpouse": "पति/पत्नी",
+  "relSibling": "भाई-बहन",
+  "relAncestor": "पूर्वज ({count} पीढ़ियाँ ऊपर)",
+  "@relAncestor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relDescendant": "वंशज ({count} पीढ़ियाँ नीचे)",
+  "@relDescendant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relCousin": "चचेरा भाई/बहन (दर्जा {degree}, अंतर {removed})",
+  "@relCousin": {
+    "placeholders": {
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "relUnrelated": "कोई ज्ञात रिश्ता नहीं",
+  "selectFamily": "परिवार चुनें",
+  "onlineRecommendations": "ऑनलाइन सुझाव",
+  "linkRequests": "जोड़ने के अनुरोध",
+  "accept": "स्वीकार करें",
+  "reject": "अस्वीकार करें",
+  "requestSent": "अनुरोध भेज दिया गया",
+  "noRequests": "कोई अनुरोध नहीं",
+  "boundProfile": "आपकी प्रोफ़ाइल इस परिवार से जुड़ी है",
+  "gedcomHint": "GEDCOM Ancestry, MyHeritage और FamilySearch के साथ चलता है।"
 }

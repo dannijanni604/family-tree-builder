@@ -257,4 +257,159 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get panZoomHint =>
       'Drag to pan, pinch or scroll to zoom. Tap a person for details.';
+
+  @override
+  String get connectFamily => 'Connect Family';
+
+  @override
+  String get familyCode => 'Family code';
+
+  @override
+  String get yourFamilyCode => 'Your family code';
+
+  @override
+  String get generateCode => 'Generate code';
+
+  @override
+  String get regenerateCode => 'New code';
+
+  @override
+  String get shareCodeHint =>
+      'Share this code with relatives. They enter it to join this family and bind their profile.';
+
+  @override
+  String get joinFamily => 'Join a family';
+
+  @override
+  String get enterFamilyCode => 'Enter family code';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String joinedFamily(String name) {
+    return 'Joined $name';
+  }
+
+  @override
+  String get codeNotFound =>
+      'No family found with this code on this device. Check the code, or set up the server in Settings to join online.';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get discoverable => 'Discoverable for relative matching';
+
+  @override
+  String get discoverableHint =>
+      'Other families can get a suggestion when you share a common ancestor. Living people stay hidden.';
+
+  @override
+  String get hideLiving => 'Hide living people';
+
+  @override
+  String get hideLivingHint =>
+      'Living members are hidden from matching and viewers.';
+
+  @override
+  String get recommendations => 'Possible relatives';
+
+  @override
+  String get noRecommendations =>
+      'No possible relatives found yet. Import or add another family branch, or turn on discoverable.';
+
+  @override
+  String get commonAncestor => 'Common ancestor';
+
+  @override
+  String get possibleSamePerson => 'Possible same person';
+
+  @override
+  String matchScore(int score) {
+    return '$score% match';
+  }
+
+  @override
+  String generationsUp(int count) {
+    return '$count generations above you';
+  }
+
+  @override
+  String get acceptLink => 'Link profiles';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get linked => 'Profiles linked';
+
+  @override
+  String get relationshipFinder => 'Relationship finder';
+
+  @override
+  String get selectPerson => 'Select person';
+
+  @override
+  String relationshipResult(String result) {
+    return 'Relationship: $result';
+  }
+
+  @override
+  String get relSelf => 'same person';
+
+  @override
+  String get relSpouse => 'spouse';
+
+  @override
+  String get relSibling => 'siblings';
+
+  @override
+  String relAncestor(int count) {
+    return 'ancestor ($count generations up)';
+  }
+
+  @override
+  String relDescendant(int count) {
+    return 'descendant ($count generations down)';
+  }
+
+  @override
+  String relCousin(int degree, int removed) {
+    return 'cousin (degree $degree, removed $removed)';
+  }
+
+  @override
+  String get relUnrelated => 'no known relation';
+
+  @override
+  String get selectFamily => 'Select family';
+
+  @override
+  String get onlineRecommendations => 'Online recommendations';
+
+  @override
+  String get linkRequests => 'Link requests';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get requestSent => 'Link request sent';
+
+  @override
+  String get noRequests => 'No link requests';
+
+  @override
+  String get boundProfile => 'Your profile is bound to this family';
+
+  @override
+  String get gedcomHint =>
+      'GEDCOM works with Ancestry, MyHeritage and FamilySearch.';
 }

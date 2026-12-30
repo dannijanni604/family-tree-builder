@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../models.dart';
 import '../widgets/tree_canvas.dart';
+import 'connect_screen.dart';
 import 'dialogs.dart';
 import 'member_screens.dart';
 
@@ -19,6 +20,14 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.myFamilies),
         actions: [
+          IconButton(
+            tooltip: l10n.connectFamily,
+            icon: const Icon(Icons.people_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ConnectScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.language,
             icon: const Icon(Icons.language),

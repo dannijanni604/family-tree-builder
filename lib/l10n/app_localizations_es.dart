@@ -258,4 +258,159 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get panZoomHint =>
       'Arrastra para moverte, pellizca para acercar. Toca una persona para ver detalles.';
+
+  @override
+  String get connectFamily => 'Conectar familia';
+
+  @override
+  String get familyCode => 'Código familiar';
+
+  @override
+  String get yourFamilyCode => 'Tu código familiar';
+
+  @override
+  String get generateCode => 'Generar código';
+
+  @override
+  String get regenerateCode => 'Código nuevo';
+
+  @override
+  String get shareCodeHint =>
+      'Comparte este código con tus familiares. Lo introducen para unirse a esta familia y vincular su perfil.';
+
+  @override
+  String get joinFamily => 'Unirse a una familia';
+
+  @override
+  String get enterFamilyCode => 'Introduce el código familiar';
+
+  @override
+  String get yourName => 'Tu nombre';
+
+  @override
+  String get join => 'Unirse';
+
+  @override
+  String joinedFamily(String name) {
+    return 'Te uniste a $name';
+  }
+
+  @override
+  String get codeNotFound =>
+      'No se encontró una familia con este código en este dispositivo. Revisa el código o configura el servidor en Ajustes para unirte en línea.';
+
+  @override
+  String get privacy => 'Privacidad';
+
+  @override
+  String get discoverable => 'Visible para encontrar parientes';
+
+  @override
+  String get discoverableHint =>
+      'Otras familias pueden recibir una sugerencia si comparten un ancestro común. Las personas vivas permanecen ocultas.';
+
+  @override
+  String get hideLiving => 'Ocultar personas vivas';
+
+  @override
+  String get hideLivingHint =>
+      'Los miembros vivos se ocultan de las coincidencias y los espectadores.';
+
+  @override
+  String get recommendations => 'Posibles parientes';
+
+  @override
+  String get noRecommendations =>
+      'Aún no hay posibles parientes. Añade otra rama familiar o activa la visibilidad.';
+
+  @override
+  String get commonAncestor => 'Ancestro común';
+
+  @override
+  String get possibleSamePerson => 'Posible misma persona';
+
+  @override
+  String matchScore(int score) {
+    return '$score% de coincidencia';
+  }
+
+  @override
+  String generationsUp(int count) {
+    return '$count generaciones sobre ti';
+  }
+
+  @override
+  String get acceptLink => 'Vincular perfiles';
+
+  @override
+  String get dismiss => 'Descartar';
+
+  @override
+  String get linked => 'Perfiles vinculados';
+
+  @override
+  String get relationshipFinder => 'Calculadora de parentesco';
+
+  @override
+  String get selectPerson => 'Selecciona persona';
+
+  @override
+  String relationshipResult(String result) {
+    return 'Parentesco: $result';
+  }
+
+  @override
+  String get relSelf => 'misma persona';
+
+  @override
+  String get relSpouse => 'cónyuge';
+
+  @override
+  String get relSibling => 'hermanos';
+
+  @override
+  String relAncestor(int count) {
+    return 'ancestro ($count generaciones arriba)';
+  }
+
+  @override
+  String relDescendant(int count) {
+    return 'descendiente ($count generaciones abajo)';
+  }
+
+  @override
+  String relCousin(int degree, int removed) {
+    return 'primo (grado $degree, diferencia $removed)';
+  }
+
+  @override
+  String get relUnrelated => 'sin parentesco conocido';
+
+  @override
+  String get selectFamily => 'Selecciona familia';
+
+  @override
+  String get onlineRecommendations => 'Sugerencias en línea';
+
+  @override
+  String get linkRequests => 'Solicitudes de vinculación';
+
+  @override
+  String get accept => 'Aceptar';
+
+  @override
+  String get reject => 'Rechazar';
+
+  @override
+  String get requestSent => 'Solicitud enviada';
+
+  @override
+  String get noRequests => 'Sin solicitudes';
+
+  @override
+  String get boundProfile => 'Tu perfil está vinculado a esta familia';
+
+  @override
+  String get gedcomHint =>
+      'GEDCOM funciona con Ancestry, MyHeritage y FamilySearch.';
 }

@@ -79,5 +79,102 @@
   "required": "Este campo es obligatorio",
   "apiEmail": "Correo de la API (opcional)",
   "apiPassword": "Contraseña de la API (opcional)",
-  "panZoomHint": "Arrastra para moverte, pellizca para acercar. Toca una persona para ver detalles."
+  "panZoomHint": "Arrastra para moverte, pellizca para acercar. Toca una persona para ver detalles.",
+  "connectFamily": "Conectar familia",
+  "familyCode": "Código familiar",
+  "yourFamilyCode": "Tu código familiar",
+  "generateCode": "Generar código",
+  "regenerateCode": "Código nuevo",
+  "shareCodeHint": "Comparte este código con tus familiares. Lo introducen para unirse a esta familia y vincular su perfil.",
+  "joinFamily": "Unirse a una familia",
+  "enterFamilyCode": "Introduce el código familiar",
+  "yourName": "Tu nombre",
+  "join": "Unirse",
+  "joinedFamily": "Te uniste a {name}",
+  "@joinedFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeNotFound": "No se encontró una familia con este código en este dispositivo. Revisa el código o configura el servidor en Ajustes para unirte en línea.",
+  "privacy": "Privacidad",
+  "discoverable": "Visible para encontrar parientes",
+  "discoverableHint": "Otras familias pueden recibir una sugerencia si comparten un ancestro común. Las personas vivas permanecen ocultas.",
+  "hideLiving": "Ocultar personas vivas",
+  "hideLivingHint": "Los miembros vivos se ocultan de las coincidencias y los espectadores.",
+  "recommendations": "Posibles parientes",
+  "noRecommendations": "Aún no hay posibles parientes. Añade otra rama familiar o activa la visibilidad.",
+  "commonAncestor": "Ancestro común",
+  "possibleSamePerson": "Posible misma persona",
+  "matchScore": "{score}% de coincidencia",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "generationsUp": "{count} generaciones sobre ti",
+  "@generationsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptLink": "Vincular perfiles",
+  "dismiss": "Descartar",
+  "linked": "Perfiles vinculados",
+  "relationshipFinder": "Calculadora de parentesco",
+  "selectPerson": "Selecciona persona",
+  "relationshipResult": "Parentesco: {result}",
+  "@relationshipResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "relSelf": "misma persona",
+  "relSpouse": "cónyuge",
+  "relSibling": "hermanos",
+  "relAncestor": "ancestro ({count} generaciones arriba)",
+  "@relAncestor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relDescendant": "descendiente ({count} generaciones abajo)",
+  "@relDescendant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relCousin": "primo (grado {degree}, diferencia {removed})",
+  "@relCousin": {
+    "placeholders": {
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "relUnrelated": "sin parentesco conocido",
+  "selectFamily": "Selecciona familia",
+  "onlineRecommendations": "Sugerencias en línea",
+  "linkRequests": "Solicitudes de vinculación",
+  "accept": "Aceptar",
+  "reject": "Rechazar",
+  "requestSent": "Solicitud enviada",
+  "noRequests": "Sin solicitudes",
+  "boundProfile": "Tu perfil está vinculado a esta familia",
+  "gedcomHint": "GEDCOM funciona con Ancestry, MyHeritage y FamilySearch."
 }

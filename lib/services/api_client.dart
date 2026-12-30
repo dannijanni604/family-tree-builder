@@ -39,7 +39,7 @@ class ApiClient {
   Future<String> login(String email, String password) async {
     final res = await _client
         .post(
-          _uri('/auth'),
+          _uri('/auth/login'),
           headers: _headers,
           body: jsonEncode({'email': email, 'password': password}),
         )
@@ -119,6 +119,83 @@ class ApiClient {
       for (final m in list)
         if (m is Map) Member.fromJson(Map<String, dynamic>.from(m)),
     ];
+  }
+
+  Future<Map<String, dynamic>> _json(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+  ]) async {
+    final uri = _uri(path);
+    final res = await (method == 'GET'
+            ? _client.get(uri, headers: _headers)
+            : method == 'DELETE'
+            ? _client.delete(uri, headers: _headers)
+            : _client.post(uri, headers: _headers, body: jsonEncode(body ?? {})))
+        .timeout(const Duration(seconds: 20));
+    _ensureOk(res);
+    final decoded = jsonDecode(res.body);
+    return decoded is Map
+        ? Map<String, dynamic>.from(decoded)
+        : <String, dynamic>{'value': decoded};
+  }
+
+  /// POST /trees/:id/invite-codes — returns the plain family code (once).
+  Future<String> createInviteCode(String treeId, {String role = 'editor'}) async {
+    final body = await _json('POST', '/trees/$treeId/invite-codes', {'role': role});
+    return body['code']?.toString() ?? '';
+  }
+
+  /// POST /invite-codes/join — join + bind/create your profile.
+  Future<Map<String, dynamic>> joinWithCode(
+    String code, {
+    String? memberId,
+    String? profileName,
+  }) => _json('POST', '/invite-codes/join', {
+    'code': code,
+    'memberId': ?memberId,
+    if (profileName != null && profileName.trim().isNotEmpty)
+      'profileName': profileName.trim(),
+  });
+
+  /// GET /matching/recommendations?treeId=...
+  Future<List<Map<String, dynamic>>> fetchRecommendations(String treeId) async {
+    final body = await _json('GET', '/matching/recommendations?treeId=$treeId');
+    return [
+      for (final r in (body['recommendations'] as List? ?? const []))
+        if (r is Map) Map<String, dynamic>.from(r),
+    ];
+  }
+
+  Future<Map<String, dynamic>> createLinkRequest({
+    required String sourceTreeId,
+    required String sourceMemberId,
+    required String targetTreeId,
+    required String targetMemberId,
+    String kind = 'common_ancestor',
+    String message = '',
+  }) => _json('POST', '/matching/link-requests', {
+    'sourceTreeId': sourceTreeId,
+    'sourceMemberId': sourceMemberId,
+    'targetTreeId': targetTreeId,
+    'targetMemberId': targetMemberId,
+    'kind': kind,
+    'message': message,
+  });
+
+  Future<List<Map<String, dynamic>>> fetchLinkRequests() async {
+    final body = await _json('GET', '/matching/link-requests');
+    return [
+      for (final r in (body['requests'] as List? ?? const []))
+        if (r is Map) Map<String, dynamic>.from(r),
+    ];
+  }
+
+  Future<void> respondLinkRequest(String requestId, bool accept) async {
+    await _json(
+      'POST',
+      '/matching/link-requests/$requestId/${accept ? 'accept' : 'reject'}',
+    );
   }
 
   void _ensureOk(http.Response res) {

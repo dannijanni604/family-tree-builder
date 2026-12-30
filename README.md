@@ -4,7 +4,7 @@ Flutter app (Android / iOS / Web) to build, explore and share family trees.
 Offline-first: everything is stored locally as JSON via `shared_preferences`;
 an optional REST backend can be configured in Settings for sync.
 
-## Features (v1)
+## Features (v1 + phase 2 connect/matching)
 
 - Multiple families/trees: create, rename, delete.
 - Members: add/edit/delete with name, gender, birth/death dates, notes and
@@ -22,6 +22,12 @@ an optional REST backend can be configured in Settings for sync.
   `lib/l10n/`, `flutter gen-l10n`, persisted language picker. All UI strings
   localized with placeholder parity across locales.
 - Light/dark/system theme (persisted), modern Material 3 design.
+- **Connect Family** (people icon): family invite code `FTB-XXXX-XXXX`
+  to share/join and bind your profile, privacy controls (discoverable
+  opt-in, hide living), possible-relative recommendations including
+  **common-ancestor** matching (works offline between local trees and
+  online against discoverable families), link requests accept/reject,
+  relationship/cousin finder. Competitor research: `docs/competitor-research.md`.
 - API client stub (`lib/services/api_client.dart`, `http` package): base URL
   configurable in Settings, offline local mode by default. When a URL is set,
   sync push/pull uses `POST /auth`, `GET|POST /trees`, `PUT /trees/:id`,

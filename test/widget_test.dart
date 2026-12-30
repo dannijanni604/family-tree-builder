@@ -38,4 +38,23 @@ void main() {
     final direction = Directionality.of(tester.element(find.text('شجرہ')));
     expect(direction, TextDirection.rtl);
   });
+
+  testWidgets('theme toggle and locale font apply and persist', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = await AppState.load(demoName: 'Demo Family');
+    await tester.pumpWidget(FamilyTreeApp(state: state));
+    await tester.pumpAndSettle();
+    MaterialApp app() => tester.widget(find.byType(MaterialApp));
+    expect(app().theme?.textTheme.bodyMedium?.fontFamily, 'Poppins');
+    await state.setThemeMode(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    expect(app().themeMode, ThemeMode.dark);
+    expect(app().darkTheme?.brightness, Brightness.dark);
+    await state.setLocale(const Locale('hi'));
+    await tester.pumpAndSettle();
+    expect(app().theme?.textTheme.bodyMedium?.fontFamily, 'NotoSansDevanagari');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('ftb.themeMode'), 'dark');
+    expect(prefs.getString('ftb.locale'), 'hi');
+  });
 }

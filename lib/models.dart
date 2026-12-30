@@ -28,6 +28,7 @@ class Member {
     this.fatherId,
     this.motherId,
     this.spouseId,
+    this.claimedByMe = false,
   });
 
   final String id;
@@ -39,6 +40,9 @@ class Member {
   String? fatherId;
   String? motherId;
   String? spouseId;
+
+  /// True when this profile is bound to the signed-in/local user.
+  bool claimedByMe;
 
   bool get isLiving => deathDate == null;
 
@@ -82,6 +86,7 @@ class Member {
     fatherId: fatherId,
     motherId: motherId,
     spouseId: spouseId,
+    claimedByMe: claimedByMe,
   );
 
   Map<String, dynamic> toJson() => {
@@ -94,6 +99,7 @@ class Member {
     'fatherId': fatherId,
     'motherId': motherId,
     'spouseId': spouseId,
+    'claimedByMe': claimedByMe,
   };
 
   factory Member.fromJson(Map<String, dynamic> json) => Member(
@@ -106,17 +112,33 @@ class Member {
     fatherId: json['fatherId']?.toString(),
     motherId: json['motherId']?.toString(),
     spouseId: json['spouseId']?.toString(),
+    claimedByMe: json['claimedByMe'] == true,
   );
 }
 
 /// A named family with its members.
 class FamilyTree {
-  FamilyTree({required this.id, required this.name, List<Member>? members})
-    : members = members ?? [];
+  FamilyTree({
+    required this.id,
+    required this.name,
+    List<Member>? members,
+    this.inviteCode,
+    this.discoverable = false,
+    this.hideLiving = true,
+  }) : members = members ?? [];
 
   final String id;
   String name;
   final List<Member> members;
+
+  /// Shareable family code relatives use to join/bind their profile.
+  String? inviteCode;
+
+  /// Opt-in: other families may get match recommendations against this tree.
+  bool discoverable;
+
+  /// Privacy: living members are hidden from matching/viewers by default.
+  bool hideLiving;
 
   Member? byId(String? id) {
     if (id == null) return null;
@@ -239,12 +261,18 @@ class FamilyTree {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    'inviteCode': inviteCode,
+    'discoverable': discoverable,
+    'hideLiving': hideLiving,
     'members': members.map((m) => m.toJson()).toList(),
   };
 
   factory FamilyTree.fromJson(Map<String, dynamic> json) => FamilyTree(
     id: json['id']?.toString() ?? newId(),
     name: json['name']?.toString() ?? '',
+    inviteCode: json['inviteCode']?.toString(),
+    discoverable: json['discoverable'] == true,
+    hideLiving: json['hideLiving'] != false,
     members: [
       for (final m in (json['members'] as List? ?? const []))
         if (m is Map) Member.fromJson(Map<String, dynamic>.from(m)),

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'matching.dart';
 import 'models.dart';
 import 'services/api_client.dart';
 
@@ -18,6 +19,7 @@ class AppState extends ChangeNotifier {
   static const _kTheme = 'ftb.themeMode';
   static const _kApiUrl = 'ftb.apiBaseUrl';
   static const _kApiToken = 'ftb.apiToken';
+  static const _kMatchDecisions = 'ftb.matchDecisions.v1';
 
   static const supportedLocales = [
     Locale('en'),
@@ -43,6 +45,9 @@ class AppState extends ChangeNotifier {
   String? apiToken;
   bool ready = false;
 
+  /// Recommendation key -> 'accepted' | 'dismissed' (persisted).
+  Map<String, String> matchDecisions = {};
+
   late SharedPreferences _prefs;
 
   /// [demoName] is the localized demo-family name used only when seeding.
@@ -62,6 +67,16 @@ class AppState extends ChangeNotifier {
     );
     state.apiBaseUrl = p.getString(_kApiUrl) ?? '';
     state.apiToken = p.getString(_kApiToken);
+    try {
+      final rawDecisions = p.getString(_kMatchDecisions);
+      if (rawDecisions != null) {
+        state.matchDecisions = Map<String, String>.from(
+          (jsonDecode(rawDecisions) as Map).map((k, v) => MapEntry('$k', '$v')),
+        );
+      }
+    } catch (_) {
+      state.matchDecisions = {};
+    }
 
     final raw = p.getString(_kTrees);
     if (raw != null && raw.isNotEmpty) {
@@ -180,7 +195,78 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  ApiClient get _api => ApiClient(baseUrl: apiBaseUrl, token: apiToken);
+  // ---- family codes, privacy, matching ----
+  Future<String> ensureInviteCode(FamilyTree tree) async {
+    tree.inviteCode ??= generateFamilyCode();
+    await _save();
+    return tree.inviteCode!;
+  }
+
+  Future<String> regenerateInviteCode(FamilyTree tree) async {
+    tree.inviteCode = generateFamilyCode();
+    await _save();
+    return tree.inviteCode!;
+  }
+
+  Future<void> setPrivacy(
+    FamilyTree tree, {
+    bool? discoverable,
+    bool? hideLiving,
+  }) async {
+    if (discoverable != null) tree.discoverable = discoverable;
+    if (hideLiving != null) tree.hideLiving = hideLiving;
+    await _save();
+  }
+
+  /// Join a family already on this device (shared/imported) by its code and
+  /// bind your profile: claims a same-name member, else creates one.
+  /// Returns the joined tree, or null when no local family has that code.
+  Future<FamilyTree?> joinWithCodeLocal(String code, String profileName) async {
+    if (!isValidFamilyCode(code)) return null;
+    final normalized = normalizeFamilyCode(code);
+    for (final tree in trees) {
+      if (tree.inviteCode == null ||
+          normalizeFamilyCode(tree.inviteCode!) != normalized) {
+        continue;
+      }
+      final name = profileName.trim();
+      if (name.isNotEmpty && !tree.members.any((m) => m.claimedByMe)) {
+        final existing = tree.members.where(
+          (m) => normalizeName(m.name) == normalizeName(name),
+        );
+        if (existing.isNotEmpty) {
+          existing.first.claimedByMe = true;
+        } else {
+          tree.members.add(
+            Member(id: newId(), name: name, claimedByMe: true),
+          );
+        }
+      }
+      await _save();
+      return tree;
+    }
+    return null;
+  }
+
+  Future<void> decideMatch(String key, String decision) async {
+    matchDecisions[key] = decision;
+    await _prefs.setString(_kMatchDecisions, jsonEncode(matchDecisions));
+    notifyListeners();
+  }
+
+  /// Offline recommendations of [tree] against every other local family.
+  List<RelativeRecommendation> recommendationsFor(FamilyTree tree) {
+    final all = <RelativeRecommendation>[];
+    for (final other in trees) {
+      if (other.id == tree.id) continue;
+      all.addAll(recommendationsBetween(tree, other));
+    }
+    all.sort((a, b) => b.score.compareTo(a.score));
+    return all;
+  }
+
+  ApiClient get api => ApiClient(baseUrl: apiBaseUrl, token: apiToken);
+  ApiClient get _api => api;
 
   bool get syncConfigured => apiBaseUrl.trim().isNotEmpty;
 

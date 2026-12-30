@@ -79,5 +79,102 @@
   "required": "هذا الحقل مطلوب",
   "apiEmail": "بريد API (اختياري)",
   "apiPassword": "كلمة مرور API (اختيارية)",
-  "panZoomHint": "اسحب للتحريك وقرّص للتكبير. اضغط على شخص للتفاصيل."
+  "panZoomHint": "اسحب للتحريك وقرّص للتكبير. اضغط على شخص للتفاصيل.",
+  "connectFamily": "ربط العائلة",
+  "familyCode": "رمز العائلة",
+  "yourFamilyCode": "رمز عائلتك",
+  "generateCode": "إنشاء رمز",
+  "regenerateCode": "رمز جديد",
+  "shareCodeHint": "شارك هذا الرمز مع الأقارب. يدخلونه للانضمام إلى هذه العائلة وربط ملفهم.",
+  "joinFamily": "الانضمام إلى عائلة",
+  "enterFamilyCode": "أدخل رمز العائلة",
+  "yourName": "اسمك",
+  "join": "انضم",
+  "joinedFamily": "انضممت إلى {name}",
+  "@joinedFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeNotFound": "لم يتم العثور على عائلة بهذا الرمز على هذا الجهاز. تحقق من الرمز أو أعدّ الخادم في الإعدادات للانضمام عبر الإنترنت.",
+  "privacy": "الخصوصية",
+  "discoverable": "قابل للاكتشاف لمطابقة الأقارب",
+  "discoverableHint": "يمكن للعائلات الأخرى تلقي اقتراح عند وجود جد مشترك. يبقى الأحياء مخفيين.",
+  "hideLiving": "إخفاء الأحياء",
+  "hideLivingHint": "يُخفى الأعضاء الأحياء عن المطابقة والمشاهدين.",
+  "recommendations": "أقارب محتملون",
+  "noRecommendations": "لا يوجد أقارب محتملون بعد. أضف فرعًا آخر أو فعّل الاكتشاف.",
+  "commonAncestor": "جد مشترك",
+  "possibleSamePerson": "ربما نفس الشخص",
+  "matchScore": "تطابق {score}%",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "generationsUp": "{count} أجيال فوقك",
+  "@generationsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptLink": "ربط الملفات",
+  "dismiss": "تجاهل",
+  "linked": "تم ربط الملفات",
+  "relationshipFinder": "حاسبة القرابة",
+  "selectPerson": "اختر شخصًا",
+  "relationshipResult": "القرابة: {result}",
+  "@relationshipResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "relSelf": "نفس الشخص",
+  "relSpouse": "زوج/زوجة",
+  "relSibling": "إخوة",
+  "relAncestor": "جد ({count} أجيال فوق)",
+  "@relAncestor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relDescendant": "نسل ({count} أجيال تحت)",
+  "@relDescendant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relCousin": "ابن عم (درجة {degree}، إزالة {removed})",
+  "@relCousin": {
+    "placeholders": {
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "relUnrelated": "لا قرابة معروفة",
+  "selectFamily": "اختر العائلة",
+  "onlineRecommendations": "اقتراحات عبر الإنترنت",
+  "linkRequests": "طلبات الربط",
+  "accept": "قبول",
+  "reject": "رفض",
+  "requestSent": "تم إرسال طلب الربط",
+  "noRequests": "لا توجد طلبات ربط",
+  "boundProfile": "ملفك مرتبط بهذه العائلة",
+  "gedcomHint": "يعمل GEDCOM مع Ancestry وMyHeritage وFamilySearch."
 }

@@ -114,3 +114,12 @@ so migration is mechanical:
    SQLite tables to CSV and `COPY` into Postgres (ids/timestamps carry over).
 4. Point `DATABASE_URL` at Postgres; drop `DATABASE_PATH`. No API changes needed
    for clients.
+
+
+## Phase 2: invite codes, privacy, matching
+- `POST /trees/:id/invite-codes` (owner) -> `{code}` once, hash stored; role/expiry/maxUses; `GET` list, `DELETE .../:inviteId` revoke.
+- `POST /invite-codes/join` `{code, memberId?|profileName?}` join + bind/create profile.
+- `PUT /trees/:id/privacy` `{discoverable, hideLiving}` (private + hide-living by default).
+- `GET /matching/recommendations?treeId=` possible same person + common ancestor vs discoverable families (living hidden).
+- `POST /matching/link-requests`, `GET /matching/link-requests`, `POST /matching/link-requests/:id/accept|reject`, `GET /matching/links`.
+- `GET /trees/:id/export.ged` GEDCOM 5.5.1 (living masked for viewers when hideLiving).

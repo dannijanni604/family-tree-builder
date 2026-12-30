@@ -257,4 +257,157 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get panZoomHint =>
       'اسحب للتحريك وقرّص للتكبير. اضغط على شخص للتفاصيل.';
+
+  @override
+  String get connectFamily => 'ربط العائلة';
+
+  @override
+  String get familyCode => 'رمز العائلة';
+
+  @override
+  String get yourFamilyCode => 'رمز عائلتك';
+
+  @override
+  String get generateCode => 'إنشاء رمز';
+
+  @override
+  String get regenerateCode => 'رمز جديد';
+
+  @override
+  String get shareCodeHint =>
+      'شارك هذا الرمز مع الأقارب. يدخلونه للانضمام إلى هذه العائلة وربط ملفهم.';
+
+  @override
+  String get joinFamily => 'الانضمام إلى عائلة';
+
+  @override
+  String get enterFamilyCode => 'أدخل رمز العائلة';
+
+  @override
+  String get yourName => 'اسمك';
+
+  @override
+  String get join => 'انضم';
+
+  @override
+  String joinedFamily(String name) {
+    return 'انضممت إلى $name';
+  }
+
+  @override
+  String get codeNotFound =>
+      'لم يتم العثور على عائلة بهذا الرمز على هذا الجهاز. تحقق من الرمز أو أعدّ الخادم في الإعدادات للانضمام عبر الإنترنت.';
+
+  @override
+  String get privacy => 'الخصوصية';
+
+  @override
+  String get discoverable => 'قابل للاكتشاف لمطابقة الأقارب';
+
+  @override
+  String get discoverableHint =>
+      'يمكن للعائلات الأخرى تلقي اقتراح عند وجود جد مشترك. يبقى الأحياء مخفيين.';
+
+  @override
+  String get hideLiving => 'إخفاء الأحياء';
+
+  @override
+  String get hideLivingHint => 'يُخفى الأعضاء الأحياء عن المطابقة والمشاهدين.';
+
+  @override
+  String get recommendations => 'أقارب محتملون';
+
+  @override
+  String get noRecommendations =>
+      'لا يوجد أقارب محتملون بعد. أضف فرعًا آخر أو فعّل الاكتشاف.';
+
+  @override
+  String get commonAncestor => 'جد مشترك';
+
+  @override
+  String get possibleSamePerson => 'ربما نفس الشخص';
+
+  @override
+  String matchScore(int score) {
+    return 'تطابق $score%';
+  }
+
+  @override
+  String generationsUp(int count) {
+    return '$count أجيال فوقك';
+  }
+
+  @override
+  String get acceptLink => 'ربط الملفات';
+
+  @override
+  String get dismiss => 'تجاهل';
+
+  @override
+  String get linked => 'تم ربط الملفات';
+
+  @override
+  String get relationshipFinder => 'حاسبة القرابة';
+
+  @override
+  String get selectPerson => 'اختر شخصًا';
+
+  @override
+  String relationshipResult(String result) {
+    return 'القرابة: $result';
+  }
+
+  @override
+  String get relSelf => 'نفس الشخص';
+
+  @override
+  String get relSpouse => 'زوج/زوجة';
+
+  @override
+  String get relSibling => 'إخوة';
+
+  @override
+  String relAncestor(int count) {
+    return 'جد ($count أجيال فوق)';
+  }
+
+  @override
+  String relDescendant(int count) {
+    return 'نسل ($count أجيال تحت)';
+  }
+
+  @override
+  String relCousin(int degree, int removed) {
+    return 'ابن عم (درجة $degree، إزالة $removed)';
+  }
+
+  @override
+  String get relUnrelated => 'لا قرابة معروفة';
+
+  @override
+  String get selectFamily => 'اختر العائلة';
+
+  @override
+  String get onlineRecommendations => 'اقتراحات عبر الإنترنت';
+
+  @override
+  String get linkRequests => 'طلبات الربط';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get requestSent => 'تم إرسال طلب الربط';
+
+  @override
+  String get noRequests => 'لا توجد طلبات ربط';
+
+  @override
+  String get boundProfile => 'ملفك مرتبط بهذه العائلة';
+
+  @override
+  String get gedcomHint => 'يعمل GEDCOM مع Ancestry وMyHeritage وFamilySearch.';
 }

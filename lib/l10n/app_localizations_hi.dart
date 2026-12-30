@@ -257,4 +257,159 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get panZoomHint =>
       'घुमाने के लिए खींचें, ज़ूम के लिए पिंच करें। विवरण के लिए व्यक्ति पर टैप करें।';
+
+  @override
+  String get connectFamily => 'परिवार जोड़ें';
+
+  @override
+  String get familyCode => 'परिवार कोड';
+
+  @override
+  String get yourFamilyCode => 'आपका परिवार कोड';
+
+  @override
+  String get generateCode => 'कोड बनाएँ';
+
+  @override
+  String get regenerateCode => 'नया कोड';
+
+  @override
+  String get shareCodeHint =>
+      'यह कोड रिश्तेदारों को दें। वे इसे डालकर इस परिवार में शामिल होकर अपनी प्रोफ़ाइल जोड़ सकते हैं।';
+
+  @override
+  String get joinFamily => 'परिवार में शामिल हों';
+
+  @override
+  String get enterFamilyCode => 'परिवार कोड लिखें';
+
+  @override
+  String get yourName => 'आपका नाम';
+
+  @override
+  String get join => 'शामिल हों';
+
+  @override
+  String joinedFamily(String name) {
+    return '$name में शामिल हो गए';
+  }
+
+  @override
+  String get codeNotFound =>
+      'इस कोड का परिवार इस डिवाइस पर नहीं मिला। कोड जाँचें, या ऑनलाइन शामिल होने के लिए सेटिंग्स में सर्वर लगाएँ।';
+
+  @override
+  String get privacy => 'गोपनीयता';
+
+  @override
+  String get discoverable => 'रिश्तेदार मिलान के लिए दिखाएँ';
+
+  @override
+  String get discoverableHint =>
+      'साझा पूर्वज होने पर दूसरे परिवारों को सुझाव मिल सकता है। जीवित लोग छिपे रहेंगे।';
+
+  @override
+  String get hideLiving => 'जीवित लोगों को छिपाएँ';
+
+  @override
+  String get hideLivingHint =>
+      'जीवित सदस्य मिलान और देखने वालों से छिपे रहेंगे।';
+
+  @override
+  String get recommendations => 'संभावित रिश्तेदार';
+
+  @override
+  String get noRecommendations =>
+      'अभी कोई संभावित रिश्तेदार नहीं मिला। दूसरी शाखा जोड़ें या दिखाना चालू करें।';
+
+  @override
+  String get commonAncestor => 'साझा पूर्वज';
+
+  @override
+  String get possibleSamePerson => 'संभवतः एक ही व्यक्ति';
+
+  @override
+  String matchScore(int score) {
+    return '$score% मिलान';
+  }
+
+  @override
+  String generationsUp(int count) {
+    return 'आपसे $count पीढ़ियाँ ऊपर';
+  }
+
+  @override
+  String get acceptLink => 'प्रोफ़ाइल जोड़ें';
+
+  @override
+  String get dismiss => 'छोड़ें';
+
+  @override
+  String get linked => 'प्रोफ़ाइल जुड़ गईं';
+
+  @override
+  String get relationshipFinder => 'रिश्ता जानें';
+
+  @override
+  String get selectPerson => 'व्यक्ति चुनें';
+
+  @override
+  String relationshipResult(String result) {
+    return 'रिश्ता: $result';
+  }
+
+  @override
+  String get relSelf => 'एक ही व्यक्ति';
+
+  @override
+  String get relSpouse => 'पति/पत्नी';
+
+  @override
+  String get relSibling => 'भाई-बहन';
+
+  @override
+  String relAncestor(int count) {
+    return 'पूर्वज ($count पीढ़ियाँ ऊपर)';
+  }
+
+  @override
+  String relDescendant(int count) {
+    return 'वंशज ($count पीढ़ियाँ नीचे)';
+  }
+
+  @override
+  String relCousin(int degree, int removed) {
+    return 'चचेरा भाई/बहन (दर्जा $degree, अंतर $removed)';
+  }
+
+  @override
+  String get relUnrelated => 'कोई ज्ञात रिश्ता नहीं';
+
+  @override
+  String get selectFamily => 'परिवार चुनें';
+
+  @override
+  String get onlineRecommendations => 'ऑनलाइन सुझाव';
+
+  @override
+  String get linkRequests => 'जोड़ने के अनुरोध';
+
+  @override
+  String get accept => 'स्वीकार करें';
+
+  @override
+  String get reject => 'अस्वीकार करें';
+
+  @override
+  String get requestSent => 'अनुरोध भेज दिया गया';
+
+  @override
+  String get noRequests => 'कोई अनुरोध नहीं';
+
+  @override
+  String get boundProfile => 'आपकी प्रोफ़ाइल इस परिवार से जुड़ी है';
+
+  @override
+  String get gedcomHint =>
+      'GEDCOM Ancestry, MyHeritage और FamilySearch के साथ चलता है।';
 }

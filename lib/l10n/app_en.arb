@@ -107,5 +107,102 @@
   "required": "This field is required",
   "apiEmail": "API email (optional)",
   "apiPassword": "API password (optional)",
-  "panZoomHint": "Drag to pan, pinch or scroll to zoom. Tap a person for details."
+  "panZoomHint": "Drag to pan, pinch or scroll to zoom. Tap a person for details.",
+  "connectFamily": "Connect Family",
+  "familyCode": "Family code",
+  "yourFamilyCode": "Your family code",
+  "generateCode": "Generate code",
+  "regenerateCode": "New code",
+  "shareCodeHint": "Share this code with relatives. They enter it to join this family and bind their profile.",
+  "joinFamily": "Join a family",
+  "enterFamilyCode": "Enter family code",
+  "yourName": "Your name",
+  "join": "Join",
+  "joinedFamily": "Joined {name}",
+  "@joinedFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeNotFound": "No family found with this code on this device. Check the code, or set up the server in Settings to join online.",
+  "privacy": "Privacy",
+  "discoverable": "Discoverable for relative matching",
+  "discoverableHint": "Other families can get a suggestion when you share a common ancestor. Living people stay hidden.",
+  "hideLiving": "Hide living people",
+  "hideLivingHint": "Living members are hidden from matching and viewers.",
+  "recommendations": "Possible relatives",
+  "noRecommendations": "No possible relatives found yet. Import or add another family branch, or turn on discoverable.",
+  "commonAncestor": "Common ancestor",
+  "possibleSamePerson": "Possible same person",
+  "matchScore": "{score}% match",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "generationsUp": "{count} generations above you",
+  "@generationsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptLink": "Link profiles",
+  "dismiss": "Dismiss",
+  "linked": "Profiles linked",
+  "relationshipFinder": "Relationship finder",
+  "selectPerson": "Select person",
+  "relationshipResult": "Relationship: {result}",
+  "@relationshipResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "relSelf": "same person",
+  "relSpouse": "spouse",
+  "relSibling": "siblings",
+  "relAncestor": "ancestor ({count} generations up)",
+  "@relAncestor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relDescendant": "descendant ({count} generations down)",
+  "@relDescendant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relCousin": "cousin (degree {degree}, removed {removed})",
+  "@relCousin": {
+    "placeholders": {
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "relUnrelated": "no known relation",
+  "selectFamily": "Select family",
+  "onlineRecommendations": "Online recommendations",
+  "linkRequests": "Link requests",
+  "accept": "Accept",
+  "reject": "Reject",
+  "requestSent": "Link request sent",
+  "noRequests": "No link requests",
+  "boundProfile": "Your profile is bound to this family",
+  "gedcomHint": "GEDCOM works with Ancestry, MyHeritage and FamilySearch."
 }

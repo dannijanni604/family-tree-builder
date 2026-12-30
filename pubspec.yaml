@@ -94,3 +94,28 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.woff2
+        - asset: assets/fonts/Poppins-Medium.woff2
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.woff2
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.woff2
+          weight: 700
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu-Regular.woff2
+        - asset: assets/fonts/NotoNastaliqUrdu-Bold.woff2
+          weight: 700
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.woff2
+        - asset: assets/fonts/NotoSansArabic-Bold.woff2
+          weight: 700
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Regular.woff2
+        - asset: assets/fonts/NotoSansDevanagari-Bold.woff2
+          weight: 700

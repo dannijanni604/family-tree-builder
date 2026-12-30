@@ -79,5 +79,102 @@
   "required": "یہ خانہ ضروری ہے",
   "apiEmail": "API ای میل (اختیاری)",
   "apiPassword": "API پاس ورڈ (اختیاری)",
-  "panZoomHint": "حرکت کے لیے گھسیٹیں، زوم کے لیے چٹکی بھریں۔ تفصیل کے لیے فرد پر ٹیپ کریں۔"
+  "panZoomHint": "حرکت کے لیے گھسیٹیں، زوم کے لیے چٹکی بھریں۔ تفصیل کے لیے فرد پر ٹیپ کریں۔",
+  "connectFamily": "خاندان جوڑیں",
+  "familyCode": "خاندانی کوڈ",
+  "yourFamilyCode": "آپ کا خاندانی کوڈ",
+  "generateCode": "کوڈ بنائیں",
+  "regenerateCode": "نیا کوڈ",
+  "shareCodeHint": "یہ کوڈ رشتہ داروں کو دیں۔ وہ یہ کوڈ ڈال کر اس خاندان میں شامل ہو کر اپنی پروفائل جوڑ سکتے ہیں۔",
+  "joinFamily": "خاندان میں شامل ہوں",
+  "enterFamilyCode": "خاندانی کوڈ لکھیں",
+  "yourName": "آپ کا نام",
+  "join": "شامل ہوں",
+  "joinedFamily": "{name} میں شامل ہو گئے",
+  "@joinedFamily": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeNotFound": "اس کوڈ کا خاندان اس ڈیوائس پر نہیں ملا۔ کوڈ چیک کریں، یا آن لائن شامل ہونے کے لیے سیٹنگز میں سرور لگائیں۔",
+  "privacy": "پرائیویسی",
+  "discoverable": "رشتہ دار تلاش کے لیے ظاہر کریں",
+  "discoverableHint": "مشترکہ بزرگ ہونے پر دوسرے خاندانوں کو تجویز مل سکتی ہے۔ زندہ افراد چھپے رہیں گے۔",
+  "hideLiving": "زندہ افراد چھپائیں",
+  "hideLivingHint": "زندہ ارکان تلاش اور دیکھنے والوں سے چھپے رہیں گے۔",
+  "recommendations": "ممکنہ رشتہ دار",
+  "noRecommendations": "ابھی کوئی ممکنہ رشتہ دار نہیں ملا۔ خاندان کی دوسری شاخ شامل کریں یا ظاہر کرنا آن کریں۔",
+  "commonAncestor": "مشترکہ بزرگ",
+  "possibleSamePerson": "ممکنہ ایک ہی شخص",
+  "matchScore": "{score}% مماثلت",
+  "@matchScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "generationsUp": "آپ سے {count} نسلیں اوپر",
+  "@generationsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptLink": "پروفائل جوڑیں",
+  "dismiss": "چھوڑیں",
+  "linked": "پروفائل جڑ گئیں",
+  "relationshipFinder": "رشتہ معلوم کریں",
+  "selectPerson": "شخص منتخب کریں",
+  "relationshipResult": "رشتہ: {result}",
+  "@relationshipResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "relSelf": "ایک ہی شخص",
+  "relSpouse": "شریک حیات",
+  "relSibling": "بہن بھائی",
+  "relAncestor": "بزرگ ({count} نسلیں اوپر)",
+  "@relAncestor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relDescendant": "اولاد ({count} نسلیں نیچے)",
+  "@relDescendant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relCousin": "کزن (درجہ {degree}، فرق {removed})",
+  "@relCousin": {
+    "placeholders": {
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "relUnrelated": "کوئی معلوم رشتہ نہیں",
+  "selectFamily": "خاندان منتخب کریں",
+  "onlineRecommendations": "آن لائن تجاویز",
+  "linkRequests": "جوڑنے کی درخواستیں",
+  "accept": "قبول کریں",
+  "reject": "مسترد کریں",
+  "requestSent": "درخواست بھیج دی گئی",
+  "noRequests": "کوئی درخواست نہیں",
+  "boundProfile": "آپ کی پروفائل اس خاندان سے جڑی ہے",
+  "gedcomHint": "GEDCOM Ancestry، MyHeritage اور FamilySearch کے ساتھ چلتا ہے۔"
 }
