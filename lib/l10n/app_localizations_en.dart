@@ -412,4 +412,182 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gedcomHint =>
       'GEDCOM works with Ancestry, MyHeritage and FamilySearch.';
+
+  @override
+  String get timeline => 'Timeline';
+
+  @override
+  String get insights => 'Insights';
+
+  @override
+  String get reminders => 'Upcoming reminders';
+
+  @override
+  String get birthday => 'Birthday';
+
+  @override
+  String get anniversary => 'Anniversary';
+
+  @override
+  String get remembrance => 'Remembrance';
+
+  @override
+  String daysAway(int count) {
+    return 'In $count days';
+  }
+
+  @override
+  String turningYears(int years) {
+    return 'Turning $years';
+  }
+
+  @override
+  String yearsSince(int years) {
+    return '$years years';
+  }
+
+  @override
+  String get places => 'Places';
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get photoUrl => 'Photo URL';
+
+  @override
+  String get addPhoto => 'Add photo URL';
+
+  @override
+  String get lifeEvents => 'Life events';
+
+  @override
+  String get addEvent => 'Add event';
+
+  @override
+  String get eventTitle => 'Event title';
+
+  @override
+  String get memories => 'Memories & stories';
+
+  @override
+  String get addMemory => 'Add memory';
+
+  @override
+  String get memoryTitle => 'Memory title';
+
+  @override
+  String get story => 'Story';
+
+  @override
+  String get birthPlace => 'Birth place';
+
+  @override
+  String get deathPlace => 'Death place';
+
+  @override
+  String get occupation => 'Occupation';
+
+  @override
+  String get marriageDate => 'Marriage date';
+
+  @override
+  String get place => 'Place';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get duplicates => 'Possible duplicates';
+
+  @override
+  String get merge => 'Merge';
+
+  @override
+  String mergeConfirm(String drop, String keep) {
+    return 'Merge $drop into $keep? Photos, events and family links move over.';
+  }
+
+  @override
+  String get noDuplicates => 'No duplicates found. Your tree looks clean.';
+
+  @override
+  String get exportGedcom => 'Export GEDCOM';
+
+  @override
+  String get importGedcom => 'Import GEDCOM';
+
+  @override
+  String get pasteGedcom => 'Paste GEDCOM text here';
+
+  @override
+  String get printablePoster => 'Printable poster (SVG)';
+
+  @override
+  String get printablePdf => 'Printable PDF (base64)';
+
+  @override
+  String get averageLifespan => 'Average lifespan';
+
+  @override
+  String get longestLived => 'Longest lived';
+
+  @override
+  String get mostChildren => 'Most children';
+
+  @override
+  String get completeness => 'Profile completeness';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterLiving => 'Living';
+
+  @override
+  String get filterDeceased => 'Deceased';
+
+  @override
+  String get filterPhoto => 'With photo';
+
+  @override
+  String get filterMemories => 'With memories';
+
+  @override
+  String get filterRoots => 'Roots';
+
+  @override
+  String get onboardingTitle => 'Welcome to your family story';
+
+  @override
+  String get onboardingBody =>
+      'Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get exploreDemo => 'Explore the demo family';
+
+  @override
+  String get noReminders => 'No birthdays or anniversaries coming up soon.';
+
+  @override
+  String get noTimeline => 'Add dates to see your family timeline.';
+
+  @override
+  String get noPlaces => 'Add birth places and event places to see them here.';
+
+  @override
+  String bornIn(String place) {
+    return 'Born in $place';
+  }
+
+  @override
+  String memberPhoto(String name) {
+    return 'Photo of $name';
+  }
 }

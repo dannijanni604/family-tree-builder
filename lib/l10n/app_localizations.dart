@@ -850,6 +850,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GEDCOM works with Ancestry, MyHeritage and FamilySearch.'**
   String get gedcomHint;
+
+  /// No description provided for @timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timeline;
+
+  /// No description provided for @insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insights;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming reminders'**
+  String get reminders;
+
+  /// No description provided for @birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthday;
+
+  /// No description provided for @anniversary.
+  ///
+  /// In en, this message translates to:
+  /// **'Anniversary'**
+  String get anniversary;
+
+  /// No description provided for @remembrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrance'**
+  String get remembrance;
+
+  /// No description provided for @daysAway.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} days'**
+  String daysAway(int count);
+
+  /// No description provided for @turningYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning {years}'**
+  String turningYears(int years);
+
+  /// No description provided for @yearsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} years'**
+  String yearsSince(int years);
+
+  /// No description provided for @places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get places;
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get openMap;
+
+  /// No description provided for @photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photos;
+
+  /// No description provided for @photoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo URL'**
+  String get photoUrl;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo URL'**
+  String get addPhoto;
+
+  /// No description provided for @lifeEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Life events'**
+  String get lifeEvents;
+
+  /// No description provided for @addEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get addEvent;
+
+  /// No description provided for @eventTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event title'**
+  String get eventTitle;
+
+  /// No description provided for @memories.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories & stories'**
+  String get memories;
+
+  /// No description provided for @addMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memory'**
+  String get addMemory;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory title'**
+  String get memoryTitle;
+
+  /// No description provided for @story.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get story;
+
+  /// No description provided for @birthPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth place'**
+  String get birthPlace;
+
+  /// No description provided for @deathPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Death place'**
+  String get deathPlace;
+
+  /// No description provided for @occupation.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation'**
+  String get occupation;
+
+  /// No description provided for @marriageDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage date'**
+  String get marriageDate;
+
+  /// No description provided for @place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get place;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @duplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicates'**
+  String get duplicates;
+
+  /// No description provided for @merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get merge;
+
+  /// No description provided for @mergeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {drop} into {keep}? Photos, events and family links move over.'**
+  String mergeConfirm(String drop, String keep);
+
+  /// No description provided for @noDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicates found. Your tree looks clean.'**
+  String get noDuplicates;
+
+  /// No description provided for @exportGedcom.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GEDCOM'**
+  String get exportGedcom;
+
+  /// No description provided for @importGedcom.
+  ///
+  /// In en, this message translates to:
+  /// **'Import GEDCOM'**
+  String get importGedcom;
+
+  /// No description provided for @pasteGedcom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste GEDCOM text here'**
+  String get pasteGedcom;
+
+  /// No description provided for @printablePoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable poster (SVG)'**
+  String get printablePoster;
+
+  /// No description provided for @printablePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable PDF (base64)'**
+  String get printablePdf;
+
+  /// No description provided for @averageLifespan.
+  ///
+  /// In en, this message translates to:
+  /// **'Average lifespan'**
+  String get averageLifespan;
+
+  /// No description provided for @longestLived.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest lived'**
+  String get longestLived;
+
+  /// No description provided for @mostChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Most children'**
+  String get mostChildren;
+
+  /// No description provided for @completeness.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile completeness'**
+  String get completeness;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterLiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Living'**
+  String get filterLiving;
+
+  /// No description provided for @filterDeceased.
+  ///
+  /// In en, this message translates to:
+  /// **'Deceased'**
+  String get filterDeceased;
+
+  /// No description provided for @filterPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'With photo'**
+  String get filterPhoto;
+
+  /// No description provided for @filterMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'With memories'**
+  String get filterMemories;
+
+  /// No description provided for @filterRoots.
+  ///
+  /// In en, this message translates to:
+  /// **'Roots'**
+  String get filterRoots;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to your family story'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.'**
+  String get onboardingBody;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @exploreDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the demo family'**
+  String get exploreDemo;
+
+  /// No description provided for @noReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No birthdays or anniversaries coming up soon.'**
+  String get noReminders;
+
+  /// No description provided for @noTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Add dates to see your family timeline.'**
+  String get noTimeline;
+
+  /// No description provided for @noPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Add birth places and event places to see them here.'**
+  String get noPlaces;
+
+  /// No description provided for @bornIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Born in {place}'**
+  String bornIn(String place);
+
+  /// No description provided for @memberPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {name}'**
+  String memberPhoto(String name);
 }
 
 class _AppLocalizationsDelegate

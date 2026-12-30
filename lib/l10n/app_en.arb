@@ -204,5 +204,105 @@
   "requestSent": "Link request sent",
   "noRequests": "No link requests",
   "boundProfile": "Your profile is bound to this family",
-  "gedcomHint": "GEDCOM works with Ancestry, MyHeritage and FamilySearch."
+  "gedcomHint": "GEDCOM works with Ancestry, MyHeritage and FamilySearch.",
+  "timeline": "Timeline",
+  "insights": "Insights",
+  "reminders": "Upcoming reminders",
+  "birthday": "Birthday",
+  "anniversary": "Anniversary",
+  "remembrance": "Remembrance",
+  "daysAway": "In {count} days",
+  "@daysAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turningYears": "Turning {years}",
+  "@turningYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsSince": "{years} years",
+  "@yearsSince": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "places": "Places",
+  "openMap": "Open map",
+  "photos": "Photos",
+  "photoUrl": "Photo URL",
+  "addPhoto": "Add photo URL",
+  "lifeEvents": "Life events",
+  "addEvent": "Add event",
+  "eventTitle": "Event title",
+  "memories": "Memories & stories",
+  "addMemory": "Add memory",
+  "memoryTitle": "Memory title",
+  "story": "Story",
+  "birthPlace": "Birth place",
+  "deathPlace": "Death place",
+  "occupation": "Occupation",
+  "marriageDate": "Marriage date",
+  "place": "Place",
+  "date": "Date",
+  "duplicates": "Possible duplicates",
+  "merge": "Merge",
+  "mergeConfirm": "Merge {drop} into {keep}? Photos, events and family links move over.",
+  "@mergeConfirm": {
+    "placeholders": {
+      "drop": {
+        "type": "String"
+      },
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
+  "noDuplicates": "No duplicates found. Your tree looks clean.",
+  "exportGedcom": "Export GEDCOM",
+  "importGedcom": "Import GEDCOM",
+  "pasteGedcom": "Paste GEDCOM text here",
+  "printablePoster": "Printable poster (SVG)",
+  "printablePdf": "Printable PDF (base64)",
+  "averageLifespan": "Average lifespan",
+  "longestLived": "Longest lived",
+  "mostChildren": "Most children",
+  "completeness": "Profile completeness",
+  "filterAll": "All",
+  "filterLiving": "Living",
+  "filterDeceased": "Deceased",
+  "filterPhoto": "With photo",
+  "filterMemories": "With memories",
+  "filterRoots": "Roots",
+  "onboardingTitle": "Welcome to your family story",
+  "onboardingBody": "Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.",
+  "gotIt": "Got it",
+  "exploreDemo": "Explore the demo family",
+  "noReminders": "No birthdays or anniversaries coming up soon.",
+  "noTimeline": "Add dates to see your family timeline.",
+  "noPlaces": "Add birth places and event places to see them here.",
+  "bornIn": "Born in {place}",
+  "@bornIn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "memberPhoto": "Photo of {name}",
+  "@memberPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

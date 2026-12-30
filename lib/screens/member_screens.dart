@@ -22,6 +22,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _notes;
+  late final TextEditingController _photoUrl;
+  late final TextEditingController _birthPlace;
+  late final TextEditingController _occupation;
+  DateTime? _marriage;
   late Gender _gender;
   DateTime? _birth;
   DateTime? _death;
@@ -35,6 +39,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     final e = widget.existing;
     _name = TextEditingController(text: e?.name ?? '');
     _notes = TextEditingController(text: e?.notes ?? '');
+    _photoUrl = TextEditingController(text: e?.photoUrl ?? '');
+    _birthPlace = TextEditingController(text: e?.birthPlace ?? '');
+    _occupation = TextEditingController(text: e?.occupation ?? '');
+    _marriage = e?.marriageDate;
     _gender = e?.gender ?? Gender.other;
     _birth = e?.birthDate;
     _death = e?.deathDate;
@@ -47,6 +55,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   void dispose() {
     _name.dispose();
     _notes.dispose();
+    _photoUrl.dispose();
+    _birthPlace.dispose();
+    _occupation.dispose();
     super.dispose();
   }
 
@@ -137,6 +148,15 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       fatherId: _fatherId,
       motherId: _motherId,
       spouseId: _spouseId,
+      claimedByMe: widget.existing?.claimedByMe ?? false,
+      photoUrl: _photoUrl.text.trim().isEmpty ? null : _photoUrl.text.trim(),
+      photoUrls: List.of(widget.existing?.photoUrls ?? const []),
+      birthPlace: _birthPlace.text.trim(),
+      deathPlace: widget.existing?.deathPlace ?? '',
+      occupation: _occupation.text.trim(),
+      marriageDate: _marriage,
+      events: List.of(widget.existing?.events ?? const []),
+      memories: List.of(widget.existing?.memories ?? const []),
     );
     await state.upsertMember(widget.tree, member);
     if (mounted) Navigator.pop(context, member);
@@ -207,6 +227,58 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               onChanged: (v) => setState(() => _spouseId = v),
             ),
             const SizedBox(height: 16),
+            TextFormField(
+              controller: _photoUrl,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: l10n.photoUrl,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.photo_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _birthPlace,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.birthPlace,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.place_outlined),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _occupation,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.occupation,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.work_outline),
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.favorite_outline),
+              title: Text(l10n.marriageDate),
+              subtitle: Text(
+                _marriage == null
+                    ? l10n.notSet
+                    : DateFormat.yMMMMd(
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ).format(_marriage!),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _marriage ?? DateTime.now(),
+                  firstDate: DateTime(1000),
+                  lastDate: DateTime(DateTime.now().year + 1),
+                );
+                if (picked != null) setState(() => _marriage = picked);
+              },
+            ),
+            const SizedBox(height: 8),
             TextFormField(
               controller: _notes,
               maxLines: 4,
@@ -343,6 +415,53 @@ Future<void> showMemberDetail(
                 const SizedBox(height: 10),
                 Text(member.notes),
               ],
+              if (member.birthPlace.isNotEmpty)
+                Text(l10n.bornIn(member.birthPlace)),
+              if (member.occupation.isNotEmpty) Text(member.occupation),
+              if (member.allPhotos.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  l10n.photos,
+                  style: Theme.of(sheetContext).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 96,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final url in member.allPhotos)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Semantics(
+                            label: l10n.memberPhoto(member.name),
+                            image: true,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(
+                                url,
+                                width: 96,
+                                height: 96,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Container(
+                                  width: 96,
+                                  height: 96,
+                                  color: Theme.of(sheetContext)
+                                      .colorScheme
+                                      .surfaceContainerHighest,
+                                  child: const Icon(
+                                    Icons.broken_image_outlined,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              _detailSection(sheetContext, context, tree, member, state),
               relativeRow(l10n.parents, tree.parentsOf(member)),
               relativeRow(l10n.spouse, [?spouse]),
               relativeRow(l10n.children, tree.childrenOf(member.id)),
@@ -352,5 +471,132 @@ Future<void> showMemberDetail(
         ),
       );
     },
+  );
+}
+
+/// Events + memories + add-photo/event/memory actions in member detail.
+Widget _detailSection(
+  BuildContext sheetContext,
+  BuildContext context,
+  FamilyTree tree,
+  Member member,
+  AppState state,
+) {
+  final l10n = AppLocalizations.of(sheetContext);
+  final locale = Localizations.localeOf(sheetContext).toLanguageTag();
+  Future<void> refresh() async {
+    Navigator.pop(sheetContext);
+    await showMemberDetail(context, tree, member);
+  }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (member.events.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(
+          l10n.lifeEvents,
+          style: Theme.of(sheetContext).textTheme.titleSmall,
+        ),
+        for (final e in member.events)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: Text(e.title),
+            subtitle: Text(
+              [
+                if (e.date != null) DateFormat.yMMMMd(locale).format(e.date!),
+                if (e.place.isNotEmpty) e.place,
+                if (e.description.isNotEmpty) e.description,
+              ].join(' • '),
+            ),
+          ),
+      ],
+      if (member.memories.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(l10n.memories, style: Theme.of(sheetContext).textTheme.titleSmall),
+        for (final m in member.memories)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.auto_stories_outlined),
+              title: Text(m.title),
+              subtitle: Text(m.body),
+            ),
+          ),
+      ],
+      const SizedBox(height: 14),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.add_a_photo_outlined),
+            label: Text(l10n.addPhoto),
+            onPressed: () async {
+              final url = await promptText(
+                context,
+                title: l10n.addPhoto,
+                label: l10n.photoUrl,
+                confirmLabel: l10n.save,
+              );
+              if (url != null) {
+                await state.addPhoto(tree, member, url);
+                await refresh();
+              }
+            },
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.event_outlined),
+            label: Text(l10n.addEvent),
+            onPressed: () async {
+              final title = await promptText(
+                context,
+                title: l10n.addEvent,
+                label: l10n.eventTitle,
+                confirmLabel: l10n.save,
+              );
+              if (title != null) {
+                await state.addEvent(
+                  tree,
+                  member,
+                  LifeEvent(id: newId(), title: title, date: DateTime.now()),
+                );
+                await refresh();
+              }
+            },
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.auto_stories_outlined),
+            label: Text(l10n.addMemory),
+            onPressed: () async {
+              final title = await promptText(
+                context,
+                title: l10n.addMemory,
+                label: l10n.memoryTitle,
+                confirmLabel: l10n.save,
+              );
+              if (title == null || !context.mounted) return;
+              final body = await promptText(
+                context,
+                title: l10n.story,
+                label: l10n.story,
+                confirmLabel: l10n.save,
+              );
+              await state.addMemory(
+                tree,
+                member,
+                MemoryStory(
+                  id: newId(),
+                  title: title,
+                  body: body ?? '',
+                  date: DateTime.now(),
+                ),
+              );
+              await refresh();
+            },
+          ),
+        ],
+      ),
+    ],
   );
 }

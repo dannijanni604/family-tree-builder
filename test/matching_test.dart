@@ -14,12 +14,16 @@ FamilyTree branch(String id, String gfName, String selfName) {
         deathDate: died == null ? null : DateTime(died),
         fatherId: father,
       );
-  return FamilyTree(id: id, name: id, members: [
-    m('ggf', 'Haji Allah Ditta', 1910, died: 1980),
-    m('gf', gfName, 1940, died: 2010, father: 'ggf'),
-    m('father', '$selfName Senior', 1970, father: 'gf'),
-    m('self', selfName, 2000, father: 'father'),
-  ]);
+  return FamilyTree(
+    id: id,
+    name: id,
+    members: [
+      m('ggf', 'Haji Allah Ditta', 1910, died: 1980),
+      m('gf', gfName, 1940, died: 2010, father: 'ggf'),
+      m('father', '$selfName Senior', 1970, father: 'gf'),
+      m('self', selfName, 2000, father: 'father'),
+    ],
+  );
 }
 
 void main() {
@@ -28,7 +32,9 @@ void main() {
     final theirs = branch('theirs', 'Ghulam Sharif', 'Bilal Sharif');
     final recs = recommendationsBetween(mine, theirs);
     expect(recs, isNotEmpty);
-    final hit = recs.firstWhere((r) => r.otherMember.name == 'Haji Allah Ditta');
+    final hit = recs.firstWhere(
+      (r) => r.otherMember.name == 'Haji Allah Ditta',
+    );
     expect(hit.score, greaterThanOrEqualTo(55));
     // living members of the other family stay hidden (hideLiving default)
     expect(recs.any((r) => r.otherMember.id == 'self'), isFalse);
@@ -39,7 +45,12 @@ void main() {
     // add an uncle + cousin under grandfather
     tree.members.addAll([
       Member(id: 'uncle', name: 'Uncle', gender: Gender.male, fatherId: 'gf'),
-      Member(id: 'cousin', name: 'Cousin', gender: Gender.male, fatherId: 'uncle'),
+      Member(
+        id: 'cousin',
+        name: 'Cousin',
+        gender: Gender.male,
+        fatherId: 'uncle',
+      ),
     ]);
     final self = tree.byId('self')!;
     expect(relationshipBetween(tree, self, tree.byId('ggf')!).kind, 'ancestor');

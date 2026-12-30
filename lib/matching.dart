@@ -9,8 +9,22 @@ import 'models.dart';
 /// great-grandfather is the same person gets a common-ancestor suggestion.
 
 const _titles = {
-  'mr', 'mrs', 'ms', 'dr', 'haji', 'hajji', 'mian', 'chaudhry', 'malik',
-  'sheikh', 'syed', 'muhammad', 'mohammad', 'mohammed', 'md', 'm',
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'haji',
+  'hajji',
+  'mian',
+  'chaudhry',
+  'malik',
+  'sheikh',
+  'syed',
+  'muhammad',
+  'mohammad',
+  'mohammed',
+  'md',
+  'm',
 };
 
 String normalizeName(String name) {
@@ -25,7 +39,8 @@ String normalizeName(String name) {
 int _levenshtein(String a, String b) {
   final dp = List.generate(
     a.length + 1,
-    (i) => List<int>.generate(b.length + 1, (j) => i == 0 ? j : (j == 0 ? i : 0)),
+    (i) =>
+        List<int>.generate(b.length + 1, (j) => i == 0 ? j : (j == 0 ? i : 0)),
   );
   for (var i = 1; i <= a.length; i++) {
     for (var j = 1; j <= b.length; j++) {
@@ -44,8 +59,10 @@ int nameScore(String a, String b) {
   if (na == nb) return 50;
   final ta = na.split(' ').toSet(), tb = nb.split(' ').toSet();
   final shared = ta.where(tb.contains).length;
-  var score = (shared / math.max(ta.length, math.max(tb.length, 1)) * 34).round();
-  final sim = 1 - _levenshtein(na, nb) / math.max(na.length, math.max(nb.length, 1));
+  var score = (shared / math.max(ta.length, math.max(tb.length, 1)) * 34)
+      .round();
+  final sim =
+      1 - _levenshtein(na, nb) / math.max(na.length, math.max(nb.length, 1));
   if (sim >= 0.85) score = math.max(score, 30);
   if (sim >= 0.7) score = math.max(score, 18);
   return score;
@@ -111,7 +128,10 @@ Map<String, int> ancestorsOf(FamilyTree tree, Member member) {
       if (normalizeName(t.byId(id)?.name ?? '').isNotEmpty)
         normalizeName(t.byId(id)!.name),
   };
-  final sharedAncestors = ancestorNames(aTree, a).intersection(ancestorNames(bTree, b));
+  final sharedAncestors = ancestorNames(
+    aTree,
+    a,
+  ).intersection(ancestorNames(bTree, b));
   if (sharedAncestors.isNotEmpty) {
     score += math.min(45, sharedAncestors.length * 15);
     reasons.add('shared_ancestor_names');
@@ -152,7 +172,8 @@ class RelativeRecommendation {
   final int? myDistance;
   final int? otherDistance;
 
-  String get key => '${myTree.id}:${myMember.id}|${otherTree.id}:${otherMember.id}';
+  String get key =>
+      '${myTree.id}:${myMember.id}|${otherTree.id}:${otherMember.id}';
 }
 
 /// Compare [mine] against [other]. Living members of [other] are hidden when
@@ -168,15 +189,17 @@ List<RelativeRecommendation> recommendationsBetween(
     for (final b in other.members.where(visible)) {
       final s = scorePair(mine, a, other, b);
       if (s.score >= 55) {
-        out.add(RelativeRecommendation(
-          type: RecommendationType.possibleSamePerson,
-          score: s.score,
-          reasons: s.reasons,
-          myTree: mine,
-          myMember: a,
-          otherTree: other,
-          otherMember: b,
-        ));
+        out.add(
+          RelativeRecommendation(
+            type: RecommendationType.possibleSamePerson,
+            score: s.score,
+            reasons: s.reasons,
+            myTree: mine,
+            myMember: a,
+            otherTree: other,
+            otherMember: b,
+          ),
+        );
       }
     }
   }
@@ -196,17 +219,19 @@ List<RelativeRecommendation> recommendationsBetween(
           if (!seen.add('${aAncestor.id}|${bAncestor.id}')) continue;
           final s = scorePair(mine, aAncestor, other, bAncestor);
           if (s.score >= 55) {
-            out.add(RelativeRecommendation(
-              type: RecommendationType.commonAncestor,
-              score: s.score,
-              reasons: {...s.reasons, 'common_ancestor'}.toList(),
-              myTree: mine,
-              myMember: aAncestor,
-              otherTree: other,
-              otherMember: bAncestor,
-              myDistance: aEntry.value,
-              otherDistance: bEntry.value,
-            ));
+            out.add(
+              RelativeRecommendation(
+                type: RecommendationType.commonAncestor,
+                score: s.score,
+                reasons: {...s.reasons, 'common_ancestor'}.toList(),
+                myTree: mine,
+                myMember: aAncestor,
+                otherTree: other,
+                otherMember: bAncestor,
+                myDistance: aEntry.value,
+                otherDistance: bEntry.value,
+              ),
+            );
           }
         }
       }
@@ -228,7 +253,12 @@ List<RelativeRecommendation> recommendationsBetween(
 
 /// How two people in the same tree are related (cousin calculator).
 class Relationship {
-  const Relationship(this.kind, {this.cousinDegree = 0, this.removed = 0, this.generations = 0});
+  const Relationship(
+    this.kind, {
+    this.cousinDegree = 0,
+    this.removed = 0,
+    this.generations = 0,
+  });
   final String kind; // self|ancestor|descendant|sibling|cousin|unrelated|spouse
   final int cousinDegree;
   final int removed;
@@ -263,8 +293,10 @@ const _codeAlphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 String generateFamilyCode([math.Random? random]) {
   final r = random ?? math.Random.secure();
-  String part() =>
-      List.generate(4, (_) => _codeAlphabet[r.nextInt(_codeAlphabet.length)]).join();
+  String part() => List.generate(
+    4,
+    (_) => _codeAlphabet[r.nextInt(_codeAlphabet.length)],
+  ).join();
   return 'FTB-${part()}-${part()}';
 }
 

@@ -127,12 +127,17 @@ class ApiClient {
     Map<String, dynamic>? body,
   ]) async {
     final uri = _uri(path);
-    final res = await (method == 'GET'
-            ? _client.get(uri, headers: _headers)
-            : method == 'DELETE'
-            ? _client.delete(uri, headers: _headers)
-            : _client.post(uri, headers: _headers, body: jsonEncode(body ?? {})))
-        .timeout(const Duration(seconds: 20));
+    final res =
+        await (method == 'GET'
+                ? _client.get(uri, headers: _headers)
+                : method == 'DELETE'
+                ? _client.delete(uri, headers: _headers)
+                : _client.post(
+                    uri,
+                    headers: _headers,
+                    body: jsonEncode(body ?? {}),
+                  ))
+            .timeout(const Duration(seconds: 20));
     _ensureOk(res);
     final decoded = jsonDecode(res.body);
     return decoded is Map
@@ -141,8 +146,13 @@ class ApiClient {
   }
 
   /// POST /trees/:id/invite-codes — returns the plain family code (once).
-  Future<String> createInviteCode(String treeId, {String role = 'editor'}) async {
-    final body = await _json('POST', '/trees/$treeId/invite-codes', {'role': role});
+  Future<String> createInviteCode(
+    String treeId, {
+    String role = 'editor',
+  }) async {
+    final body = await _json('POST', '/trees/$treeId/invite-codes', {
+      'role': role,
+    });
     return body['code']?.toString() ?? '';
   }
 

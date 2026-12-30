@@ -380,3 +380,100 @@ String genderLabel(AppLocalizations l10n, Gender gender) => switch (gender) {
   Gender.female => l10n.female,
   Gender.other => l10n.other,
 };
+
+/// Generic selectable-text export (GEDCOM / SVG / PDF base64) with copy.
+Future<void> showTextExportDialog(
+  BuildContext context,
+  String title,
+  String text,
+) async {
+  final l10n = AppLocalizations.of(context);
+  await showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: SizedBox(
+        width: 560,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 400),
+          child: SingleChildScrollView(
+            child: SelectableText(
+              text,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.close),
+        ),
+        FilledButton.icon(
+          icon: const Icon(Icons.copy),
+          label: Text(l10n.copy),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: text));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(l10n.copied)));
+              Navigator.pop(context);
+            }
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+/// Paste GEDCOM text and import it as a new family.
+Future<void> showGedcomImportDialog(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final state = AppScope.of(context);
+  final controller = TextEditingController();
+  String? error;
+  await showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.importGedcom),
+        content: SizedBox(
+          width: 560,
+          child: TextField(
+            controller: controller,
+            maxLines: 10,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+            decoration: InputDecoration(
+              hintText: l10n.pasteGedcom,
+              errorText: error,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () async {
+              try {
+                await state.importGedcom(controller.text);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n.importSuccess)));
+                  Navigator.pop(context);
+                }
+              } catch (_) {
+                setState(() => error = l10n.invalidJson);
+              }
+            },
+            child: Text(l10n.import),
+          ),
+        ],
+      ),
+    ),
+  );
+  controller.dispose();
+}

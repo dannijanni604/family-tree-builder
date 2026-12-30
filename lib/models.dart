@@ -16,6 +16,80 @@ String newId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
     '${math.Random().nextInt(1 << 30).toRadixString(36)}';
 
+/// A dated life event (marriage, migration, graduation, ...).
+class LifeEvent {
+  LifeEvent({
+    required this.id,
+    required this.title,
+    this.date,
+    this.place = '',
+    this.description = '',
+  });
+  final String id;
+  String title;
+  DateTime? date;
+  String place;
+  String description;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'date': date?.toIso8601String(),
+    'place': place,
+    'description': description,
+  };
+  factory LifeEvent.fromJson(Map<String, dynamic> j) => LifeEvent(
+    id: j['id']?.toString() ?? newId(),
+    title: j['title']?.toString() ?? '',
+    date: DateTime.tryParse(j['date']?.toString() ?? ''),
+    place: j['place']?.toString() ?? '',
+    description: j['description']?.toString() ?? '',
+  );
+  LifeEvent copy() => LifeEvent(
+    id: id,
+    title: title,
+    date: date,
+    place: place,
+    description: description,
+  );
+}
+
+/// A written memory / story attached to a person.
+class MemoryStory {
+  MemoryStory({
+    required this.id,
+    required this.title,
+    this.body = '',
+    this.date,
+    this.photoUrl,
+  });
+  final String id;
+  String title;
+  String body;
+  DateTime? date;
+  String? photoUrl;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'body': body,
+    'date': date?.toIso8601String(),
+    'photoUrl': photoUrl,
+  };
+  factory MemoryStory.fromJson(Map<String, dynamic> j) => MemoryStory(
+    id: j['id']?.toString() ?? newId(),
+    title: j['title']?.toString() ?? '',
+    body: j['body']?.toString() ?? '',
+    date: DateTime.tryParse(j['date']?.toString() ?? ''),
+    photoUrl: j['photoUrl']?.toString(),
+  );
+  MemoryStory copy() => MemoryStory(
+    id: id,
+    title: title,
+    body: body,
+    date: date,
+    photoUrl: photoUrl,
+  );
+}
+
 /// One person in a family tree.
 class Member {
   Member({
@@ -29,7 +103,17 @@ class Member {
     this.motherId,
     this.spouseId,
     this.claimedByMe = false,
-  });
+    this.photoUrl,
+    List<String>? photoUrls,
+    this.birthPlace = '',
+    this.deathPlace = '',
+    this.occupation = '',
+    this.marriageDate,
+    List<LifeEvent>? events,
+    List<MemoryStory>? memories,
+  }) : photoUrls = photoUrls ?? [],
+       events = events ?? [],
+       memories = memories ?? [];
 
   final String id;
   String name;
@@ -43,6 +127,23 @@ class Member {
 
   /// True when this profile is bound to the signed-in/local user.
   bool claimedByMe;
+  String? photoUrl;
+  final List<String> photoUrls;
+  String birthPlace;
+  String deathPlace;
+  String occupation;
+  DateTime? marriageDate;
+  final List<LifeEvent> events;
+  final List<MemoryStory> memories;
+  List<String> get allPhotos => [
+    if (photoUrl != null && photoUrl!.isNotEmpty) photoUrl!,
+    ...photoUrls.where((u) => u.isNotEmpty && u != photoUrl),
+  ];
+  List<String> get places => [
+    birthPlace,
+    deathPlace,
+    ...events.map((e) => e.place),
+  ].where((x) => x.trim().isNotEmpty).toSet().toList();
 
   bool get isLiving => deathDate == null;
 
@@ -87,6 +188,14 @@ class Member {
     motherId: motherId,
     spouseId: spouseId,
     claimedByMe: claimedByMe,
+    photoUrl: photoUrl,
+    photoUrls: List.of(photoUrls),
+    birthPlace: birthPlace,
+    deathPlace: deathPlace,
+    occupation: occupation,
+    marriageDate: marriageDate,
+    events: events.map((e) => e.copy()).toList(),
+    memories: memories.map((m) => m.copy()).toList(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -100,6 +209,14 @@ class Member {
     'motherId': motherId,
     'spouseId': spouseId,
     'claimedByMe': claimedByMe,
+    'photoUrl': photoUrl,
+    'photoUrls': photoUrls,
+    'birthPlace': birthPlace,
+    'deathPlace': deathPlace,
+    'occupation': occupation,
+    'marriageDate': marriageDate?.toIso8601String(),
+    'events': events.map((e) => e.toJson()).toList(),
+    'memories': memories.map((m) => m.toJson()).toList(),
   };
 
   factory Member.fromJson(Map<String, dynamic> json) => Member(
@@ -113,6 +230,22 @@ class Member {
     motherId: json['motherId']?.toString(),
     spouseId: json['spouseId']?.toString(),
     claimedByMe: json['claimedByMe'] == true,
+    photoUrl: json['photoUrl']?.toString(),
+    photoUrls: [
+      for (final u in (json['photoUrls'] as List? ?? const [])) u.toString(),
+    ],
+    birthPlace: json['birthPlace']?.toString() ?? '',
+    deathPlace: json['deathPlace']?.toString() ?? '',
+    occupation: json['occupation']?.toString() ?? '',
+    marriageDate: DateTime.tryParse(json['marriageDate']?.toString() ?? ''),
+    events: [
+      for (final e in (json['events'] as List? ?? const []))
+        if (e is Map) LifeEvent.fromJson(Map<String, dynamic>.from(e)),
+    ],
+    memories: [
+      for (final m in (json['memories'] as List? ?? const []))
+        if (m is Map) MemoryStory.fromJson(Map<String, dynamic>.from(m)),
+    ],
   );
 }
 
@@ -178,7 +311,19 @@ class FamilyTree {
         .where(
           (m) =>
               m.name.toLowerCase().contains(q) ||
-              m.notes.toLowerCase().contains(q),
+              m.notes.toLowerCase().contains(q) ||
+              m.birthPlace.toLowerCase().contains(q) ||
+              m.occupation.toLowerCase().contains(q) ||
+              m.events.any(
+                (e) =>
+                    e.title.toLowerCase().contains(q) ||
+                    e.place.toLowerCase().contains(q),
+              ) ||
+              m.memories.any(
+                (x) =>
+                    x.title.toLowerCase().contains(q) ||
+                    x.body.toLowerCase().contains(q),
+              ),
         )
         .toList()
       ..sort(_byBirthThenName);
@@ -256,6 +401,48 @@ class FamilyTree {
       if (m.motherId == id) m.motherId = null;
       if (m.spouseId == id) m.spouseId = null;
     }
+  }
+
+  /// Merge duplicate [dropId] into [keepId]: fills blanks, unions
+  /// photos/events/memories, rewires children/spouse, removes duplicate.
+  bool mergeMembers(String keepId, String dropId) {
+    final keep = byId(keepId), drop = byId(dropId);
+    if (keep == null || drop == null || keepId == dropId) return false;
+    keep.birthDate ??= drop.birthDate;
+    keep.deathDate ??= drop.deathDate;
+    keep.marriageDate ??= drop.marriageDate;
+    keep.photoUrl ??= drop.photoUrl;
+    if (keep.notes.isEmpty) keep.notes = drop.notes;
+    if (keep.birthPlace.isEmpty) keep.birthPlace = drop.birthPlace;
+    if (keep.deathPlace.isEmpty) keep.deathPlace = drop.deathPlace;
+    if (keep.occupation.isEmpty) keep.occupation = drop.occupation;
+    if (keep.gender == Gender.other) keep.gender = drop.gender;
+    keep.fatherId ??= drop.fatherId == keepId ? null : drop.fatherId;
+    keep.motherId ??= drop.motherId == keepId ? null : drop.motherId;
+    keep.claimedByMe = keep.claimedByMe || drop.claimedByMe;
+    for (final u in drop.allPhotos) {
+      if (!keep.allPhotos.contains(u)) keep.photoUrls.add(u);
+    }
+    final ev = keep.events.map((e) => '${e.title}|${e.date}').toSet();
+    keep.events.addAll(
+      drop.events.where((e) => !ev.contains('${e.title}|${e.date}')),
+    );
+    final mem = keep.memories.map((m) => m.title).toSet();
+    keep.memories.addAll(drop.memories.where((m) => !mem.contains(m.title)));
+    final spouseId =
+        keep.spouseId ?? (drop.spouseId == keepId ? null : drop.spouseId);
+    for (final m in members) {
+      if (m.fatherId == dropId) m.fatherId = keepId;
+      if (m.motherId == dropId) m.motherId = keepId;
+      if (m.spouseId == dropId) m.spouseId = keepId;
+    }
+    members.removeWhere((m) => m.id == dropId);
+    keep.spouseId = spouseId;
+    final sp = byId(keep.spouseId);
+    if (sp != null) sp.spouseId = keepId;
+    if (keep.fatherId == keepId) keep.fatherId = null;
+    if (keep.motherId == keepId) keep.motherId = null;
+    return true;
   }
 
   Map<String, dynamic> toJson() => {
@@ -440,7 +627,7 @@ FamilyTree demoTree(String name) {
     spouseId: spouse,
     notes: notes,
   );
-  return FamilyTree(
+  final tree = FamilyTree(
     id: 'demo',
     name: name,
     members: [
@@ -469,4 +656,28 @@ FamilyTree demoTree(String name) {
       m('c2', 'Noor Khan', Gender.female, 2009, father: 'p1', mother: 'p2'),
     ],
   );
+  final gp1 = tree.byId('gp1')!;
+  gp1.birthPlace = 'Okara';
+  gp1.occupation = 'Farmer';
+  gp1.marriageDate = DateTime(1972, 6, 12);
+  tree.byId('gp2')!.marriageDate = DateTime(1972, 6, 12);
+  gp1.events.add(
+    LifeEvent(
+      id: 'ev1',
+      title: 'Built the family home',
+      date: DateTime(1985, 4, 1),
+      place: 'Okara',
+    ),
+  );
+  gp1.memories.add(
+    MemoryStory(
+      id: 'mem1',
+      title: 'The old courtyard tree',
+      body: 'Everyone gathered under it on summer evenings.',
+      date: DateTime(1990, 7, 1),
+    ),
+  );
+  tree.byId('p1')!.birthPlace = 'Okara';
+  tree.byId('p1')!.occupation = 'Teacher';
+  return tree;
 }

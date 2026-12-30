@@ -413,4 +413,182 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get gedcomHint =>
       'GEDCOM funciona con Ancestry, MyHeritage y FamilySearch.';
+
+  @override
+  String get timeline => 'Cronología';
+
+  @override
+  String get insights => 'Datos';
+
+  @override
+  String get reminders => 'Recordatorios';
+
+  @override
+  String get birthday => 'Cumpleaños';
+
+  @override
+  String get anniversary => 'Aniversario';
+
+  @override
+  String get remembrance => 'Recuerdo';
+
+  @override
+  String daysAway(int count) {
+    return 'En $count días';
+  }
+
+  @override
+  String turningYears(int years) {
+    return 'Cumple $years';
+  }
+
+  @override
+  String yearsSince(int years) {
+    return '$years años';
+  }
+
+  @override
+  String get places => 'Lugares';
+
+  @override
+  String get openMap => 'Abrir mapa';
+
+  @override
+  String get photos => 'Fotos';
+
+  @override
+  String get photoUrl => 'URL de foto';
+
+  @override
+  String get addPhoto => 'Añadir URL de foto';
+
+  @override
+  String get lifeEvents => 'Eventos de vida';
+
+  @override
+  String get addEvent => 'Añadir evento';
+
+  @override
+  String get eventTitle => 'Título del evento';
+
+  @override
+  String get memories => 'Recuerdos e historias';
+
+  @override
+  String get addMemory => 'Añadir recuerdo';
+
+  @override
+  String get memoryTitle => 'Título del recuerdo';
+
+  @override
+  String get story => 'Historia';
+
+  @override
+  String get birthPlace => 'Lugar de nacimiento';
+
+  @override
+  String get deathPlace => 'Lugar de fallecimiento';
+
+  @override
+  String get occupation => 'Ocupación';
+
+  @override
+  String get marriageDate => 'Fecha de matrimonio';
+
+  @override
+  String get place => 'Lugar';
+
+  @override
+  String get date => 'Fecha';
+
+  @override
+  String get duplicates => 'Posibles duplicados';
+
+  @override
+  String get merge => 'Fusionar';
+
+  @override
+  String mergeConfirm(String drop, String keep) {
+    return '¿Fusionar $drop en $keep? Se moverán fotos, eventos y vínculos.';
+  }
+
+  @override
+  String get noDuplicates => 'Sin duplicados. Tu árbol está limpio.';
+
+  @override
+  String get exportGedcom => 'Exportar GEDCOM';
+
+  @override
+  String get importGedcom => 'Importar GEDCOM';
+
+  @override
+  String get pasteGedcom => 'Pega el texto GEDCOM';
+
+  @override
+  String get printablePoster => 'Póster imprimible (SVG)';
+
+  @override
+  String get printablePdf => 'PDF imprimible (base64)';
+
+  @override
+  String get averageLifespan => 'Esperanza de vida media';
+
+  @override
+  String get longestLived => 'Más longevo';
+
+  @override
+  String get mostChildren => 'Más hijos';
+
+  @override
+  String get completeness => 'Perfiles completos';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterLiving => 'Vivos';
+
+  @override
+  String get filterDeceased => 'Fallecidos';
+
+  @override
+  String get filterPhoto => 'Con foto';
+
+  @override
+  String get filterMemories => 'Con recuerdos';
+
+  @override
+  String get filterRoots => 'Raíces';
+
+  @override
+  String get onboardingTitle => 'Bienvenido a tu historia familiar';
+
+  @override
+  String get onboardingBody =>
+      'Añade personas, fotos, lugares y recuerdos. Comparte tu código para que se unan familiares lejanos.';
+
+  @override
+  String get gotIt => 'Entendido';
+
+  @override
+  String get exploreDemo => 'Explora la familia de ejemplo';
+
+  @override
+  String get noReminders => 'Sin cumpleaños próximos.';
+
+  @override
+  String get noTimeline => 'Añade fechas para ver la cronología.';
+
+  @override
+  String get noPlaces => 'Añade lugares para verlos aquí.';
+
+  @override
+  String bornIn(String place) {
+    return 'Nació en $place';
+  }
+
+  @override
+  String memberPhoto(String name) {
+    return 'Foto de $name';
+  }
 }

@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../l10n/app_localizations.dart';
+import '../enhancements.dart';
 import '../models.dart';
 import '../widgets/tree_canvas.dart';
 import 'connect_screen.dart';
 import 'dialogs.dart';
+import 'insights_screen.dart';
 import 'member_screens.dart';
 
 /// Families list (home).
@@ -73,103 +75,152 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: state.trees.isEmpty
-          ? Center(
+      body: Column(
+        children: [
+          if (!state.onboardingSeen)
+            Card(
+              margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(16),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.account_tree_outlined,
-                      size: 72,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(l10n.noFamilies, textAlign: TextAlign.center),
-                  ],
-                ),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.trees.length,
-              itemBuilder: (context, index) {
-                final tree = state.trees[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    leading: CircleAvatar(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .primaryContainer,
-                      child: const Icon(Icons.account_tree_outlined),
-                    ),
-                    title: Text(
-                      tree.name,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      '${l10n.memberCount(tree.members.length)} • '
-                      '${l10n.generationCount(tree.generationCount)}',
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) async {
-                        switch (value) {
-                          case 'rename':
-                            final name = await promptText(
-                              context,
-                              title: l10n.rename,
-                              label: l10n.familyName,
-                              initial: tree.name,
-                              confirmLabel: l10n.save,
-                            );
-                            if (name != null) {
-                              await state.renameTree(tree, name);
-                            }
-                          case 'export':
-                            await showExportDialog(
-                              context,
-                              state.exportJson(tree),
-                            );
-                          case 'delete':
-                            final ok = await confirmDelete(
-                              context,
-                              l10n.deleteFamilyTitle,
-                              tree.name,
-                            );
-                            if (ok) await state.deleteTree(tree);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'rename',
-                          child: Text(l10n.rename),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_stories_outlined,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                        PopupMenuItem(
-                          value: 'export',
-                          child: Text(l10n.exportJson),
-                        ),
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Text(l10n.delete),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.onboardingTitle,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                         ),
                       ],
                     ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TreeScreen(treeId: tree.id),
+                    const SizedBox(height: 8),
+                    Text(l10n.onboardingBody),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: state.markOnboardingSeen,
+                          child: Text(l10n.exploreDemo),
+                        ),
+                        FilledButton(
+                          onPressed: state.markOnboardingSeen,
+                          child: Text(l10n.gotIt),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: state.trees.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.account_tree_outlined,
+                            size: 72,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(l10n.noFamilies, textAlign: TextAlign.center),
+                        ],
                       ),
                     ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: state.trees.length,
+                    itemBuilder: (context, index) {
+                      final tree = state.trees[index];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          leading: CircleAvatar(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            child: const Icon(Icons.account_tree_outlined),
+                          ),
+                          title: Text(
+                            tree.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          subtitle: Text(
+                            '${l10n.memberCount(tree.members.length)} • '
+                            '${l10n.generationCount(tree.generationCount)}',
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) async {
+                              switch (value) {
+                                case 'rename':
+                                  final name = await promptText(
+                                    context,
+                                    title: l10n.rename,
+                                    label: l10n.familyName,
+                                    initial: tree.name,
+                                    confirmLabel: l10n.save,
+                                  );
+                                  if (name != null) {
+                                    await state.renameTree(tree, name);
+                                  }
+                                case 'export':
+                                  await showExportDialog(
+                                    context,
+                                    state.exportJson(tree),
+                                  );
+                                case 'delete':
+                                  final ok = await confirmDelete(
+                                    context,
+                                    l10n.deleteFamilyTitle,
+                                    tree.name,
+                                  );
+                                  if (ok) await state.deleteTree(tree);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: 'rename',
+                                child: Text(l10n.rename),
+                              ),
+                              PopupMenuItem(
+                                value: 'export',
+                                child: Text(l10n.exportJson),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.delete),
+                              ),
+                            ],
+                          ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => TreeScreen(treeId: tree.id),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.newFamily),
@@ -207,6 +258,7 @@ class TreeScreen extends StatefulWidget {
 class _TreeScreenState extends State<TreeScreen> {
   int _tab = 0;
   String _query = '';
+  MemberFilter _filter = MemberFilter.all;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +285,9 @@ class _TreeScreenState extends State<TreeScreen> {
       body: switch (_tab) {
         0 => _treeTab(context, tree),
         1 => _membersTab(context, tree),
-        _ => _statsTab(context, tree),
+        2 => TimelineTab(tree: tree),
+        3 => PlacesTab(tree: tree),
+        _ => InsightsTab(tree: tree),
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
@@ -248,8 +302,16 @@ class _TreeScreenState extends State<TreeScreen> {
             label: l10n.members,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            label: l10n.statistics,
+            icon: const Icon(Icons.timeline_outlined),
+            label: l10n.timeline,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.place_outlined),
+            label: l10n.places,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.insights_outlined),
+            label: l10n.insights,
           ),
         ],
       ),
@@ -314,7 +376,7 @@ class _TreeScreenState extends State<TreeScreen> {
 
   Widget _membersTab(BuildContext context, FamilyTree tree) {
     final l10n = AppLocalizations.of(context);
-    final results = tree.search(_query);
+    final results = filterMembers(tree, _query, _filter);
     return Column(
       children: [
         Padding(
@@ -323,6 +385,30 @@ class _TreeScreenState extends State<TreeScreen> {
             hintText: l10n.searchMembers,
             leading: const Icon(Icons.search),
             onChanged: (v) => setState(() => _query = v),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Row(
+            children: [
+              for (final f in MemberFilter.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: Text(switch (f) {
+                      MemberFilter.all => l10n.filterAll,
+                      MemberFilter.living => l10n.filterLiving,
+                      MemberFilter.deceased => l10n.filterDeceased,
+                      MemberFilter.withPhoto => l10n.filterPhoto,
+                      MemberFilter.withMemories => l10n.filterMemories,
+                      MemberFilter.roots => l10n.filterRoots,
+                    }),
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                ),
+            ],
           ),
         ),
         Expanded(
@@ -350,57 +436,6 @@ class _TreeScreenState extends State<TreeScreen> {
                   },
                 ),
         ),
-      ],
-    );
-  }
-
-  Widget _statsTab(BuildContext context, FamilyTree tree) {
-    final l10n = AppLocalizations.of(context);
-    final stats = tree.stats;
-    Widget tile(IconData icon, String label, String value) => Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 10),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-    return GridView.count(
-      padding: const EdgeInsets.all(16),
-      crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
-      childAspectRatio: 1.25,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      children: [
-        tile(Icons.people_outline, l10n.totalMembers, '${stats.total}'),
-        tile(
-          Icons.layers_outlined,
-          l10n.totalGenerations,
-          '${stats.generations}',
-        ),
-        tile(Icons.male_outlined, l10n.male, '${stats.male}'),
-        tile(Icons.female_outlined, l10n.female, '${stats.female}'),
-        tile(Icons.person_outline, l10n.other, '${stats.other}'),
-        tile(Icons.favorite_outline, l10n.living, '${stats.living}'),
-        tile(Icons.local_florist_outlined, l10n.deceased, '${stats.deceased}'),
-        if (stats.oldest != null)
-          tile(Icons.elderly_outlined, l10n.oldestMember, stats.oldest!.name),
-        if (stats.youngest != null)
-          tile(
-            Icons.child_care_outlined,
-            l10n.youngestMember,
-            stats.youngest!.name,
-          ),
       ],
     );
   }

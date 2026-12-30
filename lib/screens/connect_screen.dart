@@ -35,7 +35,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _join(AppState state, AppLocalizations l10n) async {
@@ -155,13 +156,16 @@ class _ConnectScreenState extends State<ConnectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.yourFamilyCode,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    l10n.yourFamilyCode,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   if (tree.inviteCode != null)
                     SelectableText(
                       tree.inviteCode!,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
                             fontWeight: FontWeight.bold,
                             letterSpacing: 2,
                           ),
@@ -170,40 +174,47 @@ class _ConnectScreenState extends State<ConnectScreen> {
                   Text(l10n.shareCodeHint),
                   if (tree.members.any((m) => m.claimedByMe)) ...[
                     const SizedBox(height: 8),
-                    Row(children: [
-                      const Icon(Icons.verified_outlined, size: 18),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(l10n.boundProfile)),
-                    ]),
+                    Row(
+                      children: [
+                        const Icon(Icons.verified_outlined, size: 18),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text(l10n.boundProfile)),
+                      ],
+                    ),
                   ],
                   const SizedBox(height: 12),
-                  Wrap(spacing: 8, children: [
-                    FilledButton.icon(
-                      icon: const Icon(Icons.key_outlined),
-                      label: Text(tree.inviteCode == null
-                          ? l10n.generateCode
-                          : l10n.regenerateCode),
-                      onPressed: () async {
-                        if (tree.inviteCode == null) {
-                          await state.ensureInviteCode(tree);
-                        } else {
-                          await state.regenerateInviteCode(tree);
-                        }
-                        if (mounted) setState(() {});
-                      },
-                    ),
-                    if (tree.inviteCode != null)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.copy_outlined),
-                        label: Text(l10n.copy),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        icon: const Icon(Icons.key_outlined),
+                        label: Text(
+                          tree.inviteCode == null
+                              ? l10n.generateCode
+                              : l10n.regenerateCode,
+                        ),
                         onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: tree.inviteCode!),
-                          );
-                          _snack(l10n.copied);
+                          if (tree.inviteCode == null) {
+                            await state.ensureInviteCode(tree);
+                          } else {
+                            await state.regenerateInviteCode(tree);
+                          }
+                          if (mounted) setState(() {});
                         },
                       ),
-                  ]),
+                      if (tree.inviteCode != null)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.copy_outlined),
+                          label: Text(l10n.copy),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: tree.inviteCode!),
+                            );
+                            _snack(l10n.copied);
+                          },
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -217,8 +228,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.joinFamily,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    l10n.joinFamily,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _codeController,
@@ -250,8 +263,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
             child: Column(
               children: [
                 ListTile(
-                  title: Text(l10n.privacy,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  title: Text(
+                    l10n.privacy,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 SwitchListTile(
                   title: Text(l10n.discoverable),
@@ -277,18 +292,22 @@ class _ConnectScreenState extends State<ConnectScreen> {
           const SizedBox(height: 16),
 
           // ---- recommendations ----
-          Row(children: [
-            Expanded(
-              child: Text(l10n.recommendations,
-                  style: Theme.of(context).textTheme.titleMedium),
-            ),
-            if (state.syncConfigured)
-              IconButton(
-                tooltip: l10n.onlineRecommendations,
-                icon: const Icon(Icons.cloud_outlined),
-                onPressed: () => _loadOnline(state, tree),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.recommendations,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
-          ]),
+              if (state.syncConfigured)
+                IconButton(
+                  tooltip: l10n.onlineRecommendations,
+                  icon: const Icon(Icons.cloud_outlined),
+                  onPressed: () => _loadOnline(state, tree),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           if (recommendations.isEmpty && _onlineRecs.isEmpty)
             Text(l10n.noRecommendations),
@@ -301,11 +320,13 @@ class _ConnectScreenState extends State<ConnectScreen> {
                       ? '${l10n.commonAncestor}: ${r.myMember.name}'
                       : '${l10n.possibleSamePerson}: ${r.myMember.name}',
                 ),
-                subtitle: Text([
-                  l10n.matchScore(r.score),
-                  '${r.otherTree.name} • ${r.otherMember.name}',
-                  if (r.myDistance != null) l10n.generationsUp(r.myDistance!),
-                ].join('\n')),
+                subtitle: Text(
+                  [
+                    l10n.matchScore(r.score),
+                    '${r.otherTree.name} • ${r.otherMember.name}',
+                    if (r.myDistance != null) l10n.generationsUp(r.myDistance!),
+                  ].join('\n'),
+                ),
                 isThreeLine: true,
                 trailing: PopupMenuButton<String>(
                   onSelected: (value) async {
@@ -317,7 +338,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
                     if (mounted) setState(() {});
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'accept', child: Text(l10n.acceptLink)),
+                    PopupMenuItem(
+                      value: 'accept',
+                      child: Text(l10n.acceptLink),
+                    ),
                     PopupMenuItem(value: 'dismiss', child: Text(l10n.dismiss)),
                   ],
                 ),
@@ -343,7 +367,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         sourceMemberId:
                             (r['myMember'] as Map?)?['id']?.toString() ?? '',
                         targetTreeId:
-                            (r['otherMember'] as Map?)?['treeId']?.toString() ?? '',
+                            (r['otherMember'] as Map?)?['treeId']?.toString() ??
+                            '',
                         targetMemberId:
                             (r['otherMember'] as Map?)?['id']?.toString() ?? '',
                         kind: r['type']?.toString() ?? 'common_ancestor',
@@ -366,8 +391,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
           // ---- link requests (online) ----
           if (_requests.isNotEmpty) ...[
-            Text(l10n.linkRequests,
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.linkRequests,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             for (final r in _requests)
               Card(
@@ -377,26 +404,33 @@ class _ConnectScreenState extends State<ConnectScreen> {
                     '${(r['targetMember'] as Map?)?['name'] ?? ''}',
                   ),
                   subtitle: Text('${r['status']} • ${r['direction']}'),
-                  trailing: r['direction'] == 'incoming' &&
-                          r['status'] == 'pending'
-                      ? Wrap(spacing: 4, children: [
-                          TextButton(
-                            onPressed: () async {
-                              await state.api
-                                  .respondLinkRequest(r['id'].toString(), true);
-                              await _loadOnline(state, tree);
-                            },
-                            child: Text(l10n.accept),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              await state.api
-                                  .respondLinkRequest(r['id'].toString(), false);
-                              await _loadOnline(state, tree);
-                            },
-                            child: Text(l10n.reject),
-                          ),
-                        ])
+                  trailing:
+                      r['direction'] == 'incoming' && r['status'] == 'pending'
+                      ? Wrap(
+                          spacing: 4,
+                          children: [
+                            TextButton(
+                              onPressed: () async {
+                                await state.api.respondLinkRequest(
+                                  r['id'].toString(),
+                                  true,
+                                );
+                                await _loadOnline(state, tree);
+                              },
+                              child: Text(l10n.accept),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                await state.api.respondLinkRequest(
+                                  r['id'].toString(),
+                                  false,
+                                );
+                                await _loadOnline(state, tree);
+                              },
+                              child: Text(l10n.reject),
+                            ),
+                          ],
+                        )
                       : null,
                 ),
               ),
@@ -410,14 +444,15 @@ class _ConnectScreenState extends State<ConnectScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.relationshipFinder,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    l10n.relationshipFinder,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 12),
                   for (final isA in [true, false]) ...[
                     DropdownButtonFormField<String>(
                       initialValue: isA ? _personA : _personB,
-                      decoration:
-                          InputDecoration(labelText: l10n.selectPerson),
+                      decoration: InputDecoration(labelText: l10n.selectPerson),
                       items: [
                         for (final m in tree.members)
                           DropdownMenuItem(value: m.id, child: Text(m.name)),

@@ -26,16 +26,31 @@ class MemberAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: avatarColor(member.name, brightness),
-      child: Text(
-        member.initials,
-        style: TextStyle(
-          fontSize: radius * 0.72,
-          fontWeight: FontWeight.w700,
-          color: brightness == Brightness.dark ? Colors.white : Colors.black87,
-        ),
+    final photo = member.allPhotos.isEmpty ? null : member.allPhotos.first;
+    return Semantics(
+      label: member.name,
+      image: photo != null,
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: avatarColor(member.name, brightness),
+        backgroundImage: photo != null && photo.startsWith('http')
+            ? NetworkImage(photo)
+            : null,
+        onBackgroundImageError: photo != null && photo.startsWith('http')
+            ? (_, _) {}
+            : null,
+        child: photo != null && photo.startsWith('http')
+            ? null
+            : Text(
+                member.initials,
+                style: TextStyle(
+                  fontSize: radius * 0.72,
+                  fontWeight: FontWeight.w700,
+                  color: brightness == Brightness.dark
+                      ? Colors.white
+                      : Colors.black87,
+                ),
+              ),
       ),
     );
   }

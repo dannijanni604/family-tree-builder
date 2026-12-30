@@ -100,6 +100,32 @@ export function openDb(dbPath: string): Db {
   if (!treeCols.has("hide_living")) db.exec("ALTER TABLE trees ADD COLUMN hide_living INTEGER NOT NULL DEFAULT 1");
   const memberCols = cols("members");
   if (!memberCols.has("linked_user_id")) db.exec("ALTER TABLE members ADD COLUMN linked_user_id TEXT REFERENCES users(id) ON DELETE SET NULL");
+  for (const [col, ddl] of [
+    ["photo_url", "TEXT"], ["photo_urls", "TEXT NOT NULL DEFAULT '[]'"],
+    ["birth_place", "TEXT NOT NULL DEFAULT ''"], ["death_place", "TEXT NOT NULL DEFAULT ''"],
+    ["occupation", "TEXT NOT NULL DEFAULT ''"], ["marriage_date", "TEXT"],
+  ] as const) {
+    if (!memberCols.has(col)) db.exec(`ALTER TABLE members ADD COLUMN ${col} ${ddl}`);
+  }
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS life_events (
+      id TEXT PRIMARY KEY, tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+      title TEXT NOT NULL, date TEXT, place TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS memories (
+      id TEXT PRIMARY KEY, tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+      title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', date TEXT, photo_url TEXT,
+      created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS media (
+      id TEXT PRIMARY KEY, tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+      url TEXT NOT NULL, caption TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_events_tree ON life_events(tree_id, date);
+    CREATE INDEX IF NOT EXISTS idx_memories_tree ON memories(tree_id);
+    CREATE INDEX IF NOT EXISTS idx_media_member ON media(member_id);
+  `);
   return db;
 }
 

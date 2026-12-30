@@ -410,4 +410,182 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gedcomHint => 'يعمل GEDCOM مع Ancestry وMyHeritage وFamilySearch.';
+
+  @override
+  String get timeline => 'الخط الزمني';
+
+  @override
+  String get insights => 'رؤى';
+
+  @override
+  String get reminders => 'تذكيرات قادمة';
+
+  @override
+  String get birthday => 'عيد ميلاد';
+
+  @override
+  String get anniversary => 'ذكرى الزواج';
+
+  @override
+  String get remembrance => 'ذكرى الوفاة';
+
+  @override
+  String daysAway(int count) {
+    return 'خلال $count يوم';
+  }
+
+  @override
+  String turningYears(int years) {
+    return 'يبلغ $years';
+  }
+
+  @override
+  String yearsSince(int years) {
+    return '$years سنة';
+  }
+
+  @override
+  String get places => 'الأماكن';
+
+  @override
+  String get openMap => 'افتح الخريطة';
+
+  @override
+  String get photos => 'الصور';
+
+  @override
+  String get photoUrl => 'رابط الصورة';
+
+  @override
+  String get addPhoto => 'أضف رابط صورة';
+
+  @override
+  String get lifeEvents => 'أحداث الحياة';
+
+  @override
+  String get addEvent => 'أضف حدثًا';
+
+  @override
+  String get eventTitle => 'عنوان الحدث';
+
+  @override
+  String get memories => 'ذكريات وقصص';
+
+  @override
+  String get addMemory => 'أضف ذكرى';
+
+  @override
+  String get memoryTitle => 'عنوان الذكرى';
+
+  @override
+  String get story => 'القصة';
+
+  @override
+  String get birthPlace => 'مكان الولادة';
+
+  @override
+  String get deathPlace => 'مكان الوفاة';
+
+  @override
+  String get occupation => 'المهنة';
+
+  @override
+  String get marriageDate => 'تاريخ الزواج';
+
+  @override
+  String get place => 'المكان';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get duplicates => 'تكرارات محتملة';
+
+  @override
+  String get merge => 'دمج';
+
+  @override
+  String mergeConfirm(String drop, String keep) {
+    return 'دمج $drop في $keep؟ ستنتقل الصور والأحداث والروابط.';
+  }
+
+  @override
+  String get noDuplicates => 'لا تكرارات. الشجرة نظيفة.';
+
+  @override
+  String get exportGedcom => 'تصدير GEDCOM';
+
+  @override
+  String get importGedcom => 'استيراد GEDCOM';
+
+  @override
+  String get pasteGedcom => 'الصق نص GEDCOM هنا';
+
+  @override
+  String get printablePoster => 'ملصق للطباعة (SVG)';
+
+  @override
+  String get printablePdf => 'PDF للطباعة (base64)';
+
+  @override
+  String get averageLifespan => 'متوسط العمر';
+
+  @override
+  String get longestLived => 'الأطول عمرًا';
+
+  @override
+  String get mostChildren => 'الأكثر أبناءً';
+
+  @override
+  String get completeness => 'اكتمال الملفات';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterLiving => 'أحياء';
+
+  @override
+  String get filterDeceased => 'متوفون';
+
+  @override
+  String get filterPhoto => 'مع صورة';
+
+  @override
+  String get filterMemories => 'مع ذكريات';
+
+  @override
+  String get filterRoots => 'الجذور';
+
+  @override
+  String get onboardingTitle => 'مرحبًا بقصة عائلتك';
+
+  @override
+  String get onboardingBody =>
+      'أضف الأشخاص والصور والأماكن والذكريات. شارك رمز العائلة لينضم الأقارب البعيدون.';
+
+  @override
+  String get gotIt => 'فهمت';
+
+  @override
+  String get exploreDemo => 'استكشف العائلة التجريبية';
+
+  @override
+  String get noReminders => 'لا أعياد قريبة.';
+
+  @override
+  String get noTimeline => 'أضف تواريخ لرؤية الخط الزمني.';
+
+  @override
+  String get noPlaces => 'أضف أماكن الولادة والأحداث لتظهر هنا.';
+
+  @override
+  String bornIn(String place) {
+    return 'وُلد في $place';
+  }
+
+  @override
+  String memberPhoto(String name) {
+    return 'صورة $name';
+  }
 }

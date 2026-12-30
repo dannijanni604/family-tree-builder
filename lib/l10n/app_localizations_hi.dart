@@ -412,4 +412,182 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get gedcomHint =>
       'GEDCOM Ancestry, MyHeritage और FamilySearch के साथ चलता है।';
+
+  @override
+  String get timeline => 'समयरेखा';
+
+  @override
+  String get insights => 'जानकारी';
+
+  @override
+  String get reminders => 'आगामी अनुस्मारक';
+
+  @override
+  String get birthday => 'जन्मदिन';
+
+  @override
+  String get anniversary => 'विवाह वर्षगांठ';
+
+  @override
+  String get remembrance => 'स्मृति दिवस';
+
+  @override
+  String daysAway(int count) {
+    return '$count दिनों में';
+  }
+
+  @override
+  String turningYears(int years) {
+    return '$years वर्ष के होंगे';
+  }
+
+  @override
+  String yearsSince(int years) {
+    return '$years वर्ष';
+  }
+
+  @override
+  String get places => 'स्थान';
+
+  @override
+  String get openMap => 'मानचित्र खोलें';
+
+  @override
+  String get photos => 'तस्वीरें';
+
+  @override
+  String get photoUrl => 'तस्वीर URL';
+
+  @override
+  String get addPhoto => 'तस्वीर URL जोड़ें';
+
+  @override
+  String get lifeEvents => 'जीवन घटनाएँ';
+
+  @override
+  String get addEvent => 'घटना जोड़ें';
+
+  @override
+  String get eventTitle => 'घटना शीर्षक';
+
+  @override
+  String get memories => 'यादें और कहानियाँ';
+
+  @override
+  String get addMemory => 'याद जोड़ें';
+
+  @override
+  String get memoryTitle => 'याद का शीर्षक';
+
+  @override
+  String get story => 'कहानी';
+
+  @override
+  String get birthPlace => 'जन्म स्थान';
+
+  @override
+  String get deathPlace => 'मृत्यु स्थान';
+
+  @override
+  String get occupation => 'व्यवसाय';
+
+  @override
+  String get marriageDate => 'विवाह तिथि';
+
+  @override
+  String get place => 'स्थान';
+
+  @override
+  String get date => 'तिथि';
+
+  @override
+  String get duplicates => 'संभावित डुप्लिकेट';
+
+  @override
+  String get merge => 'मर्ज करें';
+
+  @override
+  String mergeConfirm(String drop, String keep) {
+    return '$drop को $keep में मर्ज करें? तस्वीरें, घटनाएँ और संबंध स्थानांतरित होंगे।';
+  }
+
+  @override
+  String get noDuplicates => 'कोई डुप्लिकेट नहीं। पेड़ साफ़ है।';
+
+  @override
+  String get exportGedcom => 'GEDCOM निर्यात';
+
+  @override
+  String get importGedcom => 'GEDCOM आयात';
+
+  @override
+  String get pasteGedcom => 'GEDCOM पाठ यहाँ चिपकाएँ';
+
+  @override
+  String get printablePoster => 'मुद्रण योग्य पोस्टर (SVG)';
+
+  @override
+  String get printablePdf => 'मुद्रण योग्य PDF (base64)';
+
+  @override
+  String get averageLifespan => 'औसत आयु';
+
+  @override
+  String get longestLived => 'सबसे लंबी आयु';
+
+  @override
+  String get mostChildren => 'सबसे अधिक बच्चे';
+
+  @override
+  String get completeness => 'प्रोफ़ाइल पूर्णता';
+
+  @override
+  String get filterAll => 'सभी';
+
+  @override
+  String get filterLiving => 'जीवित';
+
+  @override
+  String get filterDeceased => 'दिवंगत';
+
+  @override
+  String get filterPhoto => 'तस्वीर सहित';
+
+  @override
+  String get filterMemories => 'यादों सहित';
+
+  @override
+  String get filterRoots => 'जड़ें';
+
+  @override
+  String get onboardingTitle => 'आपकी पारिवारिक कहानी में स्वागत है';
+
+  @override
+  String get onboardingBody =>
+      'लोग, तस्वीरें, स्थान और यादें जोड़ें। परिवार कोड साझा करें ताकि दूर के रिश्तेदार जुड़ सकें।';
+
+  @override
+  String get gotIt => 'समझ गया';
+
+  @override
+  String get exploreDemo => 'डेमो परिवार देखें';
+
+  @override
+  String get noReminders => 'जल्द कोई जन्मदिन नहीं।';
+
+  @override
+  String get noTimeline => 'समयरेखा के लिए तिथियाँ जोड़ें।';
+
+  @override
+  String get noPlaces => 'स्थान देखने के लिए जन्म स्थान जोड़ें।';
+
+  @override
+  String bornIn(String place) {
+    return '$place में जन्म';
+  }
+
+  @override
+  String memberPhoto(String name) {
+    return '$name की तस्वीर';
+  }
 }

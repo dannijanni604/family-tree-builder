@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'enhancements.dart';
 import 'matching.dart';
 import 'models.dart';
 import 'services/api_client.dart';
@@ -20,6 +21,7 @@ class AppState extends ChangeNotifier {
   static const _kApiUrl = 'ftb.apiBaseUrl';
   static const _kApiToken = 'ftb.apiToken';
   static const _kMatchDecisions = 'ftb.matchDecisions.v1';
+  static const _kOnboarding = 'ftb.onboardingSeen.v1';
 
   static const supportedLocales = [
     Locale('en'),
@@ -47,6 +49,7 @@ class AppState extends ChangeNotifier {
 
   /// Recommendation key -> 'accepted' | 'dismissed' (persisted).
   Map<String, String> matchDecisions = {};
+  bool onboardingSeen = false;
 
   late SharedPreferences _prefs;
 
@@ -66,6 +69,7 @@ class AppState extends ChangeNotifier {
       orElse: () => ThemeMode.system,
     );
     state.apiBaseUrl = p.getString(_kApiUrl) ?? '';
+    state.onboardingSeen = p.getBool(_kOnboarding) ?? false;
     state.apiToken = p.getString(_kApiToken);
     try {
       final rawDecisions = p.getString(_kMatchDecisions);
@@ -237,9 +241,7 @@ class AppState extends ChangeNotifier {
         if (existing.isNotEmpty) {
           existing.first.claimedByMe = true;
         } else {
-          tree.members.add(
-            Member(id: newId(), name: name, claimedByMe: true),
-          );
+          tree.members.add(Member(id: newId(), name: name, claimedByMe: true));
         }
       }
       await _save();
@@ -263,6 +265,56 @@ class AppState extends ChangeNotifier {
     }
     all.sort((a, b) => b.score.compareTo(a.score));
     return all;
+  }
+
+  Future<void> markOnboardingSeen() async {
+    onboardingSeen = true;
+    await _prefs.setBool(_kOnboarding, true);
+    notifyListeners();
+  }
+
+  Future<bool> mergeMembers(
+    FamilyTree tree,
+    String keepId,
+    String dropId,
+  ) async {
+    final ok = tree.mergeMembers(keepId, dropId);
+    if (ok) await _save();
+    return ok;
+  }
+
+  Future<void> addPhoto(FamilyTree tree, Member member, String url) async {
+    final u = url.trim();
+    if (u.isEmpty) return;
+    member.photoUrl ??= u;
+    if (!member.photoUrls.contains(u) && member.photoUrl != u) {
+      member.photoUrls.add(u);
+    }
+    await _save();
+  }
+
+  Future<void> addEvent(FamilyTree tree, Member member, LifeEvent event) async {
+    member.events.add(event);
+    await _save();
+  }
+
+  Future<void> addMemory(
+    FamilyTree tree,
+    Member member,
+    MemoryStory memory,
+  ) async {
+    member.memories.add(memory);
+    await _save();
+  }
+
+  Future<FamilyTree> importGedcom(
+    String text, {
+    String name = 'Imported family',
+  }) async {
+    final tree = importGedcomTree(text, name: name);
+    trees.add(tree);
+    await _save();
+    return tree;
   }
 
   ApiClient get api => ApiClient(baseUrl: apiBaseUrl, token: apiToken);

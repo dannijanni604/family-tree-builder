@@ -53,3 +53,21 @@ Entire backend in `backend/` — Express + TypeScript + SQLite, JWT auth, trees/
 ```bash
 cd backend && cp .env.example .env && npm install && npm run build && npm start
 ```
+
+## Phase 3 enhancements
+
+- Photos/media per member (photo URL + gallery), birth/death places,
+  occupation, marriage date.
+- Life events, memories/stories, family **timeline** tab and **places**
+  tab (OpenStreetMap links).
+- **Insights** tab: stats, average/longest lifespan, most children,
+  surname counts, profile completeness, upcoming birthday/anniversary/
+  remembrance reminders.
+- Duplicate detection with one-tap merge (photos/events/links move over).
+- Search filters (living/deceased/with photo/with memories/roots).
+- GEDCOM 5.5.1 export **and import**, printable SVG poster and PDF export.
+- Onboarding card, accessibility semantics on avatars/photos/progress.
+- Backend: member photo/place/occupation/marriage fields, `life_events`,
+  `memories`, `media` CRUD, `/timeline`, `/places`, `/reminders`,
+  `/insights`, `/duplicates`, member merge, `/trees/import-gedcom`,
+  `/poster.svg`.

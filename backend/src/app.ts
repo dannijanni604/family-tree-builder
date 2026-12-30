@@ -75,6 +75,10 @@ const memberOut = (m: any) => ({
   birthDate: m.birth_date, deathDate: m.death_date, notes: m.notes,
   parentIds: JSON.parse(m.parent_ids), spouseIds: JSON.parse(m.spouse_ids),
   linkedUserId: m.linked_user_id ?? null,
+  photoUrl: m.photo_url ?? null,
+  photoUrls: JSON.parse(m.photo_urls ?? "[]"),
+  birthPlace: m.birth_place ?? "", deathPlace: m.death_place ?? "",
+  occupation: m.occupation ?? "", marriageDate: m.marriage_date ?? null,
   createdAt: m.created_at, updatedAt: m.updated_at,
 });
 const shareOut = (s: any) => ({
@@ -176,7 +180,13 @@ export function createApp(opts: AppOptions = {}) {
         if (row) stack.push(...JSON.parse(row.parent_ids));
       }
     }
-    return { name, gender, birthDate, deathDate, notes, parentIds, spouseIds };
+    const photoUrl = body.photoUrl !== undefined ? (body.photoUrl === null ? null : optString(body.photoUrl, "photoUrl", 2000)) : existing?.photo_url ?? null;
+    const photoUrls = body.photoUrls !== undefined ? idArray(body.photoUrls, "photoUrls") : existing ? JSON.parse(existing.photo_urls ?? "[]") : [];
+    const birthPlace = body.birthPlace !== undefined ? optString(body.birthPlace, "birthPlace", 300) : existing?.birth_place ?? "";
+    const deathPlace = body.deathPlace !== undefined ? optString(body.deathPlace, "deathPlace", 300) : existing?.death_place ?? "";
+    const occupation = body.occupation !== undefined ? optString(body.occupation, "occupation", 300) : existing?.occupation ?? "";
+    const marriageDate = body.marriageDate !== undefined ? optDate(body.marriageDate, "marriageDate") : existing?.marriage_date ?? null;
+    return { name, gender, birthDate, deathDate, notes, parentIds, spouseIds, photoUrl, photoUrls, birthPlace, deathPlace, occupation, marriageDate };
   }
 
   const wrap = (fn: (req: Request, res: Response) => unknown) =>
@@ -310,10 +320,11 @@ export function createApp(opts: AppOptions = {}) {
     requireRole(req.params.treeId, me(req), "editor");
     const v = validateMemberBody(req.body ?? {}, req.params.treeId);
     const m = { id: crypto.randomUUID(), created_at: now(), updated_at: now() };
-    db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,created_at,updated_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+    db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,photo_url,photo_urls,birth_place,death_place,occupation,marriage_date,created_at,updated_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
       .run(m.id, req.params.treeId, v.name, v.gender, v.birthDate, v.deathDate, v.notes,
-           JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds), m.created_at, m.updated_at);
+           JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds), v.photoUrl, JSON.stringify(v.photoUrls),
+           v.birthPlace, v.deathPlace, v.occupation, v.marriageDate, m.created_at, m.updated_at);
     db.prepare("UPDATE trees SET updated_at=? WHERE id=?").run(now(), req.params.treeId);
     res.status(201).json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(m.id)) });
   }));
@@ -330,8 +341,9 @@ export function createApp(opts: AppOptions = {}) {
     const existing = db.prepare("SELECT * FROM members WHERE id=? AND tree_id=?").get(req.params.memberId, req.params.treeId);
     if (!existing) throw notFound("Member not found");
     const v = validateMemberBody(req.body ?? {}, req.params.treeId, existing.id, existing);
-    db.prepare(`UPDATE members SET name=?,gender=?,birth_date=?,death_date=?,notes=?,parent_ids=?,spouse_ids=?,updated_at=? WHERE id=?`)
-      .run(v.name, v.gender, v.birthDate, v.deathDate, v.notes, JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds), now(), existing.id);
+    db.prepare(`UPDATE members SET name=?,gender=?,birth_date=?,death_date=?,notes=?,parent_ids=?,spouse_ids=?,photo_url=?,photo_urls=?,birth_place=?,death_place=?,occupation=?,marriage_date=?,updated_at=? WHERE id=?`)
+      .run(v.name, v.gender, v.birthDate, v.deathDate, v.notes, JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds),
+           v.photoUrl, JSON.stringify(v.photoUrls), v.birthPlace, v.deathPlace, v.occupation, v.marriageDate, now(), existing.id);
     db.prepare("UPDATE trees SET updated_at=? WHERE id=?").run(now(), req.params.treeId);
     res.json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(existing.id)) });
   }));
@@ -726,6 +738,296 @@ export function createApp(opts: AppOptions = {}) {
     res.json({ links: rows.map((l: any) => ({
       id: l.id, treeA: l.tree_a, memberA: l.member_a, treeB: l.tree_b, memberB: l.member_b, createdAt: l.created_at,
     })) });
+  }));
+
+
+  // ---------- phase 3: media, events, memories, places, reminders,
+  // duplicates/merge, insights, GEDCOM import, printable poster ----------
+  const memberInTree = (treeId: string, memberId: string) => {
+    const m = db.prepare("SELECT * FROM members WHERE id=? AND tree_id=?").get(memberId, treeId);
+    if (!m) throw notFound("Member not found");
+    return m;
+  };
+  const eventOut = (e: any) => ({ id: e.id, treeId: e.tree_id, memberId: e.member_id, title: e.title, date: e.date, place: e.place, description: e.description, createdAt: e.created_at });
+  const memoryOut = (m: any) => ({ id: m.id, treeId: m.tree_id, memberId: m.member_id, title: m.title, body: m.body, date: m.date, photoUrl: m.photo_url, createdAt: m.created_at });
+  const mediaOut = (m: any) => ({ id: m.id, treeId: m.tree_id, memberId: m.member_id, url: m.url, caption: m.caption, createdAt: m.created_at });
+
+  app.get("/trees/:treeId/timeline", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const members = listMembers(req.params.treeId).map(memberOut);
+    const entries: any[] = [];
+    for (const m of members) {
+      if (m.birthDate) entries.push({ date: m.birthDate, kind: "birth", memberId: m.id, title: m.name, place: m.birthPlace });
+      if (m.deathDate) entries.push({ date: m.deathDate, kind: "death", memberId: m.id, title: m.name, place: m.deathPlace });
+      if (m.marriageDate) entries.push({ date: m.marriageDate, kind: "marriage", memberId: m.id, title: m.name, place: "" });
+    }
+    for (const e of db.prepare("SELECT * FROM life_events WHERE tree_id=? AND date IS NOT NULL").all(req.params.treeId)) {
+      entries.push({ date: e.date, kind: "event", memberId: e.member_id, title: e.title, place: e.place });
+    }
+    for (const m of db.prepare("SELECT * FROM memories WHERE tree_id=? AND date IS NOT NULL").all(req.params.treeId)) {
+      entries.push({ date: m.date, kind: "memory", memberId: m.member_id, title: m.title, place: "" });
+    }
+    entries.sort((a, b) => a.date.localeCompare(b.date));
+    res.json({ timeline: entries });
+  }));
+
+  app.get("/trees/:treeId/places", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const map = new Map<string, Set<string>>();
+    const add = (place: string, memberId: string) => {
+      const p = (place ?? "").trim(); if (!p) return;
+      if (!map.has(p)) map.set(p, new Set());
+      map.get(p)!.add(memberId);
+    };
+    for (const m of listMembers(req.params.treeId).map(memberOut)) { add(m.birthPlace, m.id); add(m.deathPlace, m.id); }
+    for (const e of db.prepare("SELECT * FROM life_events WHERE tree_id=?").all(req.params.treeId)) add(e.place, e.member_id);
+    res.json({ places: [...map.entries()].map(([place, ids]) => ({
+      place, memberIds: [...ids],
+      mapUrl: `https://www.openstreetmap.org/search?query=${encodeURIComponent(place)}`,
+    })).sort((a, b) => b.memberIds.length - a.memberIds.length) });
+  }));
+
+  app.get("/trees/:treeId/reminders", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const within = Math.min(366, Math.max(1, parseInt(String(req.query.withinDays ?? "60"), 10) || 60));
+    const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+    const nextAnnual = (iso: string) => {
+      const [, mo, da] = iso.split("-").map(Number);
+      let d = new Date(Date.UTC(today.getUTCFullYear(), mo - 1, da));
+      if (d < today) d = new Date(Date.UTC(today.getUTCFullYear() + 1, mo - 1, da));
+      return d;
+    };
+    const reminders: any[] = [];
+    const seen = new Set<string>();
+    for (const m of listMembers(req.params.treeId).map(memberOut)) {
+      const push = (kind: string, iso: string | null) => {
+        if (!iso) return;
+        const date = nextAnnual(iso);
+        const daysAway = Math.round((date.getTime() - today.getTime()) / 86400000);
+        if (daysAway <= within) reminders.push({
+          memberId: m.id, name: m.name, kind, date: date.toISOString().slice(0, 10),
+          daysAway, years: date.getUTCFullYear() - parseInt(iso.slice(0, 4), 10),
+        });
+      };
+      if (!m.deathDate) push("birthday", m.birthDate);
+      if (m.deathDate) push("remembrance", m.deathDate);
+      if (m.marriageDate) {
+        const key = [m.id, ...(m.spouseIds ?? [])].sort().join("|");
+        if (!seen.has(key)) { seen.add(key); push("anniversary", m.marriageDate); }
+      }
+    }
+    reminders.sort((a, b) => a.daysAway - b.daysAway);
+    res.json({ reminders });
+  }));
+
+  app.get("/trees/:treeId/insights", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const members = listMembers(req.params.treeId).map(memberOut);
+    const lifespans = members.filter((m: any) => m.birthDate && m.deathDate)
+      .map((m: any) => parseInt(m.deathDate.slice(0, 4)) - parseInt(m.birthDate.slice(0, 4)));
+    const childCount = new Map<string, number>();
+    for (const m of members) for (const p of m.parentIds) childCount.set(p, (childCount.get(p) ?? 0) + 1);
+    const surnames: Record<string, number> = {};
+    for (const m of members) {
+      const parts = m.name.trim().split(/\s+/);
+      if (parts.length > 1) surnames[parts[parts.length - 1]] = (surnames[parts[parts.length - 1]] ?? 0) + 1;
+    }
+    res.json({ insights: {
+      averageLifespan: lifespans.length ? lifespans.reduce((a: number, b: number) => a + b, 0) / lifespans.length : null,
+      longestLifespan: lifespans.length ? Math.max(...lifespans) : null,
+      mostChildren: childCount.size ? Math.max(...childCount.values()) : 0,
+      surnameCounts: surnames,
+      withPhotos: members.filter((m: any) => m.photoUrl || m.photoUrls.length).length,
+      memories: (db.prepare("SELECT COUNT(*) c FROM memories WHERE tree_id=?").get(req.params.treeId) as any).c,
+      events: (db.prepare("SELECT COUNT(*) c FROM life_events WHERE tree_id=?").get(req.params.treeId) as any).c,
+      media: (db.prepare("SELECT COUNT(*) c FROM media WHERE tree_id=?").get(req.params.treeId) as any).c,
+    }});
+  }));
+
+  app.get("/trees/:treeId/duplicates", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const members = listMembers(req.params.treeId).map(memberOut);
+    const norm = (n: string) => n.toLowerCase().replace(/^(haji|muhammad|mohammad|md)\s+/, "").trim();
+    const duplicates: any[] = [];
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) {
+      const a = members[i], b = members[j];
+      let score = norm(a.name) === norm(b.name) ? 90 : 0;
+      const reasons: string[] = score ? ["name"] : [];
+      if (a.birthDate && b.birthDate && a.birthDate.slice(0, 4) === b.birthDate.slice(0, 4)) { score += 25; reasons.push("birthYear"); }
+      if (a.parentIds.some((p: string) => b.parentIds.includes(p))) { score += 15; reasons.push("sameParent"); }
+      if (score >= 55) duplicates.push({ a: { id: a.id, name: a.name }, b: { id: b.id, name: b.name }, score: Math.min(100, score), reasons });
+    }
+    res.json({ duplicates: duplicates.sort((x, y) => y.score - x.score) });
+  }));
+
+  app.post("/trees/:treeId/members/:memberId/merge", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const keep = memberInTree(req.params.treeId, req.params.memberId);
+    const dropId = reqString(req.body?.duplicateId, "duplicateId", 100);
+    if (dropId === keep.id) throw bad("Cannot merge a member into themselves");
+    const drop = memberInTree(req.params.treeId, dropId);
+    db.exec("BEGIN");
+    try {
+      const fill = (col: string) => keep[col] ?? drop[col];
+      db.prepare(`UPDATE members SET birth_date=?, death_date=?, photo_url=?,
+        birth_place=CASE WHEN birth_place='' THEN ? ELSE birth_place END,
+        occupation=CASE WHEN occupation='' THEN ? ELSE occupation END,
+        marriage_date=?, updated_at=? WHERE id=?`)
+        .run(fill("birth_date"), fill("death_date"), fill("photo_url"), drop.birth_place, drop.occupation, fill("marriage_date"), now(), keep.id);
+      for (const table of ["life_events", "memories", "media"]) {
+        db.prepare(`UPDATE ${table} SET member_id=? WHERE member_id=?`).run(keep.id, drop.id);
+      }
+      for (const m of listMembers(req.params.treeId)) {
+        const parents = [...new Set(JSON.parse(m.parent_ids).map((id: string) => id === drop.id ? keep.id : id))].filter((id) => id !== m.id);
+        const spouses = [...new Set(JSON.parse(m.spouse_ids).map((id: string) => id === drop.id ? keep.id : id))].filter((id) => id !== m.id);
+        db.prepare("UPDATE members SET parent_ids=?, spouse_ids=?, updated_at=? WHERE id=?")
+          .run(JSON.stringify(parents.slice(0, 2)), JSON.stringify(spouses), now(), m.id);
+      }
+      db.prepare("DELETE FROM members WHERE id=?").run(drop.id);
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    res.json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(keep.id)), mergedId: drop.id });
+  }));
+
+  const crud = (table: string, out: (r: any) => any, fields: (body: any) => Record<string, unknown>) => {
+    app.get(`/trees/:treeId/members/:memberId/${table}`, auth, wrap((req, res) => {
+      requireRole(req.params.treeId, me(req), "viewer");
+      memberInTree(req.params.treeId, req.params.memberId);
+      const rows = db.prepare(`SELECT * FROM ${table} WHERE tree_id=? AND member_id=? ORDER BY created_at`).all(req.params.treeId, req.params.memberId);
+      res.json({ items: rows.map(out) });
+    }));
+    app.post(`/trees/:treeId/members/:memberId/${table}`, auth, wrap((req, res) => {
+      requireRole(req.params.treeId, me(req), "editor");
+      memberInTree(req.params.treeId, req.params.memberId);
+      const values = fields(req.body ?? {});
+      const row = { id: crypto.randomUUID(), tree_id: req.params.treeId, member_id: req.params.memberId, ...values, created_at: now() };
+      const cols = Object.keys(row);
+      db.prepare(`INSERT INTO ${table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`)
+        .run(...cols.map((c) => (row as any)[c]));
+      res.status(201).json({ item: out(db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(row.id)) });
+    }));
+    app.delete(`/trees/:treeId/members/:memberId/${table}/:itemId`, auth, wrap((req, res) => {
+      requireRole(req.params.treeId, me(req), "editor");
+      const info = db.prepare(`DELETE FROM ${table} WHERE id=? AND tree_id=? AND member_id=?`)
+        .run(req.params.itemId, req.params.treeId, req.params.memberId);
+      if (!info.changes) throw notFound("Item not found");
+      res.json({ ok: true });
+    }));
+  };
+  crud("life_events", eventOut, (b) => ({
+    title: reqString(b.title, "title", 300),
+    date: b.date !== undefined ? optDate(b.date, "date") : null,
+    place: optString(b.place, "place", 300),
+    description: optString(b.description, "description", 5000),
+  }));
+  crud("memories", memoryOut, (b) => ({
+    title: reqString(b.title, "title", 300),
+    body: optString(b.body, "body", 20000),
+    date: b.date !== undefined ? optDate(b.date, "date") : null,
+    photo_url: b.photoUrl ? optString(b.photoUrl, "photoUrl", 2000) : null,
+  }));
+  crud("media", mediaOut, (b) => ({
+    url: reqString(b.url, "url", 2000),
+    caption: optString(b.caption, "caption", 500),
+  }));
+
+  app.post("/trees/import-gedcom", auth, wrap((req, res) => {
+    const text = reqString(req.body?.gedcom, "gedcom", 1000000);
+    const name = optString(req.body?.name, "name", 200, "Imported family");
+    const indis = new Map<string, any>();
+    const fams = new Map<string, any>();
+    let cur: any = null, kind = "", event = "";
+    for (const raw of text.split(/\r?\n/)) {
+      const m = raw.trim().match(/^(\d+)\s+(?:(@[^@]+@)\s+)?(\S+)(?:\s+(.*))?$/);
+      if (!m) continue;
+      const level = Number(m[1]), xref = m[2], tag = m[3], value = (m[4] ?? "").trim();
+      if (level === 0) {
+        kind = tag; event = ""; cur = null;
+        if (tag === "INDI" && xref) { cur = { name: "", gender: "unknown", children: [] }; indis.set(xref, cur); }
+        if (tag === "FAM" && xref) { cur = { children: [] }; fams.set(xref, cur); }
+        continue;
+      }
+      if (!cur) continue;
+      const gedDate = (v: string) => {
+        const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+        const dm = v.toUpperCase().match(/(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/);
+        if (dm) return `${dm[3]}-${String(months.indexOf(dm[2]) + 1).padStart(2, "0")}-${dm[1].padStart(2, "0")}`;
+        const ym = v.match(/\b(\d{4})\b/); return ym ? `${ym[1]}-01-01` : null;
+      };
+      if (kind === "INDI") {
+        if (level === 1) {
+          event = ["BIRT", "DEAT"].includes(tag) ? tag : "";
+          if (tag === "NAME") cur.name = value.replace(/\//g, "").replace(/\s+/g, " ").trim();
+          if (tag === "SEX") cur.gender = value === "M" ? "male" : value === "F" ? "female" : "other";
+          if (tag === "OCCU") cur.occupation = value;
+          if (tag === "NOTE") cur.notes = value;
+        } else if (level === 2 && tag === "DATE") {
+          if (event === "BIRT") cur.birthDate = gedDate(value);
+          if (event === "DEAT") cur.deathDate = gedDate(value);
+        } else if (level === 2 && tag === "PLAC") {
+          if (event === "BIRT") cur.birthPlace = value;
+          if (event === "DEAT") cur.deathPlace = value;
+        }
+      } else if (kind === "FAM") {
+        if (level === 1) {
+          event = tag === "MARR" ? "MARR" : "";
+          if (tag === "HUSB") cur.husb = value;
+          if (tag === "WIFE") cur.wife = value;
+          if (tag === "CHIL") cur.children.push(value);
+        } else if (level === 2 && tag === "DATE" && event === "MARR") cur.marriage = gedDate(value);
+      }
+    }
+    const people = [...indis.entries()].filter(([, v]) => v.name);
+    if (!people.length) throw bad("No people found in GEDCOM");
+    const treeId = crypto.randomUUID();
+    const idMap = new Map(people.map(([xref]) => [xref, crypto.randomUUID()]));
+    db.exec("BEGIN");
+    try {
+      const ts = now();
+      db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+        .run(treeId, me(req).id, name, "", ts, ts);
+      for (const [xref, v] of people) {
+        db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,birth_place,death_place,occupation,created_at,updated_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(idMap.get(xref), treeId, v.name, v.gender, v.birthDate ?? null, v.deathDate ?? null, v.notes ?? "",
+               "[]", "[]", v.birthPlace ?? "", v.deathPlace ?? "", v.occupation ?? "", ts, ts);
+      }
+      for (const fam of fams.values()) {
+        const husb = idMap.get(fam.husb), wife = idMap.get(fam.wife);
+        if (husb && wife) {
+          db.prepare("UPDATE members SET spouse_ids=?, marriage_date=? WHERE id=?").run(JSON.stringify([wife]), fam.marriage ?? null, husb);
+          db.prepare("UPDATE members SET spouse_ids=?, marriage_date=? WHERE id=?").run(JSON.stringify([husb]), fam.marriage ?? null, wife);
+        }
+        for (const childRef of fam.children) {
+          const child = idMap.get(childRef);
+          if (child) db.prepare("UPDATE members SET parent_ids=? WHERE id=?")
+            .run(JSON.stringify([husb, wife].filter(Boolean)), child);
+        }
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    const tree = db.prepare("SELECT * FROM trees WHERE id=?").get(treeId);
+    res.status(201).json({ tree: treeOut(tree, "owner", memberCount(treeId)), members: listMembers(treeId).map(memberOut) });
+  }));
+
+  app.get("/trees/:treeId/poster.svg", auth, wrap((req, res) => {
+    const { tree } = requireRole(req.params.treeId, me(req), "viewer");
+    const members = listMembers(tree.id).map(memberOut);
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const cols = Math.max(1, Math.ceil(Math.sqrt(members.length)));
+    const w = cols * 190 + 40, h = Math.ceil(members.length / cols) * 130 + 120;
+    const cards = members.map((m: any, i: number) => {
+      const x = 20 + (i % cols) * 190, y = 90 + Math.floor(i / cols) * 130;
+      const years = [m.birthDate?.slice(0, 4), m.deathDate?.slice(0, 4)].filter(Boolean).join(" – ");
+      return `<rect x="${x}" y="${y}" width="170" height="110" rx="14" fill="white" stroke="#147A5C"/>`
+        + `<text x="${x + 85}" y="${y + 48}" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="14">${esc(m.name)}</text>`
+        + `<text x="${x + 85}" y="${y + 72}" text-anchor="middle" font-family="Arial" font-size="12" fill="#666">${esc(years)}</text>`;
+    }).join("\n");
+    res.setHeader("content-type", "image/svg+xml; charset=utf-8");
+    res.send(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
+      + `<rect width="100%" height="100%" fill="#F7F5EF"/>`
+      + `<text x="${w / 2}" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#147A5C">${esc(tree.name)}</text>`
+      + cards + `</svg>`);
   }));
 
   // ---------- errors ----------
