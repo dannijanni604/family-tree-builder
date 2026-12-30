@@ -506,5 +506,80 @@
         "type": "int"
       }
     }
-  }
+  },
+  "familyEvents": "पारिवारिक कार्यक्रम",
+  "eventsSubtitle": "कार्यक्रम बनाएं और सबकी तस्वीरें व वीडियो उसके अपने एल्बम में इकट्ठा करें।",
+  "createEvent": "कार्यक्रम बनाएं",
+  "editFamilyEvent": "कार्यक्रम संपादित करें",
+  "deleteFamilyEvent": "कार्यक्रम हटाएं",
+  "eventType": "कार्यक्रम का प्रकार",
+  "eventDate": "तारीख और समय",
+  "eventPlace": "स्थान",
+  "eventDescription": "विवरण",
+  "eventHost": "मेज़बान",
+  "inviteWholeFamily": "पूरे परिवार को आमंत्रित करें",
+  "invitedMembers": "आमंत्रित सदस्य",
+  "rsvp": "उपस्थिति बताएं",
+  "going": "आऊंगा/आऊंगी",
+  "maybeGoing": "शायद",
+  "cantGo": "नहीं आ सकता",
+  "noEventsYet": "अभी कोई कार्यक्रम नहीं। पहला पारिवारिक कार्यक्रम बनाएं।",
+  "upcomingEvents": "आगामी",
+  "pastEvents": "पिछले कार्यक्रम",
+  "calendarView": "कैलेंडर",
+  "listView": "सूची",
+  "eventAlbum": "कार्यक्रम एल्बम",
+  "addMedia": "मीडिया जोड़ें",
+  "uploadMedia": "तस्वीरें और वीडियो अपलोड करें",
+  "mediaCount": "{count} तस्वीरें और वीडियो",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadMedia": "डाउनलोड",
+  "deleteMedia": "मीडिया हटाएं",
+  "wedding": "शादी",
+  "birthdayParty": "जन्मदिन",
+  "gathering": "मिलन",
+  "reunion": "पुनर्मिलन",
+  "religiousEvent": "धार्मिक",
+  "otherEvent": "अन्य",
+  "guestsGoing": "{count} आ रहे हैं",
+  "@guestsGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReminder": "{event} आने वाला है",
+  "@eventReminder": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCreatedNote": "नया पारिवारिक कार्यक्रम: {event}",
+  "@eventCreatedNote": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMediaAdded": "{event} में नई तस्वीरें/वीडियो",
+  "@eventMediaAdded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEvents": "कार्यक्रम अनुस्मारक",
+  "watchVideo": "वीडियो देखें",
+  "noMediaYet": "अभी कोई तस्वीर या वीडियो नहीं। पहली जोड़ें।"
 }

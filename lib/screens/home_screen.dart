@@ -12,6 +12,7 @@ import 'dialogs.dart';
 import 'insights_screen.dart';
 import 'map_screen.dart';
 import 'albums_screen.dart';
+import 'events_screen.dart';
 import 'member_screens.dart';
 import 'notifications_screen.dart';
 
@@ -764,6 +765,14 @@ class _Dashboard extends StatelessWidget {
         () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => AlbumsScreen(tree: tree)),
+        ),
+      ),
+      (
+        Icons.event_rounded,
+        l10n.familyEvents,
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => EventsScreen(tree: tree)),
         ),
       ),
       (

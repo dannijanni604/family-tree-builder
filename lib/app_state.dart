@@ -138,16 +138,21 @@ class AppState extends ChangeNotifier {
       if (rawN != null) {
         state.notifications = [
           for (final n in jsonDecode(rawN) as List)
-            if (n is Map) AppNotification.fromJson(Map<String,dynamic>.from(n)),
+            if (n is Map)
+              AppNotification.fromJson(Map<String, dynamic>.from(n)),
         ];
       }
       final rawP = p.getString(_kNotifPrefs);
-      if (rawP != null) state.notificationPrefs = NotificationPrefs.fromJson(Map<String,dynamic>.from(jsonDecode(rawP) as Map));
+      if (rawP != null) {
+        state.notificationPrefs = NotificationPrefs.fromJson(
+          Map<String, dynamic>.from(jsonDecode(rawP) as Map),
+        );
+      }
       final rawQ = p.getString(_kSyncQueue);
       if (rawQ != null) {
         state.syncQueue = [
           for (final o in jsonDecode(rawQ) as List)
-            if (o is Map) SyncOp.fromJson(Map<String,dynamic>.from(o)),
+            if (o is Map) SyncOp.fromJson(Map<String, dynamic>.from(o)),
         ];
       }
       state.lastSyncAt = DateTime.tryParse(p.getString(_kLastSync) ?? '');
@@ -198,15 +203,27 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _persistSyncQueue() => _prefs.setString(
-      _kSyncQueue, jsonEncode(syncQueue.map((o) => o.toJson()).toList()));
+    _kSyncQueue,
+    jsonEncode(syncQueue.map((o) => o.toJson()).toList()),
+  );
   Future<void> _persistNotifications() => _prefs.setString(
-      _kNotifications, jsonEncode(notifications.map((n) => n.toJson()).toList()));
+    _kNotifications,
+    jsonEncode(notifications.map((n) => n.toJson()).toList()),
+  );
 
   /// Queue an offline change (coalesced per type+entity). Works with
   /// no server configured too — ops wait until sync is set up/online.
-  Future<void> _enqueue(String type, String treeId, [String entityId = '']) async {
-    syncQueue.removeWhere((o) => o.type == type && o.entityId == entityId && o.treeId == treeId);
-    syncQueue.add(SyncOp(id: newId(), type: type, treeId: treeId, entityId: entityId));
+  Future<void> _enqueue(
+    String type,
+    String treeId, [
+    String entityId = '',
+  ]) async {
+    syncQueue.removeWhere(
+      (o) => o.type == type && o.entityId == entityId && o.treeId == treeId,
+    );
+    syncQueue.add(
+      SyncOp(id: newId(), type: type, treeId: treeId, entityId: entityId),
+    );
     if (syncConfigured && syncStatus != SyncStatus.syncing) {
       syncStatus = SyncStatus.pending;
     }
@@ -335,9 +352,15 @@ class AppState extends ChangeNotifier {
     member.updatedAt = DateTime.now();
     tree.upsertMember(member);
     if (isNew && !member.claimedByMe) {
-      _addNotification(AppNotification(
-        id: 'new_member:${member.id}', kind: NotificationKind.newMember,
-        title: member.name, memberId: member.id, memberName: member.name));
+      _addNotification(
+        AppNotification(
+          id: 'new_member:${member.id}',
+          kind: NotificationKind.newMember,
+          title: member.name,
+          memberId: member.id,
+          memberName: member.name,
+        ),
+      );
     }
     refreshReminderNotifications();
     await _save();
@@ -619,21 +642,34 @@ class AppState extends ChangeNotifier {
   }
 
   // ---- albums ----
-  Future<PhotoAlbum> createAlbum(FamilyTree tree,
-      {required String title, String description = '',
-      String visibility = 'family'}) async {
-    final album = PhotoAlbum(id: newId(), title: title.trim(),
-        description: description.trim(), visibility: visibility,
-        createdBy: myProfile?.name ?? '', createdAt: DateTime.now(),
-        updatedAt: DateTime.now());
+  Future<PhotoAlbum> createAlbum(
+    FamilyTree tree, {
+    required String title,
+    String description = '',
+    String visibility = 'family',
+  }) async {
+    final album = PhotoAlbum(
+      id: newId(),
+      title: title.trim(),
+      description: description.trim(),
+      visibility: visibility,
+      createdBy: myProfile?.name ?? '',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
     tree.albums.add(album);
     await _enqueue('upsert_album', tree.id, album.id);
     await _save();
     return album;
   }
 
-  Future<void> updateAlbum(FamilyTree tree, PhotoAlbum album,
-      {String? title, String? description, String? visibility}) async {
+  Future<void> updateAlbum(
+    FamilyTree tree,
+    PhotoAlbum album, {
+    String? title,
+    String? description,
+    String? visibility,
+  }) async {
     if (title != null) album.title = title.trim();
     if (description != null) album.description = description.trim();
     if (visibility != null) album.visibility = visibility;
@@ -651,30 +687,190 @@ class AppState extends ChangeNotifier {
 
   /// Add uploaded photos (data URIs offline, server URLs when the
   /// upload succeeded). Everyone in the family can view/download.
-  Future<void> addAlbumPhotos(FamilyTree tree, PhotoAlbum album,
-      List<({String url, String caption})> photos) async {
+  Future<void> addAlbumPhotos(
+    FamilyTree tree,
+    PhotoAlbum album,
+    List<({String url, String caption})> photos,
+  ) async {
     for (final p in photos) {
-      album.photos.add(AlbumPhoto(id: newId(), url: p.url,
-          caption: p.caption, uploadedBy: myProfile?.name ?? '',
-          createdAt: DateTime.now(), updatedAt: DateTime.now()));
+      album.photos.add(
+        AlbumPhoto(
+          id: newId(),
+          url: p.url,
+          caption: p.caption,
+          uploadedBy: myProfile?.name ?? '',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
     }
     album.updatedAt = DateTime.now();
     if (photos.isNotEmpty) {
-      _addNotification(AppNotification(
+      _addNotification(
+        AppNotification(
           id: 'album_photo:${album.id}:${DateTime.now().millisecondsSinceEpoch}',
-          kind: NotificationKind.albumPhoto, title: album.title,
-          memberName: album.title));
+          kind: NotificationKind.albumPhoto,
+          title: album.title,
+          memberName: album.title,
+        ),
+      );
     }
     await _enqueue('upload_album_photo', tree.id, album.id);
     await _save();
   }
 
   Future<void> deleteAlbumPhoto(
-      FamilyTree tree, PhotoAlbum album, String photoId) async {
+    FamilyTree tree,
+    PhotoAlbum album,
+    String photoId,
+  ) async {
     album.photos.removeWhere((p) => p.id == photoId);
     album.updatedAt = DateTime.now();
     tree.tombstones[photoId] = DateTime.now().toIso8601String();
     await _enqueue('delete_album_photo', tree.id, photoId);
+    await _save();
+  }
+
+  // ---- family events (event-wise albums) ----
+  Future<FamilyEvent> createEvent(
+    FamilyTree tree, {
+    required String title,
+    String type = 'gathering',
+    DateTime? date,
+    String place = '',
+    String description = '',
+    String? hostMemberId,
+    bool inviteAll = true,
+    List<String> invitedMemberIds = const [],
+  }) async {
+    final event = FamilyEvent(
+      id: newId(),
+      title: title.trim(),
+      type: type,
+      date: date,
+      place: place.trim(),
+      description: description.trim(),
+      hostMemberId: hostMemberId,
+      createdBy: myProfile?.name ?? '',
+      inviteAll: inviteAll,
+      invitedMemberIds: List.of(invitedMemberIds),
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    tree.events.add(event);
+    _addNotification(
+      AppNotification(
+        id: 'family_event:new:${event.id}',
+        kind: NotificationKind.familyEvent,
+        title: event.title,
+        memberId: event.id,
+        memberName: event.title,
+      ),
+    );
+    await _enqueue('upsert_event', tree.id, event.id);
+    refreshReminderNotifications();
+    await _save();
+    return event;
+  }
+
+  Future<void> updateEvent(
+    FamilyTree tree,
+    FamilyEvent event, {
+    String? title,
+    String? type,
+    DateTime? date,
+    String? place,
+    String? description,
+    String? hostMemberId,
+    bool? inviteAll,
+    List<String>? invitedMemberIds,
+  }) async {
+    if (title != null) event.title = title.trim();
+    if (type != null) event.type = type;
+    if (date != null) event.date = date;
+    if (place != null) event.place = place.trim();
+    if (description != null) event.description = description.trim();
+    if (hostMemberId != null) event.hostMemberId = hostMemberId;
+    if (inviteAll != null) event.inviteAll = inviteAll;
+    if (invitedMemberIds != null) {
+      event.invitedMemberIds
+        ..clear()
+        ..addAll(invitedMemberIds);
+    }
+    event.updatedAt = DateTime.now();
+    await _enqueue('upsert_event', tree.id, event.id);
+    refreshReminderNotifications();
+    await _save();
+  }
+
+  Future<void> deleteEvent(FamilyTree tree, String eventId) async {
+    tree.events.removeWhere((e) => e.id == eventId);
+    tree.tombstones[eventId] = DateTime.now().toIso8601String();
+    await _enqueue('delete_event', tree.id, eventId);
+    refreshReminderNotifications();
+    await _save();
+  }
+
+  Future<void> rsvpEvent(
+    FamilyTree tree,
+    FamilyEvent event,
+    String value,
+  ) async {
+    final key = myProfile?.id ?? 'me';
+    if (value.isEmpty) {
+      event.rsvps.remove(key);
+    } else {
+      event.rsvps[key] = value;
+    }
+    event.updatedAt = DateTime.now();
+    await _enqueue('rsvp_event', tree.id, event.id);
+    await _save();
+  }
+
+  Future<void> addEventMedia(
+    FamilyTree tree,
+    FamilyEvent event,
+    List<({String url, String caption, String kind, String mimeType})> items,
+  ) async {
+    for (final it in items) {
+      event.media.add(
+        AlbumPhoto(
+          id: newId(),
+          url: it.url,
+          caption: it.caption,
+          uploadedBy: myProfile?.name ?? '',
+          kind: it.kind,
+          mimeType: it.mimeType,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
+    }
+    event.updatedAt = DateTime.now();
+    if (items.isNotEmpty) {
+      _addNotification(
+        AppNotification(
+          id: 'event_media:${event.id}:${DateTime.now().millisecondsSinceEpoch}',
+          kind: NotificationKind.eventMedia,
+          title: event.title,
+          memberId: event.id,
+          memberName: event.title,
+        ),
+      );
+    }
+    await _enqueue('upload_event_media', tree.id, event.id);
+    await _save();
+  }
+
+  Future<void> deleteEventMedia(
+    FamilyTree tree,
+    FamilyEvent event,
+    String mediaId,
+  ) async {
+    event.media.removeWhere((m) => m.id == mediaId);
+    event.updatedAt = DateTime.now();
+    tree.tombstones[mediaId] = DateTime.now().toIso8601String();
+    await _enqueue('delete_event_media', tree.id, mediaId);
     await _save();
   }
 
@@ -693,13 +889,20 @@ class AppState extends ChangeNotifier {
   void refreshReminderNotifications({DateTime? now}) {
     final tree = myFamily;
     const reminderKinds = {
-      NotificationKind.birthday, NotificationKind.anniversary,
+      NotificationKind.birthday,
+      NotificationKind.anniversary,
       NotificationKind.remembrance,
+      NotificationKind.familyEvent,
     };
     final readIds = notifications.where((n) => n.read).map((n) => n.id).toSet();
-    notifications.removeWhere((n) => reminderKinds.contains(n.kind));
+    notifications.removeWhere(
+      (n) => reminderKinds.contains(n.kind) && n.daysAway != null,
+    );
     if (tree != null) {
-      for (final n in reminderNotifications(tree, notificationPrefs, now: now)) {
+      for (final n in [
+        ...reminderNotifications(tree, notificationPrefs, now: now),
+        ...eventReminderNotifications(tree, notificationPrefs, now: now),
+      ]) {
         n.read = readIds.contains(n.id);
         notifications.add(n);
       }
@@ -709,10 +912,14 @@ class AppState extends ChangeNotifier {
   }
 
   void addLinkRequestNotification(String fromName) {
-    _addNotification(AppNotification(
+    _addNotification(
+      AppNotification(
         id: 'link_request:$fromName:${DateTime.now().millisecondsSinceEpoch}',
-        kind: NotificationKind.linkRequest, title: fromName,
-        memberName: fromName));
+        kind: NotificationKind.linkRequest,
+        title: fromName,
+        memberName: fromName,
+      ),
+    );
     notifyListeners();
   }
 
@@ -787,11 +994,28 @@ class AppState extends ChangeNotifier {
           if (photo.url.startsWith('data:image/')) {
             try {
               photo.url = await _api.uploadAlbumPhoto(
-                  merged.id, album.id, photo);
+                merged.id,
+                album.id,
+                photo,
+              );
               photo.updatedAt = DateTime.now();
             } catch (_) {
               // Keep the data URI; next sync retries.
             }
+          }
+        }
+      }
+      for (final event in merged.events) {
+        for (final media in event.media) {
+          if (media.url.startsWith('data:')) {
+            try {
+              media.url = await _api.uploadEventMedia(
+                merged.id,
+                event.id,
+                media,
+              );
+              media.updatedAt = DateTime.now();
+            } catch (_) {}
           }
         }
       }

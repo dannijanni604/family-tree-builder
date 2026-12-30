@@ -279,52 +279,233 @@ class Member {
   );
 }
 
-
 /// One photo in a family album. [url] may be a server URL, a local
 /// data URI (offline upload waiting to sync) or a bundled asset.
 class AlbumPhoto {
-  AlbumPhoto({required this.id, required this.url, this.caption = '',
-    this.uploadedBy = '', this.createdAt, this.updatedAt});
-  final String id; String url; String caption; String uploadedBy;
-  DateTime? createdAt; DateTime? updatedAt;
-  Map<String,dynamic> toJson()=>{'id':id,'url':url,'caption':caption,
-    'uploadedBy':uploadedBy,'createdAt':createdAt?.toIso8601String(),
-    'updatedAt':updatedAt?.toIso8601String()};
-  factory AlbumPhoto.fromJson(Map<String,dynamic> j)=>AlbumPhoto(
-    id:j['id']?.toString()??newId(), url:j['url']?.toString()??'',
-    caption:j['caption']?.toString()??'', uploadedBy:j['uploadedBy']?.toString()??'',
-    createdAt:DateTime.tryParse(j['createdAt']?.toString()??''),
-    updatedAt:DateTime.tryParse(j['updatedAt']?.toString()??''));
-  AlbumPhoto copy()=>AlbumPhoto(id:id,url:url,caption:caption,uploadedBy:uploadedBy,createdAt:createdAt,updatedAt:updatedAt);
+  AlbumPhoto({
+    required this.id,
+    required this.url,
+    this.caption = '',
+    this.uploadedBy = '',
+    this.kind = 'image',
+    this.mimeType = 'image/jpeg',
+    this.createdAt,
+    this.updatedAt,
+  });
+  final String id;
+  String url;
+  String caption;
+  String uploadedBy;
+
+  /// image | video (event albums hold both).
+  String kind;
+  String mimeType;
+  bool get isVideo => kind == 'video';
+  DateTime? createdAt;
+  DateTime? updatedAt;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'url': url,
+    'caption': caption,
+    'uploadedBy': uploadedBy,
+    'kind': kind,
+    'mimeType': mimeType,
+    'createdAt': createdAt?.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
+  factory AlbumPhoto.fromJson(Map<String, dynamic> j) => AlbumPhoto(
+    id: j['id']?.toString() ?? newId(),
+    url: j['url']?.toString() ?? '',
+    caption: j['caption']?.toString() ?? '',
+    uploadedBy: j['uploadedBy']?.toString() ?? '',
+    kind: j['kind']?.toString() ?? 'image',
+    mimeType: j['mimeType']?.toString() ?? 'image/jpeg',
+    createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+    updatedAt: DateTime.tryParse(j['updatedAt']?.toString() ?? ''),
+  );
+  AlbumPhoto copy() => AlbumPhoto(
+    id: id,
+    url: url,
+    caption: caption,
+    uploadedBy: uploadedBy,
+    kind: kind,
+    mimeType: mimeType,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 }
 
 /// A shared family photo album: one relative uploads, everyone in the
 /// family can view and download. Visibility: family (all members) or
 /// editors (owner/editors only).
 class PhotoAlbum {
-  PhotoAlbum({required this.id, required this.title, this.description='',
-    List<AlbumPhoto>? photos, this.visibility='family', this.createdBy='',
-    this.createdAt, this.updatedAt}) : photos=photos??[];
-  final String id; String title; String description;
-  final List<AlbumPhoto> photos; String visibility; String createdBy;
-  DateTime? createdAt; DateTime? updatedAt;
-  String? get coverUrl => photos.isEmpty?null:photos.first.url;
-  Map<String,dynamic> toJson()=>{'id':id,'title':title,'description':description,
-    'visibility':visibility,'createdBy':createdBy,
-    'createdAt':createdAt?.toIso8601String(),'updatedAt':updatedAt?.toIso8601String(),
-    'photos':photos.map((p)=>p.toJson()).toList()};
-  factory PhotoAlbum.fromJson(Map<String,dynamic> j)=>PhotoAlbum(
-    id:j['id']?.toString()??newId(), title:j['title']?.toString()??'',
-    description:j['description']?.toString()??'',
-    visibility:j['visibility']?.toString()??'family',
-    createdBy:j['createdBy']?.toString()??'',
-    createdAt:DateTime.tryParse(j['createdAt']?.toString()??''),
-    updatedAt:DateTime.tryParse(j['updatedAt']?.toString()??''),
-    photos:[for(final p in (j['photos'] as List? ?? const []))
-      if(p is Map) AlbumPhoto.fromJson(Map<String,dynamic>.from(p))]);
-  PhotoAlbum copy()=>PhotoAlbum(id:id,title:title,description:description,
-    visibility:visibility,createdBy:createdBy,createdAt:createdAt,updatedAt:updatedAt,
-    photos:photos.map((p)=>p.copy()).toList());
+  PhotoAlbum({
+    required this.id,
+    required this.title,
+    this.description = '',
+    List<AlbumPhoto>? photos,
+    this.visibility = 'family',
+    this.createdBy = '',
+    this.createdAt,
+    this.updatedAt,
+  }) : photos = photos ?? [];
+  final String id;
+  String title;
+  String description;
+  final List<AlbumPhoto> photos;
+  String visibility;
+  String createdBy;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+  String? get coverUrl => photos.isEmpty ? null : photos.first.url;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'visibility': visibility,
+    'createdBy': createdBy,
+    'createdAt': createdAt?.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+    'photos': photos.map((p) => p.toJson()).toList(),
+  };
+  factory PhotoAlbum.fromJson(Map<String, dynamic> j) => PhotoAlbum(
+    id: j['id']?.toString() ?? newId(),
+    title: j['title']?.toString() ?? '',
+    description: j['description']?.toString() ?? '',
+    visibility: j['visibility']?.toString() ?? 'family',
+    createdBy: j['createdBy']?.toString() ?? '',
+    createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+    updatedAt: DateTime.tryParse(j['updatedAt']?.toString() ?? ''),
+    photos: [
+      for (final p in (j['photos'] as List? ?? const []))
+        if (p is Map) AlbumPhoto.fromJson(Map<String, dynamic>.from(p)),
+    ],
+  );
+  PhotoAlbum copy() => PhotoAlbum(
+    id: id,
+    title: title,
+    description: description,
+    visibility: visibility,
+    createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    photos: photos.map((p) => p.copy()).toList(),
+  );
+}
+
+/// A family event (wedding, birthday, gathering...) with its own
+/// event-wise album of images + videos, invites and RSVPs.
+/// RSVP values: going | maybe | cant. Keyed by member id ('me' when
+/// the user has not bound a profile yet).
+class FamilyEvent {
+  FamilyEvent({
+    required this.id,
+    required this.title,
+    this.type = 'gathering',
+    this.date,
+    this.place = '',
+    this.description = '',
+    this.hostMemberId,
+    this.createdBy = '',
+    this.inviteAll = true,
+    List<String>? invitedMemberIds,
+    Map<String, String>? rsvps,
+    List<AlbumPhoto>? media,
+    this.createdAt,
+    this.updatedAt,
+  }) : invitedMemberIds = invitedMemberIds ?? [],
+       rsvps = rsvps ?? {},
+       media = media ?? [];
+  final String id;
+  String title;
+  String type;
+  DateTime? date;
+  String place;
+  String description;
+  String? hostMemberId;
+  String createdBy;
+  bool inviteAll;
+  final List<String> invitedMemberIds;
+  final Map<String, String> rsvps;
+  final List<AlbumPhoto> media;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+  static const types = [
+    'wedding',
+    'birthday',
+    'gathering',
+    'reunion',
+    'religious',
+    'other',
+  ];
+  bool get isUpcoming =>
+      date == null ||
+      !date!.isBefore(DateTime.now().subtract(const Duration(days: 1)));
+  int countRsvp(String v) => rsvps.values.where((x) => x == v).length;
+  String? get coverUrl {
+    for (final m in media) {
+      if (!m.isVideo && m.url.isNotEmpty) return m.url;
+    }
+    return null;
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'type': type,
+    'date': date?.toIso8601String(),
+    'place': place,
+    'description': description,
+    'hostMemberId': hostMemberId,
+    'createdBy': createdBy,
+    'inviteAll': inviteAll,
+    'invitedMemberIds': invitedMemberIds,
+    'rsvps': rsvps,
+    'media': media.map((m) => m.toJson()).toList(),
+    'createdAt': createdAt?.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
+  factory FamilyEvent.fromJson(Map<String, dynamic> j) => FamilyEvent(
+    id: j['id']?.toString() ?? newId(),
+    title: j['title']?.toString() ?? '',
+    type: j['type']?.toString() ?? 'gathering',
+    date: DateTime.tryParse(j['date']?.toString() ?? ''),
+    place: j['place']?.toString() ?? '',
+    description: j['description']?.toString() ?? '',
+    hostMemberId: j['hostMemberId']?.toString(),
+    createdBy: j['createdBy']?.toString() ?? '',
+    inviteAll: j['inviteAll'] != false,
+    invitedMemberIds: [
+      for (final x in (j['invitedMemberIds'] as List? ?? const []))
+        x.toString(),
+    ],
+    rsvps: {
+      for (final e in ((j['rsvps'] as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value}',
+    },
+    media: [
+      for (final m in (j['media'] as List? ?? const []))
+        if (m is Map) AlbumPhoto.fromJson(Map<String, dynamic>.from(m)),
+    ],
+    createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? ''),
+    updatedAt: DateTime.tryParse(j['updatedAt']?.toString() ?? ''),
+  );
+  FamilyEvent copy() => FamilyEvent(
+    id: id,
+    title: title,
+    type: type,
+    date: date,
+    place: place,
+    description: description,
+    hostMemberId: hostMemberId,
+    createdBy: createdBy,
+    inviteAll: inviteAll,
+    invitedMemberIds: List.of(invitedMemberIds),
+    rsvps: Map.of(rsvps),
+    media: media.map((m) => m.copy()).toList(),
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 }
 
 /// A named family with its members.
@@ -334,23 +515,27 @@ class FamilyTree {
     required this.name,
     List<Member>? members,
     List<PhotoAlbum>? albums,
+    List<FamilyEvent>? events,
     this.updatedAt,
-    Map<String,String>? tombstones,
+    Map<String, String>? tombstones,
     this.inviteCode,
     this.discoverable = false,
     this.hideLiving = true,
   }) : members = members ?? [],
        albums = albums ?? [],
+       events = events ?? [],
        tombstones = tombstones ?? {};
 
   final String id;
   String name;
   final List<Member> members;
   final List<PhotoAlbum> albums;
+  final List<FamilyEvent> events;
   DateTime? updatedAt;
+
   /// Deleted entity id -> deletion time (ISO), for offline sync so a
   /// delete on one device is not resurrected by another device.
-  final Map<String,String> tombstones;
+  final Map<String, String> tombstones;
 
   /// Shareable family code relatives use to join/bind their profile.
   String? inviteCode;
@@ -569,6 +754,7 @@ class FamilyTree {
     'hideLiving': hideLiving,
     'members': members.map((m) => m.toJson()).toList(),
     'albums': albums.map((a) => a.toJson()).toList(),
+    'events': events.map((e) => e.toJson()).toList(),
     'updatedAt': updatedAt?.toIso8601String(),
     'tombstones': tombstones,
   };
@@ -586,6 +772,10 @@ class FamilyTree {
     albums: [
       for (final a in (json['albums'] as List? ?? const []))
         if (a is Map) PhotoAlbum.fromJson(Map<String, dynamic>.from(a)),
+    ],
+    events: [
+      for (final e in (json['events'] as List? ?? const []))
+        if (e is Map) FamilyEvent.fromJson(Map<String, dynamic>.from(e)),
     ],
     updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     tombstones: {
@@ -844,15 +1034,107 @@ FamilyTree demoTree(String name) {
   lives('c2', 'London', 'United Kingdom');
   tree.byId('p1')!.birthPlace = 'Okara';
   tree.byId('p1')!.occupation = 'Teacher';
-  tree.albums.add(PhotoAlbum(
-    id: 'album-demo', title: 'Family gatherings',
-    description: 'Everyone can add photos here.',
-    createdBy: 'Bilal Khan', createdAt: DateTime(2026,12,20),
-    photos: [
-      AlbumPhoto(id:'ap1', url:'asset:assets/demo/p1.jpg', caption:'Bilal', uploadedBy:'Bilal Khan', createdAt:DateTime(2026,12,20)),
-      AlbumPhoto(id:'ap2', url:'asset:assets/demo/p2.jpg', caption:'Ayesha', uploadedBy:'Ayesha Khan', createdAt:DateTime(2026,12,21)),
-      AlbumPhoto(id:'ap3', url:'asset:assets/demo/c1.jpg', caption:'Zain', uploadedBy:'Bilal Khan', createdAt:DateTime(2026,12,22)),
-      AlbumPhoto(id:'ap4', url:'asset:assets/demo/c2.jpg', caption:'Noor', uploadedBy:'Sara Khan', createdAt:DateTime(2026,12,23)),
-    ]));
+  tree.albums.add(
+    PhotoAlbum(
+      id: 'album-demo',
+      title: 'Family gatherings',
+      description: 'Everyone can add photos here.',
+      createdBy: 'Bilal Khan',
+      createdAt: DateTime(2026, 12, 20),
+      photos: [
+        AlbumPhoto(
+          id: 'ap1',
+          url: 'asset:assets/demo/p1.jpg',
+          caption: 'Bilal',
+          uploadedBy: 'Bilal Khan',
+          createdAt: DateTime(2026, 12, 20),
+        ),
+        AlbumPhoto(
+          id: 'ap2',
+          url: 'asset:assets/demo/p2.jpg',
+          caption: 'Ayesha',
+          uploadedBy: 'Ayesha Khan',
+          createdAt: DateTime(2026, 12, 21),
+        ),
+        AlbumPhoto(
+          id: 'ap3',
+          url: 'asset:assets/demo/c1.jpg',
+          caption: 'Zain',
+          uploadedBy: 'Bilal Khan',
+          createdAt: DateTime(2026, 12, 22),
+        ),
+        AlbumPhoto(
+          id: 'ap4',
+          url: 'asset:assets/demo/c2.jpg',
+          caption: 'Noor',
+          uploadedBy: 'Sara Khan',
+          createdAt: DateTime(2026, 12, 23),
+        ),
+      ],
+    ),
+  );
+  final now = DateTime.now();
+  tree.events.addAll([
+    FamilyEvent(
+      id: 'event-demo-wedding',
+      title: "Zain & Noor's Walima",
+      type: 'wedding',
+      date: DateTime(now.year, now.month, now.day + 21, 19),
+      place: 'Lahore, Pakistan',
+      description: 'Whole family invited. Add your photos and videos here after the event.',
+      hostMemberId: 'p1',
+      createdBy: 'Bilal Khan',
+      inviteAll: true,
+      rsvps: {'p1': 'going', 'p2': 'going', 'a1': 'maybe', 'c2': 'going'},
+      createdAt: now,
+      updatedAt: now,
+    ),
+    FamilyEvent(
+      id: 'event-demo-eid',
+      title: 'Eid family gathering',
+      type: 'gathering',
+      date: DateTime(now.year, now.month, now.day - 14, 17),
+      place: 'Okara, Pakistan',
+      description: 'Eid lunch at the family home.',
+      hostMemberId: 'gp2',
+      createdBy: 'Fatima Khan',
+      inviteAll: true,
+      rsvps: {'gp2': 'going', 'p1': 'going', 'p2': 'going', 'c1': 'going'},
+      media: [
+        AlbumPhoto(
+          id: 'em1',
+          url: 'asset:assets/demo/gp2.jpg',
+          caption: 'Fatima Khan',
+          uploadedBy: 'Bilal Khan',
+          createdAt: now,
+        ),
+        AlbumPhoto(
+          id: 'em2',
+          url: 'asset:assets/demo/p1.jpg',
+          caption: 'Bilal Khan',
+          uploadedBy: 'Ayesha Khan',
+          createdAt: now,
+        ),
+        AlbumPhoto(
+          id: 'em3',
+          url: '',
+          caption: 'Courtyard video',
+          uploadedBy: 'Zain Khan',
+          kind: 'video',
+          mimeType: 'video/mp4',
+          createdAt: now,
+        ),
+        AlbumPhoto(
+          id: 'em4',
+          url: 'asset:assets/demo/c2.jpg',
+          caption: 'Noor Khan',
+          uploadedBy: 'Sara Khan',
+          createdAt: now,
+        ),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    ),
+  ]);
   return tree;
 }

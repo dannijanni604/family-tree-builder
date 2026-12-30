@@ -506,5 +506,80 @@
         "type": "int"
       }
     }
-  }
+  },
+  "familyEvents": "Eventos familiares",
+  "eventsSubtitle": "Crea un evento y reúne las fotos y videos de todos en su propio álbum.",
+  "createEvent": "Crear evento",
+  "editFamilyEvent": "Editar evento",
+  "deleteFamilyEvent": "Eliminar evento",
+  "eventType": "Tipo de evento",
+  "eventDate": "Fecha y hora",
+  "eventPlace": "Lugar",
+  "eventDescription": "Descripción",
+  "eventHost": "Anfitrión",
+  "inviteWholeFamily": "Invitar a toda la familia",
+  "invitedMembers": "Miembros invitados",
+  "rsvp": "Confirmar asistencia",
+  "going": "Voy",
+  "maybeGoing": "Quizás",
+  "cantGo": "No puedo ir",
+  "noEventsYet": "Aún no hay eventos. Crea el primer evento familiar.",
+  "upcomingEvents": "Próximos",
+  "pastEvents": "Eventos pasados",
+  "calendarView": "Calendario",
+  "listView": "Lista",
+  "eventAlbum": "Álbum del evento",
+  "addMedia": "Añadir multimedia",
+  "uploadMedia": "Subir fotos y videos",
+  "mediaCount": "{count} fotos y videos",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadMedia": "Descargar",
+  "deleteMedia": "Eliminar multimedia",
+  "wedding": "Boda",
+  "birthdayParty": "Cumpleaños",
+  "gathering": "Reunión",
+  "reunion": "Reencuentro",
+  "religiousEvent": "Religioso",
+  "otherEvent": "Otro",
+  "guestsGoing": "{count} van",
+  "@guestsGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReminder": "{event} se acerca",
+  "@eventReminder": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCreatedNote": "Nuevo evento familiar: {event}",
+  "@eventCreatedNote": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMediaAdded": "Nuevas fotos/videos en {event}",
+  "@eventMediaAdded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEvents": "Recordatorios de eventos",
+  "watchVideo": "Ver video",
+  "noMediaYet": "Aún no hay fotos ni videos. Añade las primeras."
 }

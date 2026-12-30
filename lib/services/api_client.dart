@@ -227,7 +227,6 @@ class ApiClient {
     return '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}$url';
   }
 
-
   /// GET /trees/:id with members + albums, as a local [FamilyTree].
   Future<FamilyTree?> fetchTree(String treeId) async {
     final body = await _json('GET', '/trees/$treeId/full');
@@ -258,15 +257,40 @@ class ApiClient {
 
   /// Upload one offline album photo (data URI) and return its URL.
   Future<String> uploadAlbumPhoto(
-      String treeId, String albumId, AlbumPhoto photo) async {
+    String treeId,
+    String albumId,
+    AlbumPhoto photo,
+  ) async {
     final comma = photo.url.indexOf(',');
     final b64 = comma >= 0 ? photo.url.substring(comma + 1) : photo.url;
-    final body = await _json(
-        'POST', '/trees/$treeId/albums/$albumId/photos', {
-      'id': photo.id, 'caption': photo.caption,
-      'mimeType': 'image/jpeg', 'dataBase64': b64,
+    final body = await _json('POST', '/trees/$treeId/albums/$albumId/photos', {
+      'id': photo.id,
+      'caption': photo.caption,
+      'mimeType': 'image/jpeg',
+      'dataBase64': b64,
     });
     final url = (body['photo'] as Map?)?['url']?.toString() ?? '';
+    if (url.isEmpty) throw const ApiException('Upload returned no URL');
+    return url.startsWith('http')
+        ? url
+        : '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}$url';
+  }
+
+  Future<String> uploadEventMedia(
+    String treeId,
+    String eventId,
+    AlbumPhoto media,
+  ) async {
+    final comma = media.url.indexOf(',');
+    final b64 = comma >= 0 ? media.url.substring(comma + 1) : media.url;
+    final body = await _json('POST', '/trees/$treeId/events/$eventId/media', {
+      'id': media.id,
+      'caption': media.caption,
+      'kind': media.kind,
+      'mimeType': media.mimeType,
+      'dataBase64': b64,
+    });
+    final url = (body['media'] as Map?)?['url']?.toString() ?? '';
     if (url.isEmpty) throw const ApiException('Upload returned no URL');
     return url.startsWith('http')
         ? url
@@ -282,8 +306,7 @@ class ApiClient {
   }
 
   Future<void> markNotificationsRead({String? id}) async {
-    await _json('POST', '/notifications/read',
-        {'id': ?id});
+    await _json('POST', '/notifications/read', {'id': ?id});
   }
 
   void _ensureOk(http.Response res) {

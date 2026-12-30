@@ -978,4 +978,135 @@ class AppLocalizationsUr extends AppLocalizations {
   String conflictsResolved(int count) {
     return '$count اختلاف حل ہوئے (نئی تبدیلی رکھی گئی)';
   }
+
+  @override
+  String get familyEvents => 'خاندانی تقریبات';
+
+  @override
+  String get eventsSubtitle =>
+      'تقریب بنائیں اور سب کی تصاویر اور ویڈیوز اس کے اپنے البم میں جمع کریں۔';
+
+  @override
+  String get createEvent => 'تقریب بنائیں';
+
+  @override
+  String get editFamilyEvent => 'تقریب میں ترمیم';
+
+  @override
+  String get deleteFamilyEvent => 'تقریب حذف کریں';
+
+  @override
+  String get eventType => 'تقریب کی قسم';
+
+  @override
+  String get eventDate => 'تاریخ اور وقت';
+
+  @override
+  String get eventPlace => 'جگہ';
+
+  @override
+  String get eventDescription => 'تفصیل';
+
+  @override
+  String get eventHost => 'میزبان';
+
+  @override
+  String get inviteWholeFamily => 'پورے خاندان کو دعوت دیں';
+
+  @override
+  String get invitedMembers => 'مدعو ارکان';
+
+  @override
+  String get rsvp => 'جواب دیں';
+
+  @override
+  String get going => 'آ رہا ہوں';
+
+  @override
+  String get maybeGoing => 'شاید';
+
+  @override
+  String get cantGo => 'نہیں آ سکتا';
+
+  @override
+  String get noEventsYet => 'ابھی کوئی تقریب نہیں۔ پہلی خاندانی تقریب بنائیں۔';
+
+  @override
+  String get upcomingEvents => 'آنے والی';
+
+  @override
+  String get pastEvents => 'گزشتہ تقریبات';
+
+  @override
+  String get calendarView => 'کیلنڈر';
+
+  @override
+  String get listView => 'فہرست';
+
+  @override
+  String get eventAlbum => 'تقریب البم';
+
+  @override
+  String get addMedia => 'میڈیا شامل کریں';
+
+  @override
+  String get uploadMedia => 'تصاویر اور ویڈیوز اپ لوڈ کریں';
+
+  @override
+  String mediaCount(int count) {
+    return '$count تصاویر اور ویڈیوز';
+  }
+
+  @override
+  String get downloadMedia => 'ڈاؤن لوڈ';
+
+  @override
+  String get deleteMedia => 'میڈیا حذف کریں';
+
+  @override
+  String get wedding => 'شادی';
+
+  @override
+  String get birthdayParty => 'سالگرہ';
+
+  @override
+  String get gathering => 'اجتماع';
+
+  @override
+  String get reunion => 'خاندانی ملاقات';
+
+  @override
+  String get religiousEvent => 'مذہبی';
+
+  @override
+  String get otherEvent => 'دیگر';
+
+  @override
+  String guestsGoing(int count) {
+    return '$count آ رہے ہیں';
+  }
+
+  @override
+  String eventReminder(String event) {
+    return '$event آنے والی ہے';
+  }
+
+  @override
+  String eventCreatedNote(String event) {
+    return 'نئی خاندانی تقریب: $event';
+  }
+
+  @override
+  String eventMediaAdded(String event) {
+    return '$event میں نئی تصاویر/ویڈیوز';
+  }
+
+  @override
+  String get notifyEvents => 'تقریب یاد دہانیاں';
+
+  @override
+  String get watchVideo => 'ویڈیو دیکھیں';
+
+  @override
+  String get noMediaYet => 'ابھی کوئی تصویر یا ویڈیو نہیں۔ پہلی شامل کریں۔';
 }

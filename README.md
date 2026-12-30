@@ -128,3 +128,20 @@ cd backend && cp .env.example .env && npm install && npm run build && npm start
 - Backend: `living_city` / `living_country` / `show_on_map` member
   fields, viewer masking of non-opted-in cities, and
   `GET /trees/:treeId/locations` (city clusters + hidden count).
+
+## Family events (event-wise albums)
+
+- Create an event (wedding, birthday, gathering, reunion, religious,
+  other) with date/time, place, description and host; invite the whole
+  family or pick members. Event list (upcoming/past) plus a month
+  calendar view with event dots.
+- RSVP going / maybe / can't go per member, with counts and guest chips.
+- Each event has its own album: relatives upload **images and videos**,
+  everyone in the family can view (video player) and download/share.
+  Uploads work offline (data URIs queued) and sync to the backend.
+- Notifications: new event, event media, RSVP activity and upcoming
+  event reminders inside the user's lead window (settings toggle).
+- Backend: `family_events` / `event_media` / `event_rsvps` tables,
+  CRUD + RSVP + media upload/download endpoints (image/video magic-byte
+  validation, 25 MB cap), events included in full-tree fetch and in
+  offline sync merge (media + RSVP union, tombstones).

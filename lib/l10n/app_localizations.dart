@@ -1780,6 +1780,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} conflicts resolved (newest change kept)'**
   String conflictsResolved(int count);
+
+  /// No description provided for @familyEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Family events'**
+  String get familyEvents;
+
+  /// No description provided for @eventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an event and collect everyone\'s photos and videos in its own album.'**
+  String get eventsSubtitle;
+
+  /// No description provided for @createEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create event'**
+  String get createEvent;
+
+  /// No description provided for @editFamilyEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get editFamilyEvent;
+
+  /// No description provided for @deleteFamilyEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete event'**
+  String get deleteFamilyEvent;
+
+  /// No description provided for @eventType.
+  ///
+  /// In en, this message translates to:
+  /// **'Event type'**
+  String get eventType;
+
+  /// No description provided for @eventDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get eventDate;
+
+  /// No description provided for @eventPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get eventPlace;
+
+  /// No description provided for @eventDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get eventDescription;
+
+  /// No description provided for @eventHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get eventHost;
+
+  /// No description provided for @inviteWholeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite whole family'**
+  String get inviteWholeFamily;
+
+  /// No description provided for @invitedMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited members'**
+  String get invitedMembers;
+
+  /// No description provided for @rsvp.
+  ///
+  /// In en, this message translates to:
+  /// **'RSVP'**
+  String get rsvp;
+
+  /// No description provided for @going.
+  ///
+  /// In en, this message translates to:
+  /// **'Going'**
+  String get going;
+
+  /// No description provided for @maybeGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get maybeGoing;
+
+  /// No description provided for @cantGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t go'**
+  String get cantGo;
+
+  /// No description provided for @noEventsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet. Create the first family event.'**
+  String get noEventsYet;
+
+  /// No description provided for @upcomingEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcomingEvents;
+
+  /// No description provided for @pastEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Past events'**
+  String get pastEvents;
+
+  /// No description provided for @calendarView.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarView;
+
+  /// No description provided for @listView.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get listView;
+
+  /// No description provided for @eventAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Event album'**
+  String get eventAlbum;
+
+  /// No description provided for @addMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Add media'**
+  String get addMedia;
+
+  /// No description provided for @uploadMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos & videos'**
+  String get uploadMedia;
+
+  /// No description provided for @mediaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos & videos'**
+  String mediaCount(int count);
+
+  /// No description provided for @downloadMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadMedia;
+
+  /// No description provided for @deleteMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete media'**
+  String get deleteMedia;
+
+  /// No description provided for @wedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get wedding;
+
+  /// No description provided for @birthdayParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get birthdayParty;
+
+  /// No description provided for @gathering.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering'**
+  String get gathering;
+
+  /// No description provided for @reunion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reunion'**
+  String get reunion;
+
+  /// No description provided for @religiousEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Religious'**
+  String get religiousEvent;
+
+  /// No description provided for @otherEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherEvent;
+
+  /// No description provided for @guestsGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} going'**
+  String guestsGoing(int count);
+
+  /// No description provided for @eventReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} is coming up'**
+  String eventReminder(String event);
+
+  /// No description provided for @eventCreatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New family event: {event}'**
+  String eventCreatedNote(String event);
+
+  /// No description provided for @eventMediaAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos/videos in {event}'**
+  String eventMediaAdded(String event);
+
+  /// No description provided for @notifyEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Event reminders'**
+  String get notifyEvents;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
+
+  /// No description provided for @noMediaYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos yet. Add the first ones.'**
+  String get noMediaYet;
 }
 
 class _AppLocalizationsDelegate

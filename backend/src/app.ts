@@ -98,7 +98,7 @@ export function createApp(opts: AppOptions = {}) {
   app.use(helmet());
   const origins = (opts.corsOrigin ?? process.env.CORS_ORIGIN ?? "*").split(",").map((s) => s.trim());
   app.use(cors({ origin: origins.includes("*") ? true : origins }));
-  app.use(express.json({ limit: "6mb" }));
+  app.use(express.json({ limit: "40mb" }));
 
   // tiny in-memory auth rate limit: 100 req / 15 min / IP
   const hits = new Map<string, { n: number; reset: number }>();
@@ -1393,6 +1393,193 @@ export function createApp(opts: AppOptions = {}) {
       res.json({ ok: true });
     }));
 
+
+  // ---------- family events (event-wise albums) ----------
+  const EVENT_TYPES = ["wedding","birthday","gathering","reunion","religious","other"];
+  const familyEventMediaOut = (treeId: string, eventId: string, r: any) => ({
+    id: r.id, kind: r.kind, mimeType: r.mime_type, caption: r.caption,
+    uploadedBy: r.uploaded_by,
+    url: r.url ?? `/trees/${treeId}/events/${eventId}/media/${r.id}/download`,
+    createdAt: r.created_at, updatedAt: r.updated_at,
+  });
+  const familyEventOut = (e: any) => ({
+    id: e.id, title: e.title, type: e.type, date: e.date, place: e.place,
+    description: e.description, hostMemberId: e.host_member_id,
+    createdBy: e.created_by, inviteAll: e.invite_all === 1,
+    invitedMemberIds: JSON.parse(e.invited_member_ids ?? "[]"),
+    rsvps: Object.fromEntries(db.prepare(
+      "SELECT member_key, value FROM event_rsvps WHERE event_id=?")
+      .all(e.id).map((r: any) => [r.member_key, r.value])),
+    media: db.prepare("SELECT * FROM event_media WHERE event_id=? ORDER BY created_at")
+      .all(e.id).map((r: any) => familyEventMediaOut(e.tree_id, e.id, r)),
+    createdAt: e.created_at, updatedAt: e.updated_at,
+  });
+  function eventInTree(treeId: string, eventId: string) {
+    const event = db.prepare("SELECT * FROM family_events WHERE id=? AND tree_id=?")
+      .get(eventId, treeId);
+    if (!event) throw notFound("Event not found");
+    return event;
+  }
+  const eventFields = (body: any, cur?: any) => ({
+    title: body?.title !== undefined ? reqString(body.title, "title", 200) : cur.title,
+    type: EVENT_TYPES.includes(body?.type) ? body.type : (cur?.type ?? "gathering"),
+    date: body?.date !== undefined ? (body.date ? optString(body.date, "date", 40) : null) : (cur?.date ?? null),
+    place: body?.place !== undefined ? optString(body.place, "place", 300) : (cur?.place ?? ""),
+    description: body?.description !== undefined ? optString(body.description, "description", 2000) : (cur?.description ?? ""),
+    hostMemberId: body?.hostMemberId !== undefined ? (body.hostMemberId ? optString(body.hostMemberId, "hostMemberId", 100) : null) : (cur?.host_member_id ?? null),
+    inviteAll: body?.inviteAll !== undefined ? !!body.inviteAll : (cur ? cur.invite_all === 1 : true),
+    invitedMemberIds: Array.isArray(body?.invitedMemberIds)
+      ? body.invitedMemberIds.map((x: any) => String(x).slice(0, 100))
+      : JSON.parse(cur?.invited_member_ids ?? "[]"),
+  });
+
+  app.get("/trees/:treeId/events", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const rows = db.prepare(
+      "SELECT * FROM family_events WHERE tree_id=? ORDER BY date").all(req.params.treeId);
+    res.json({ events: rows.map(familyEventOut) });
+  }));
+
+  app.post("/trees/:treeId/events", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const f = eventFields({ ...req.body, title: reqString(req.body?.title, "title", 200) });
+    const id = typeof req.body?.id === "string" && req.body.id ? req.body.id : crypto.randomUUID();
+    const ts = now();
+    const existed = db.prepare("SELECT id FROM family_events WHERE id=?").get(id);
+    db.prepare(`INSERT INTO family_events
+      (id,tree_id,title,type,date,place,description,host_member_id,created_by,
+       created_by_user,invite_all,invited_member_ids,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET title=excluded.title,type=excluded.type,
+        date=excluded.date,place=excluded.place,description=excluded.description,
+        host_member_id=excluded.host_member_id,invite_all=excluded.invite_all,
+        invited_member_ids=excluded.invited_member_ids,updated_at=excluded.updated_at`)
+      .run(id, req.params.treeId, f.title, f.type, f.date, f.place, f.description,
+           f.hostMemberId, me(req).name, me(req).id, f.inviteAll ? 1 : 0,
+           JSON.stringify(f.invitedMemberIds), ts, ts);
+    if (!existed) notifyFamily(req.params.treeId, me(req).id, "family_event", f.title, f.title, id);
+    res.status(201).json({ event: familyEventOut(eventInTree(req.params.treeId, id)) });
+  }));
+
+  app.put("/trees/:treeId/events/:eventId", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const cur = eventInTree(req.params.treeId, req.params.eventId);
+    const f = eventFields(req.body, cur);
+    db.prepare(`UPDATE family_events SET title=?,type=?,date=?,place=?,description=?,
+      host_member_id=?,invite_all=?,invited_member_ids=?,updated_at=? WHERE id=?`)
+      .run(f.title, f.type, f.date, f.place, f.description, f.hostMemberId,
+           f.inviteAll ? 1 : 0, JSON.stringify(f.invitedMemberIds), now(), cur.id);
+    res.json({ event: familyEventOut(eventInTree(req.params.treeId, cur.id)) });
+  }));
+
+  app.delete("/trees/:treeId/events/:eventId", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const event = eventInTree(req.params.treeId, req.params.eventId);
+    db.prepare("DELETE FROM family_events WHERE id=?").run(event.id);
+    db.prepare(`INSERT INTO tombstones (tree_id,entity_id,deleted_at) VALUES (?,?,?)
+      ON CONFLICT(tree_id,entity_id) DO UPDATE SET deleted_at=excluded.deleted_at`)
+      .run(req.params.treeId, event.id, now());
+    res.json({ ok: true, deletedEventId: event.id });
+  }));
+
+  // RSVP: any family member (viewer+) answers for their bound profile
+  // (or their user id when unbound).
+  app.post("/trees/:treeId/events/:eventId/rsvp", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const event = eventInTree(req.params.treeId, req.params.eventId);
+    const value = req.body?.value;
+    if (!["going", "maybe", "cant", ""].includes(value)) throw bad("value must be going, maybe, cant or empty");
+    const bound = db.prepare("SELECT id FROM members WHERE linked_user_id=? AND tree_id=?")
+      .get(me(req).id, req.params.treeId);
+    const key = typeof req.body?.memberKey === "string" && req.body.memberKey
+      ? req.body.memberKey.slice(0, 100) : (bound?.id ?? me(req).id);
+    if (value === "") {
+      db.prepare("DELETE FROM event_rsvps WHERE event_id=? AND member_key=?").run(event.id, key);
+    } else {
+      db.prepare(`INSERT INTO event_rsvps (event_id,member_key,value,updated_at) VALUES (?,?,?,?)
+        ON CONFLICT(event_id,member_key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`)
+        .run(event.id, key, value, now());
+    }
+    db.prepare("UPDATE family_events SET updated_at=? WHERE id=?").run(now(), event.id);
+    notifyFamily(req.params.treeId, me(req).id, "event_rsvp", event.title, me(req).name, event.id);
+    res.json({ event: familyEventOut(eventInTree(req.params.treeId, event.id)) });
+  }));
+
+  app.post("/trees/:treeId/events/:eventId/media", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const event = eventInTree(req.params.treeId, req.params.eventId);
+    const caption = optString(req.body?.caption, "caption", 500);
+    const kind = req.body?.kind === "video" ? "video" : "image";
+    const id = typeof req.body?.id === "string" && req.body.id ? req.body.id : crypto.randomUUID();
+    let data: Buffer | null = null;
+    let url: string | null = null;
+    let mimeType = kind === "video" ? "video/mp4" : "image/jpeg";
+    if (req.body?.dataBase64) {
+      mimeType = reqString(req.body.mimeType ?? mimeType, "mimeType", 60).toLowerCase();
+      const allowed = kind === "video"
+        ? ["video/mp4", "video/quicktime", "video/webm"]
+        : ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(mimeType)) throw bad(`mimeType must be one of ${allowed.join(", ")}`);
+      data = Buffer.from(reqString(req.body.dataBase64, "dataBase64", 36_000_000), "base64");
+      if (data.length < 100) throw bad("media data is too small");
+      if (data.length > 25_000_000) throw bad("media must be at most 25 MB");
+      const isJpeg = data[0] === 0xff && data[1] === 0xd8;
+      const isPng = data.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+      const isWebp = data.subarray(0, 4).toString() === "RIFF" && data.subarray(8, 12).toString() === "WEBP";
+      const isMp4 = data.subarray(4, 8).toString() === "ftyp";
+      const isWebm = data[0] === 0x1a && data[1] === 0x45 && data[2] === 0xdf && data[3] === 0xa3;
+      const ok = kind === "video" ? (isMp4 || isWebm)
+        : (mimeType === "image/jpeg" ? isJpeg : mimeType === "image/png" ? isPng : isWebp);
+      if (!ok) throw bad("media bytes do not match kind/mimeType");
+    } else if (req.body?.url) {
+      url = reqString(req.body.url, "url", 2000);
+      if (req.body?.mimeType) mimeType = reqString(req.body.mimeType, "mimeType", 60).toLowerCase();
+    } else {
+      throw bad("dataBase64 or url is required");
+    }
+    const ts = now();
+    db.prepare(`INSERT INTO event_media
+      (id,event_id,tree_id,kind,caption,uploaded_by,uploaded_by_user,mime_type,data,url,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET caption=excluded.caption,kind=excluded.kind,
+        mime_type=excluded.mime_type,data=excluded.data,url=excluded.url,updated_at=excluded.updated_at`)
+      .run(id, event.id, req.params.treeId, kind, caption, me(req).name,
+           me(req).id, mimeType, data, url, ts, ts);
+    db.prepare("UPDATE family_events SET updated_at=? WHERE id=?").run(ts, event.id);
+    notifyFamily(req.params.treeId, me(req).id, "event_media", event.title, event.title, event.id);
+    const row = db.prepare("SELECT * FROM event_media WHERE id=?").get(id);
+    res.status(201).json({ media: familyEventMediaOut(req.params.treeId, event.id, row) });
+  }));
+
+  app.get("/trees/:treeId/events/:eventId/media/:mediaId/download",
+    auth, wrap((req, res) => {
+      requireRole(req.params.treeId, me(req), "viewer");
+      const event = eventInTree(req.params.treeId, req.params.eventId);
+      const row = db.prepare("SELECT * FROM event_media WHERE id=? AND event_id=?")
+        .get(req.params.mediaId, event.id);
+      if (!row) throw notFound("Media not found");
+      if (!row.data && row.url) return res.redirect(row.url);
+      const ext = row.kind === "video" ? "mp4" : "jpg";
+      res.setHeader("Content-Type", row.mime_type);
+      res.setHeader("Content-Disposition",
+        `attachment; filename="family-event-${row.id}.${ext}"`);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.send(Buffer.from(row.data));
+    }));
+
+  app.delete("/trees/:treeId/events/:eventId/media/:mediaId",
+    auth, wrap((req, res) => {
+      requireRole(req.params.treeId, me(req), "editor");
+      const event = eventInTree(req.params.treeId, req.params.eventId);
+      const info = db.prepare("DELETE FROM event_media WHERE id=? AND event_id=?")
+        .run(req.params.mediaId, event.id);
+      if (!info.changes) throw notFound("Media not found");
+      db.prepare(`INSERT INTO tombstones (tree_id,entity_id,deleted_at) VALUES (?,?,?)
+        ON CONFLICT(tree_id,entity_id) DO UPDATE SET deleted_at=excluded.deleted_at`)
+        .run(req.params.treeId, req.params.mediaId, now());
+      res.json({ ok: true });
+    }));
+
   // ---------- notifications ----------
   app.get("/notifications", auth, wrap((req, res) => {
     const rows = db.prepare(
@@ -1436,6 +1623,8 @@ export function createApp(opts: AppOptions = {}) {
     hideLiving: tree.hide_living === undefined ? true : !!tree.hide_living,
     updatedAt: tree.updated_at,
     members: listMembers(tree.id).map(clientMember),
+    events: db.prepare("SELECT * FROM family_events WHERE tree_id=? ORDER BY date")
+      .all(tree.id).map(familyEventOut),
     albums: db.prepare("SELECT * FROM albums WHERE tree_id=? ORDER BY created_at")
       .all(tree.id)
       .filter((a: any) => role !== "viewer" || a.visibility === "family")
@@ -1581,6 +1770,53 @@ export function createApp(opts: AppOptions = {}) {
                  p.createdAt ?? now(), p.updatedAt ?? now());
         }
       }
+
+      // Events LWW (metadata; media union; RSVP union).
+      for (const e of (incoming.events ?? [])) {
+        if (!e || typeof e.id !== "string" || !e.title) continue;
+        if (isDeleted(e.id, e.updatedAt)) continue;
+        const existing = db.prepare(
+          "SELECT * FROM family_events WHERE id=? AND tree_id=?").get(e.id, treeId);
+        if (existing && existing.updated_at > (e.updatedAt ?? "")) {
+          conflicts++;
+        } else {
+          const f = eventFields(e, existing);
+          db.prepare(`INSERT INTO family_events (id,tree_id,title,type,date,place,
+              description,host_member_id,created_by,created_by_user,invite_all,
+              invited_member_ids,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET title=excluded.title,type=excluded.type,
+              date=excluded.date,place=excluded.place,description=excluded.description,
+              host_member_id=excluded.host_member_id,invite_all=excluded.invite_all,
+              invited_member_ids=excluded.invited_member_ids,updated_at=excluded.updated_at`)
+            .run(e.id, treeId, f.title, f.type, f.date, f.place, f.description,
+                 f.hostMemberId, optString(e.createdBy, "createdBy", 200), me(req).id,
+                 f.inviteAll ? 1 : 0, JSON.stringify(f.invitedMemberIds),
+                 e.createdAt ?? now(), e.updatedAt ?? now());
+          if (!existing) notifyFamily(treeId, me(req).id, "family_event", f.title, f.title, e.id);
+        }
+        for (const [key, value] of Object.entries(e.rsvps ?? {})) {
+          if (!["going","maybe","cant"].includes(String(value))) continue;
+          db.prepare(`INSERT INTO event_rsvps (event_id,member_key,value,updated_at)
+            VALUES (?,?,?,?) ON CONFLICT(event_id,member_key)
+            DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`)
+            .run(e.id, String(key).slice(0,100), String(value), e.updatedAt ?? now());
+        }
+        for (const m of (e.media ?? [])) {
+          if (!m || typeof m.id !== "string") continue;
+          if (isDeleted(m.id, m.updatedAt)) continue;
+          if (db.prepare("SELECT id FROM event_media WHERE id=?").get(m.id)) continue;
+          if (typeof m.url !== "string" || m.url.startsWith("data:") || !m.url) continue;
+          db.prepare(`INSERT INTO event_media (id,event_id,tree_id,kind,caption,
+              uploaded_by,uploaded_by_user,mime_type,data,url,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
+            .run(m.id, e.id, treeId, m.kind === "video" ? "video" : "image",
+                 optString(m.caption, "caption", 500),
+                 optString(m.uploadedBy, "uploadedBy", 200), me(req).id,
+                 optString(m.mimeType, "mimeType", 60) || "image/jpeg",
+                 null, m.url, m.createdAt ?? now(), m.updatedAt ?? now());
+        }
+      }
       // Apply tombstone deletions.
       for (const [entityId, deletedAt] of tomb) {
         const member = db.prepare(
@@ -1596,6 +1832,14 @@ export function createApp(opts: AppOptions = {}) {
           db.prepare("DELETE FROM albums WHERE id=?").run(entityId);
         }
         db.prepare("DELETE FROM album_photos WHERE id=? AND tree_id=? AND updated_at<?")
+          .run(entityId, treeId, deletedAt);
+        const event = db.prepare(
+          "SELECT updated_at FROM family_events WHERE id=? AND tree_id=?")
+          .get(entityId, treeId);
+        if (event && deletedAt > event.updated_at) {
+          db.prepare("DELETE FROM family_events WHERE id=?").run(entityId);
+        }
+        db.prepare("DELETE FROM event_media WHERE id=? AND tree_id=? AND updated_at<?")
           .run(entityId, treeId, deletedAt);
       }
       if (incoming.name && (incoming.updatedAt ?? "") >= tree.updated_at) {

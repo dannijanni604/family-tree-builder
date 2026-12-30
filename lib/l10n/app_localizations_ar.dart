@@ -974,4 +974,135 @@ class AppLocalizationsAr extends AppLocalizations {
   String conflictsResolved(int count) {
     return 'حُلّ $count تعارض (احتُفظ بالأحدث)';
   }
+
+  @override
+  String get familyEvents => 'مناسبات العائلة';
+
+  @override
+  String get eventsSubtitle =>
+      'أنشئ مناسبة واجمع صور وفيديوهات الجميع في ألبومها الخاص।';
+
+  @override
+  String get createEvent => 'إنشاء مناسبة';
+
+  @override
+  String get editFamilyEvent => 'تعديل المناسبة';
+
+  @override
+  String get deleteFamilyEvent => 'حذف المناسبة';
+
+  @override
+  String get eventType => 'نوع المناسبة';
+
+  @override
+  String get eventDate => 'التاريخ والوقت';
+
+  @override
+  String get eventPlace => 'المكان';
+
+  @override
+  String get eventDescription => 'الوصف';
+
+  @override
+  String get eventHost => 'المضيف';
+
+  @override
+  String get inviteWholeFamily => 'دعوة العائلة كلها';
+
+  @override
+  String get invitedMembers => 'الأعضاء المدعوون';
+
+  @override
+  String get rsvp => 'تأكيد الحضور';
+
+  @override
+  String get going => 'سأحضر';
+
+  @override
+  String get maybeGoing => 'ربما';
+
+  @override
+  String get cantGo => 'لا أستطيع الحضور';
+
+  @override
+  String get noEventsYet => 'لا مناسبات بعد. أنشئ أول مناسبة عائلية।';
+
+  @override
+  String get upcomingEvents => 'القادمة';
+
+  @override
+  String get pastEvents => 'المناسبات السابقة';
+
+  @override
+  String get calendarView => 'التقويم';
+
+  @override
+  String get listView => 'القائمة';
+
+  @override
+  String get eventAlbum => 'ألبوم المناسبة';
+
+  @override
+  String get addMedia => 'إضافة وسائط';
+
+  @override
+  String get uploadMedia => 'رفع الصور والفيديوهات';
+
+  @override
+  String mediaCount(int count) {
+    return '$count صور وفيديوهات';
+  }
+
+  @override
+  String get downloadMedia => 'تنزيل';
+
+  @override
+  String get deleteMedia => 'حذف الوسائط';
+
+  @override
+  String get wedding => 'زفاف';
+
+  @override
+  String get birthdayParty => 'عيد ميلاد';
+
+  @override
+  String get gathering => 'تجمع';
+
+  @override
+  String get reunion => 'لقاء عائلي';
+
+  @override
+  String get religiousEvent => 'ديني';
+
+  @override
+  String get otherEvent => 'أخرى';
+
+  @override
+  String guestsGoing(int count) {
+    return '$count سيحضرون';
+  }
+
+  @override
+  String eventReminder(String event) {
+    return '$event قادمة';
+  }
+
+  @override
+  String eventCreatedNote(String event) {
+    return 'مناسبة عائلية جديدة: $event';
+  }
+
+  @override
+  String eventMediaAdded(String event) {
+    return 'صور/فيديوهات جديدة في $event';
+  }
+
+  @override
+  String get notifyEvents => 'تذكيرات المناسبات';
+
+  @override
+  String get watchVideo => 'مشاهدة الفيديو';
+
+  @override
+  String get noMediaYet => 'لا صور أو فيديوهات بعد. أضف الأولى।';
 }

@@ -978,4 +978,136 @@ class AppLocalizationsHi extends AppLocalizations {
   String conflictsResolved(int count) {
     return '$count टकराव सुलझे (नया बदलाव रखा गया)';
   }
+
+  @override
+  String get familyEvents => 'पारिवारिक कार्यक्रम';
+
+  @override
+  String get eventsSubtitle =>
+      'कार्यक्रम बनाएं और सबकी तस्वीरें व वीडियो उसके अपने एल्बम में इकट्ठा करें।';
+
+  @override
+  String get createEvent => 'कार्यक्रम बनाएं';
+
+  @override
+  String get editFamilyEvent => 'कार्यक्रम संपादित करें';
+
+  @override
+  String get deleteFamilyEvent => 'कार्यक्रम हटाएं';
+
+  @override
+  String get eventType => 'कार्यक्रम का प्रकार';
+
+  @override
+  String get eventDate => 'तारीख और समय';
+
+  @override
+  String get eventPlace => 'स्थान';
+
+  @override
+  String get eventDescription => 'विवरण';
+
+  @override
+  String get eventHost => 'मेज़बान';
+
+  @override
+  String get inviteWholeFamily => 'पूरे परिवार को आमंत्रित करें';
+
+  @override
+  String get invitedMembers => 'आमंत्रित सदस्य';
+
+  @override
+  String get rsvp => 'उपस्थिति बताएं';
+
+  @override
+  String get going => 'आऊंगा/आऊंगी';
+
+  @override
+  String get maybeGoing => 'शायद';
+
+  @override
+  String get cantGo => 'नहीं आ सकता';
+
+  @override
+  String get noEventsYet =>
+      'अभी कोई कार्यक्रम नहीं। पहला पारिवारिक कार्यक्रम बनाएं।';
+
+  @override
+  String get upcomingEvents => 'आगामी';
+
+  @override
+  String get pastEvents => 'पिछले कार्यक्रम';
+
+  @override
+  String get calendarView => 'कैलेंडर';
+
+  @override
+  String get listView => 'सूची';
+
+  @override
+  String get eventAlbum => 'कार्यक्रम एल्बम';
+
+  @override
+  String get addMedia => 'मीडिया जोड़ें';
+
+  @override
+  String get uploadMedia => 'तस्वीरें और वीडियो अपलोड करें';
+
+  @override
+  String mediaCount(int count) {
+    return '$count तस्वीरें और वीडियो';
+  }
+
+  @override
+  String get downloadMedia => 'डाउनलोड';
+
+  @override
+  String get deleteMedia => 'मीडिया हटाएं';
+
+  @override
+  String get wedding => 'शादी';
+
+  @override
+  String get birthdayParty => 'जन्मदिन';
+
+  @override
+  String get gathering => 'मिलन';
+
+  @override
+  String get reunion => 'पुनर्मिलन';
+
+  @override
+  String get religiousEvent => 'धार्मिक';
+
+  @override
+  String get otherEvent => 'अन्य';
+
+  @override
+  String guestsGoing(int count) {
+    return '$count आ रहे हैं';
+  }
+
+  @override
+  String eventReminder(String event) {
+    return '$event आने वाला है';
+  }
+
+  @override
+  String eventCreatedNote(String event) {
+    return 'नया पारिवारिक कार्यक्रम: $event';
+  }
+
+  @override
+  String eventMediaAdded(String event) {
+    return '$event में नई तस्वीरें/वीडियो';
+  }
+
+  @override
+  String get notifyEvents => 'कार्यक्रम अनुस्मारक';
+
+  @override
+  String get watchVideo => 'वीडियो देखें';
+
+  @override
+  String get noMediaYet => 'अभी कोई तस्वीर या वीडियो नहीं। पहली जोड़ें।';
 }

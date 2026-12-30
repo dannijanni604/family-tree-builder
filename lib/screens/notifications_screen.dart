@@ -38,6 +38,18 @@ import '../widgets/design.dart';
       title: l10n.albumPhotoAdded(n.memberName),
       body: '',
     ),
+    NotificationKind.familyEvent => (
+      title: n.daysAway == null
+          ? l10n.eventCreatedNote(n.memberName)
+          : l10n.eventReminder(n.memberName),
+      body: n.daysAway == null
+          ? ''
+          : (n.daysAway == 0 ? l10n.today : l10n.daysAway(n.daysAway!)),
+    ),
+    NotificationKind.eventMedia => (
+      title: l10n.eventMediaAdded(n.memberName),
+      body: '',
+    ),
     _ => (title: n.title, body: n.body),
   };
 }
@@ -49,6 +61,8 @@ IconData _iconFor(String kind) => switch (kind) {
   NotificationKind.newMember => Icons.person_add_alt_1_rounded,
   NotificationKind.linkRequest => Icons.link_rounded,
   NotificationKind.albumPhoto => Icons.photo_library_rounded,
+  NotificationKind.familyEvent => Icons.event_rounded,
+  NotificationKind.eventMedia => Icons.perm_media_rounded,
   _ => Icons.notifications_rounded,
 };
 
@@ -113,19 +127,16 @@ class NotificationsScreen extends StatelessWidget {
                                               : FontWeight.w800,
                                         ),
                                   ),
-                                  if (notificationText(
-                                    l10n,
-                                    n,
-                                  ).body.isNotEmpty)
+                                  if (notificationText(l10n, n).body.isNotEmpty)
                                     Text(notificationText(l10n, n).body),
                                   if (n.years != null && n.years! > 0)
                                     Text(
                                       n.kind == NotificationKind.anniversary
                                           ? l10n.yearsTogether(n.years!)
                                           : l10n.turningYears(n.years!),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
                                 ],
                               ),
@@ -159,9 +170,7 @@ class NotificationSettingsScreen extends StatelessWidget {
       await state.setNotificationPrefs(prefs);
       // Re-schedule on-device reminders with the new settings.
       await LocalReminderService.instance.scheduleReminders(
-        state.notifications
-            .where((n) => n.daysAway != null)
-            .toList(),
+        state.notifications.where((n) => n.daysAway != null).toList(),
         titleFor: (n) => notificationText(l10n, n).title,
         bodyFor: (n) => notificationText(l10n, n).body,
         leadDays: prefs.remindDaysBefore,
@@ -205,6 +214,15 @@ class NotificationSettingsScreen extends StatelessWidget {
                     },
                   ),
                   SwitchListTile(
+                    secondary: const Icon(Icons.event_rounded),
+                    title: Text(l10n.notifyEvents),
+                    value: prefs.events,
+                    onChanged: (v) async {
+                      prefs.events = v;
+                      await save();
+                    },
+                  ),
+                  SwitchListTile(
                     secondary: const Icon(Icons.people_rounded),
                     title: Text(l10n.notifyFamilyActivity),
                     value: prefs.familyActivity,
@@ -216,9 +234,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                   const Divider(),
                   ListTile(
                     leading: const Icon(Icons.schedule_rounded),
-                    title: Text(
-                      l10n.remindDaysBefore(prefs.remindDaysBefore),
-                    ),
+                    title: Text(l10n.remindDaysBefore(prefs.remindDaysBefore)),
                     subtitle: Slider(
                       value: prefs.remindDaysBefore.toDouble(),
                       min: 0,

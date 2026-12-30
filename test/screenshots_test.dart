@@ -166,6 +166,29 @@ void main() {
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
+    // Family events list + event detail (RSVP + event album).
+    await tester.scrollUntilVisible(find.text('Family events'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Family events'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/events-light.png'));
+    await tester.scrollUntilVisible(find.text('Eid family gathering'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Eid family gathering'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/event-detail-light.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     state.notifications.insertAll(0, [
       AppNotification(id: 'shot-b', kind: 'birthday', title: 'Ayesha Khan',
           memberName: 'Ayesha Khan', daysAway: 3, years: 49),

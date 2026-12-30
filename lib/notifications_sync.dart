@@ -9,6 +9,9 @@ abstract final class NotificationKind {
   static const newMember = 'new_member';
   static const linkRequest = 'link_request';
   static const albumPhoto = 'album_photo';
+  static const familyEvent = 'family_event';
+  static const eventMedia = 'event_media';
+  static const eventRsvp = 'event_rsvp';
   static const sync = 'sync';
 }
 
@@ -39,10 +42,16 @@ class AppNotification {
   final DateTime createdAt;
   bool read;
   Map<String, dynamic> toJson() => {
-    'id': id, 'kind': kind, 'title': title, 'body': body,
-    'memberId': memberId, 'memberName': memberName,
-    'daysAway': daysAway, 'years': years,
-    'createdAt': createdAt.toIso8601String(), 'read': read,
+    'id': id,
+    'kind': kind,
+    'title': title,
+    'body': body,
+    'memberId': memberId,
+    'memberName': memberName,
+    'daysAway': daysAway,
+    'years': years,
+    'createdAt': createdAt.toIso8601String(),
+    'read': read,
   };
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
     id: j['id']?.toString() ?? newId(),
@@ -65,19 +74,24 @@ class NotificationPrefs {
     this.anniversaries = true,
     this.remembrances = true,
     this.familyActivity = true,
+    this.events = true,
     this.remindDaysBefore = 7,
   });
-  bool birthdays, anniversaries, remembrances, familyActivity;
+  bool birthdays, anniversaries, remembrances, familyActivity, events;
   int remindDaysBefore;
   bool allows(String kind) => switch (kind) {
     NotificationKind.birthday => birthdays,
     NotificationKind.anniversary => anniversaries,
     NotificationKind.remembrance => remembrances,
+    NotificationKind.familyEvent => events,
     _ => familyActivity,
   };
   Map<String, dynamic> toJson() => {
-    'birthdays': birthdays, 'anniversaries': anniversaries,
-    'remembrances': remembrances, 'familyActivity': familyActivity,
+    'birthdays': birthdays,
+    'anniversaries': anniversaries,
+    'remembrances': remembrances,
+    'familyActivity': familyActivity,
+    'events': events,
     'remindDaysBefore': remindDaysBefore,
   };
   factory NotificationPrefs.fromJson(Map<String, dynamic> j) =>
@@ -86,8 +100,42 @@ class NotificationPrefs {
         anniversaries: j['anniversaries'] != false,
         remembrances: j['remembrances'] != false,
         familyActivity: j['familyActivity'] != false,
+        events: j['events'] != false,
         remindDaysBefore: (j['remindDaysBefore'] as num?)?.toInt() ?? 7,
       );
+}
+
+/// Reminder notifications for upcoming family events inside lead window.
+List<AppNotification> eventReminderNotifications(
+  FamilyTree tree,
+  NotificationPrefs prefs, {
+  DateTime? now,
+}) {
+  if (!prefs.events) return const [];
+  final today = DateTime(
+    (now ?? DateTime.now()).year,
+    (now ?? DateTime.now()).month,
+    (now ?? DateTime.now()).day,
+  );
+  final out = <AppNotification>[];
+  for (final e in tree.events) {
+    if (e.date == null) continue;
+    final d = DateTime(e.date!.year, e.date!.month, e.date!.day);
+    final days = d.difference(today).inDays;
+    if (days < 0 || days > prefs.remindDaysBefore) continue;
+    out.add(
+      AppNotification(
+        id: 'family_event:${e.id}:${d.toIso8601String().substring(0, 10)}',
+        kind: NotificationKind.familyEvent,
+        title: e.title,
+        memberId: e.id,
+        memberName: e.title,
+        daysAway: days,
+        createdAt: now,
+      ),
+    );
+  }
+  return out;
 }
 
 /// Build reminder notifications for birthdays / anniversaries /
@@ -149,8 +197,12 @@ class SyncOp {
   final DateTime createdAt;
   int attempts;
   Map<String, dynamic> toJson() => {
-    'id': id, 'type': type, 'treeId': treeId, 'entityId': entityId,
-    'createdAt': createdAt.toIso8601String(), 'attempts': attempts,
+    'id': id,
+    'type': type,
+    'treeId': treeId,
+    'entityId': entityId,
+    'createdAt': createdAt.toIso8601String(),
+    'attempts': attempts,
   };
   factory SyncOp.fromJson(Map<String, dynamic> j) => SyncOp(
     id: j['id']?.toString() ?? newId(),
@@ -239,6 +291,41 @@ DateTime _t(DateTime? d) => d ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
   albums.removeWhere((id, a) => deletedAfter(id, a.updatedAt));
 
+  final events = <String, FamilyEvent>{};
+  for (final e in remote.events) {
+    events[e.id] = e.copy();
+  }
+  for (final e in local.events) {
+    final other = events[e.id];
+    if (other == null) {
+      events[e.id] = e.copy();
+      continue;
+    }
+    final media = <String, AlbumPhoto>{
+      for (final m in other.media) m.id: m.copy(),
+    };
+    for (final m in e.media) {
+      final ex = media[m.id];
+      if (ex == null || _t(m.updatedAt).isAfter(_t(ex.updatedAt))) {
+        media[m.id] = m.copy();
+      }
+    }
+    media.removeWhere((id, m) => deletedAfter(id, m.updatedAt));
+    final winner = _t(e.updatedAt).isAfter(_t(other.updatedAt)) ? e : other;
+    if (_t(e.updatedAt) != _t(other.updatedAt)) conflicts++;
+    // RSVPs union, newest event copy wins per member.
+    final rsvps = {...other.rsvps, ...winner.rsvps};
+    events[e.id] = winner.copy()
+      ..rsvps.clear()
+      ..rsvps.addAll(rsvps)
+      ..media.clear()
+      ..media.addAll(
+        media.values.toList()
+          ..sort((x, y) => _t(x.createdAt).compareTo(_t(y.createdAt))),
+      );
+  }
+  events.removeWhere((id, e) => deletedAfter(id, e.updatedAt));
+
   final nameWinner = _t(local.updatedAt).isAfter(_t(remote.updatedAt))
       ? local
       : remote;
@@ -249,6 +336,8 @@ DateTime _t(DateTime? d) => d ?? DateTime.fromMillisecondsSinceEpoch(0);
     discoverable: local.discoverable || remote.discoverable,
     hideLiving: local.hideLiving && remote.hideLiving,
     members: members.values.toList(),
+    events: events.values.toList()
+      ..sort((a, b) => _t(a.date).compareTo(_t(b.date))),
     albums: albums.values.toList()
       ..sort((a, b) => _t(a.createdAt).compareTo(_t(b.createdAt))),
     updatedAt: _t(local.updatedAt).isAfter(_t(remote.updatedAt))

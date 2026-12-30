@@ -506,5 +506,80 @@
         "type": "int"
       }
     }
-  }
+  },
+  "familyEvents": "خاندانی تقریبات",
+  "eventsSubtitle": "تقریب بنائیں اور سب کی تصاویر اور ویڈیوز اس کے اپنے البم میں جمع کریں۔",
+  "createEvent": "تقریب بنائیں",
+  "editFamilyEvent": "تقریب میں ترمیم",
+  "deleteFamilyEvent": "تقریب حذف کریں",
+  "eventType": "تقریب کی قسم",
+  "eventDate": "تاریخ اور وقت",
+  "eventPlace": "جگہ",
+  "eventDescription": "تفصیل",
+  "eventHost": "میزبان",
+  "inviteWholeFamily": "پورے خاندان کو دعوت دیں",
+  "invitedMembers": "مدعو ارکان",
+  "rsvp": "جواب دیں",
+  "going": "آ رہا ہوں",
+  "maybeGoing": "شاید",
+  "cantGo": "نہیں آ سکتا",
+  "noEventsYet": "ابھی کوئی تقریب نہیں۔ پہلی خاندانی تقریب بنائیں۔",
+  "upcomingEvents": "آنے والی",
+  "pastEvents": "گزشتہ تقریبات",
+  "calendarView": "کیلنڈر",
+  "listView": "فہرست",
+  "eventAlbum": "تقریب البم",
+  "addMedia": "میڈیا شامل کریں",
+  "uploadMedia": "تصاویر اور ویڈیوز اپ لوڈ کریں",
+  "mediaCount": "{count} تصاویر اور ویڈیوز",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadMedia": "ڈاؤن لوڈ",
+  "deleteMedia": "میڈیا حذف کریں",
+  "wedding": "شادی",
+  "birthdayParty": "سالگرہ",
+  "gathering": "اجتماع",
+  "reunion": "خاندانی ملاقات",
+  "religiousEvent": "مذہبی",
+  "otherEvent": "دیگر",
+  "guestsGoing": "{count} آ رہے ہیں",
+  "@guestsGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReminder": "{event} آنے والی ہے",
+  "@eventReminder": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCreatedNote": "نئی خاندانی تقریب: {event}",
+  "@eventCreatedNote": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMediaAdded": "{event} میں نئی تصاویر/ویڈیوز",
+  "@eventMediaAdded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEvents": "تقریب یاد دہانیاں",
+  "watchVideo": "ویڈیو دیکھیں",
+  "noMediaYet": "ابھی کوئی تصویر یا ویڈیو نہیں۔ پہلی شامل کریں۔"
 }

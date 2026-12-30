@@ -979,4 +979,136 @@ class AppLocalizationsEs extends AppLocalizations {
   String conflictsResolved(int count) {
     return '$count conflictos resueltos (se guardó el cambio más nuevo)';
   }
+
+  @override
+  String get familyEvents => 'Eventos familiares';
+
+  @override
+  String get eventsSubtitle =>
+      'Crea un evento y reúne las fotos y videos de todos en su propio álbum.';
+
+  @override
+  String get createEvent => 'Crear evento';
+
+  @override
+  String get editFamilyEvent => 'Editar evento';
+
+  @override
+  String get deleteFamilyEvent => 'Eliminar evento';
+
+  @override
+  String get eventType => 'Tipo de evento';
+
+  @override
+  String get eventDate => 'Fecha y hora';
+
+  @override
+  String get eventPlace => 'Lugar';
+
+  @override
+  String get eventDescription => 'Descripción';
+
+  @override
+  String get eventHost => 'Anfitrión';
+
+  @override
+  String get inviteWholeFamily => 'Invitar a toda la familia';
+
+  @override
+  String get invitedMembers => 'Miembros invitados';
+
+  @override
+  String get rsvp => 'Confirmar asistencia';
+
+  @override
+  String get going => 'Voy';
+
+  @override
+  String get maybeGoing => 'Quizás';
+
+  @override
+  String get cantGo => 'No puedo ir';
+
+  @override
+  String get noEventsYet =>
+      'Aún no hay eventos. Crea el primer evento familiar.';
+
+  @override
+  String get upcomingEvents => 'Próximos';
+
+  @override
+  String get pastEvents => 'Eventos pasados';
+
+  @override
+  String get calendarView => 'Calendario';
+
+  @override
+  String get listView => 'Lista';
+
+  @override
+  String get eventAlbum => 'Álbum del evento';
+
+  @override
+  String get addMedia => 'Añadir multimedia';
+
+  @override
+  String get uploadMedia => 'Subir fotos y videos';
+
+  @override
+  String mediaCount(int count) {
+    return '$count fotos y videos';
+  }
+
+  @override
+  String get downloadMedia => 'Descargar';
+
+  @override
+  String get deleteMedia => 'Eliminar multimedia';
+
+  @override
+  String get wedding => 'Boda';
+
+  @override
+  String get birthdayParty => 'Cumpleaños';
+
+  @override
+  String get gathering => 'Reunión';
+
+  @override
+  String get reunion => 'Reencuentro';
+
+  @override
+  String get religiousEvent => 'Religioso';
+
+  @override
+  String get otherEvent => 'Otro';
+
+  @override
+  String guestsGoing(int count) {
+    return '$count van';
+  }
+
+  @override
+  String eventReminder(String event) {
+    return '$event se acerca';
+  }
+
+  @override
+  String eventCreatedNote(String event) {
+    return 'Nuevo evento familiar: $event';
+  }
+
+  @override
+  String eventMediaAdded(String event) {
+    return 'Nuevas fotos/videos en $event';
+  }
+
+  @override
+  String get notifyEvents => 'Recordatorios de eventos';
+
+  @override
+  String get watchVideo => 'Ver video';
+
+  @override
+  String get noMediaYet => 'Aún no hay fotos ni videos. Añade las primeras.';
 }

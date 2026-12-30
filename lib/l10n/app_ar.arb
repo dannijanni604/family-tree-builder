@@ -506,5 +506,80 @@
         "type": "int"
       }
     }
-  }
+  },
+  "familyEvents": "مناسبات العائلة",
+  "eventsSubtitle": "أنشئ مناسبة واجمع صور وفيديوهات الجميع في ألبومها الخاص।",
+  "createEvent": "إنشاء مناسبة",
+  "editFamilyEvent": "تعديل المناسبة",
+  "deleteFamilyEvent": "حذف المناسبة",
+  "eventType": "نوع المناسبة",
+  "eventDate": "التاريخ والوقت",
+  "eventPlace": "المكان",
+  "eventDescription": "الوصف",
+  "eventHost": "المضيف",
+  "inviteWholeFamily": "دعوة العائلة كلها",
+  "invitedMembers": "الأعضاء المدعوون",
+  "rsvp": "تأكيد الحضور",
+  "going": "سأحضر",
+  "maybeGoing": "ربما",
+  "cantGo": "لا أستطيع الحضور",
+  "noEventsYet": "لا مناسبات بعد. أنشئ أول مناسبة عائلية।",
+  "upcomingEvents": "القادمة",
+  "pastEvents": "المناسبات السابقة",
+  "calendarView": "التقويم",
+  "listView": "القائمة",
+  "eventAlbum": "ألبوم المناسبة",
+  "addMedia": "إضافة وسائط",
+  "uploadMedia": "رفع الصور والفيديوهات",
+  "mediaCount": "{count} صور وفيديوهات",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadMedia": "تنزيل",
+  "deleteMedia": "حذف الوسائط",
+  "wedding": "زفاف",
+  "birthdayParty": "عيد ميلاد",
+  "gathering": "تجمع",
+  "reunion": "لقاء عائلي",
+  "religiousEvent": "ديني",
+  "otherEvent": "أخرى",
+  "guestsGoing": "{count} سيحضرون",
+  "@guestsGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReminder": "{event} قادمة",
+  "@eventReminder": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCreatedNote": "مناسبة عائلية جديدة: {event}",
+  "@eventCreatedNote": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMediaAdded": "صور/فيديوهات جديدة في {event}",
+  "@eventMediaAdded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEvents": "تذكيرات المناسبات",
+  "watchVideo": "مشاهدة الفيديو",
+  "noMediaYet": "لا صور أو فيديوهات بعد. أضف الأولى।"
 }

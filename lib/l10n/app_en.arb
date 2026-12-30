@@ -565,5 +565,80 @@
         "type": "int"
       }
     }
-  }
+  },
+  "familyEvents": "Family events",
+  "eventsSubtitle": "Create an event and collect everyone's photos and videos in its own album.",
+  "createEvent": "Create event",
+  "editFamilyEvent": "Edit event",
+  "deleteFamilyEvent": "Delete event",
+  "eventType": "Event type",
+  "eventDate": "Date & time",
+  "eventPlace": "Place",
+  "eventDescription": "Description",
+  "eventHost": "Host",
+  "inviteWholeFamily": "Invite whole family",
+  "invitedMembers": "Invited members",
+  "rsvp": "RSVP",
+  "going": "Going",
+  "maybeGoing": "Maybe",
+  "cantGo": "Can't go",
+  "noEventsYet": "No events yet. Create the first family event.",
+  "upcomingEvents": "Upcoming",
+  "pastEvents": "Past events",
+  "calendarView": "Calendar",
+  "listView": "List",
+  "eventAlbum": "Event album",
+  "addMedia": "Add media",
+  "uploadMedia": "Upload photos & videos",
+  "mediaCount": "{count} photos & videos",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadMedia": "Download",
+  "deleteMedia": "Delete media",
+  "wedding": "Wedding",
+  "birthdayParty": "Birthday",
+  "gathering": "Gathering",
+  "reunion": "Reunion",
+  "religiousEvent": "Religious",
+  "otherEvent": "Other",
+  "guestsGoing": "{count} going",
+  "@guestsGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReminder": "{event} is coming up",
+  "@eventReminder": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCreatedNote": "New family event: {event}",
+  "@eventCreatedNote": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMediaAdded": "New photos/videos in {event}",
+  "@eventMediaAdded": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEvents": "Event reminders",
+  "watchVideo": "Watch video",
+  "noMediaYet": "No photos or videos yet. Add the first ones."
 }

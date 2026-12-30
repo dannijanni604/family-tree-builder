@@ -214,6 +214,26 @@ export function openDb(dbPath: string): Db {
       data BLOB, url TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS idx_albums_tree ON albums(tree_id);
     CREATE INDEX IF NOT EXISTS idx_album_photos_album ON album_photos(album_id, created_at);
+    CREATE TABLE IF NOT EXISTS family_events (
+      id TEXT PRIMARY KEY, tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      title TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'gathering',
+      date TEXT, place TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
+      host_member_id TEXT, created_by TEXT NOT NULL DEFAULT '', created_by_user TEXT,
+      invite_all INTEGER NOT NULL DEFAULT 1, invited_member_ids TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS event_media (
+      id TEXT PRIMARY KEY, event_id TEXT NOT NULL REFERENCES family_events(id) ON DELETE CASCADE,
+      tree_id TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL DEFAULT 'image' CHECK (kind IN ('image','video')),
+      caption TEXT NOT NULL DEFAULT '', uploaded_by TEXT NOT NULL DEFAULT '',
+      uploaded_by_user TEXT, mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+      data BLOB, url TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS event_rsvps (
+      event_id TEXT NOT NULL REFERENCES family_events(id) ON DELETE CASCADE,
+      member_key TEXT NOT NULL, value TEXT NOT NULL CHECK (value IN ('going','maybe','cant')),
+      updated_at TEXT NOT NULL, PRIMARY KEY (event_id, member_key));
+    CREATE INDEX IF NOT EXISTS idx_events_tree ON family_events(tree_id, date);
+    CREATE INDEX IF NOT EXISTS idx_event_media_event ON event_media(event_id, created_at);
     CREATE TABLE IF NOT EXISTS notifications (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       tree_id TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
