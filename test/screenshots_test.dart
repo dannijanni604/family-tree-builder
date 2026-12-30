@@ -1,0 +1,109 @@
+import 'dart:io';
+
+import 'package:family_tree_builder/app_state.dart';
+import 'package:family_tree_builder/main.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      final bytes = await File(f).readAsBytes();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
+  }
+
+  const noto = '/usr/share/fonts/truetype/noto';
+  await load('Poppins', [
+    '$noto/NotoSans-Regular.ttf',
+    '$noto/NotoSans-Medium.ttf',
+    '$noto/NotoSans-SemiBold.ttf',
+    '$noto/NotoSans-Bold.ttf',
+  ]);
+  await load('NotoNastaliqUrdu', [
+    '$noto/NotoNastaliqUrdu-Regular.ttf',
+    '$noto/NotoNastaliqUrdu-Bold.ttf',
+  ]);
+  await load('NotoSansArabic', [
+    '$noto/NotoSansArabic-Regular.ttf',
+    '$noto/NotoSansArabic-Bold.ttf',
+  ]);
+  await load('NotoSansDevanagari', [
+    '$noto/NotoSansDevanagari-Regular.ttf',
+    '$noto/NotoSansDevanagari-Bold.ttf',
+  ]);
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
+      '${Platform.environment['HOME']}/workspace/tools/flutter';
+  await load('MaterialIcons', [
+    '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ]);
+}
+
+void main() {
+  testWidgets('screenshots', (tester) async {
+    await tester.runAsync(_loadFonts);
+    tester.view.physicalSize = const Size(980, 1950);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'ftb.onboardingSeen': true});
+    final state = await AppState.load(demoName: 'Demo Family');
+    await state.markOnboardingSeen();
+    await tester.pumpWidget(FamilyTreeApp(state: state));
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/home-light.png'));
+
+    await tester.tap(find.text('Demo Family'));
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/tree-light.png'));
+
+    await tester.tap(find.text('Insights'));
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/insights-light.png'));
+
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.byIcon(Icons.people_outline).first);
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/connect-light.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+
+    // Settings light via popup menu
+    await tester.tapAt(const Offset(465, 28));
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Settings').last);
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/settings-light.png'));
+
+    await state.setThemeMode(ThemeMode.dark);
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/settings-dark.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Demo Family'));
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/tree-dark.png'));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+
+    await state.setThemeMode(ThemeMode.light);
+    await state.setLocale(const Locale('ur'));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(FamilyTreeApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../../your_files/family-tree-screenshots/home-urdu.png'));
+  });
+}

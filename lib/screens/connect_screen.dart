@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../matching.dart';
 import '../models.dart';
+import '../widgets/design.dart';
 
 /// Connect Family: family invite code (share / join / bind profile),
 /// privacy controls, possible-relative recommendations (common ancestor),
@@ -130,8 +131,9 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.connectFamily)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: HeritageBackground(
+        child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           DropdownButtonFormField<String>(
             initialValue: tree.id,
@@ -162,13 +164,24 @@ class _ConnectScreenState extends State<ConnectScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (tree.inviteCode != null)
-                    SelectableText(
-                      tree.inviteCode!,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        gradient: Heritage.heroGradient(Theme.of(context).brightness),
+                        border: Border.all(color: Heritage.goldLight.withValues(alpha: .6)),
+                      ),
+                      child: SelectableText(
+                        tree.inviteCode!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: Heritage.goldLight,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 3,
+                            ),
+                      ),
                     ),
                   const SizedBox(height: 8),
                   Text(l10n.shareCodeHint),
@@ -486,6 +499,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

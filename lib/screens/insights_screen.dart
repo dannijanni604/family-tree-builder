@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../enhancements.dart';
 import '../l10n/app_localizations.dart';
 import '../models.dart';
+import '../widgets/design.dart';
 import '../widgets/tree_canvas.dart';
 import 'dialogs.dart';
 import 'member_screens.dart';
@@ -46,7 +47,7 @@ class TimelineTab extends StatelessWidget {
         return Semantics(
           label: '${e.title}, ${DateFormat.yMMMMd(locale).format(e.date)}',
           child: ListTile(
-            leading: CircleAvatar(child: Icon(_kindIcon(e.kind), size: 20)),
+            leading: Medallion(icon: _kindIcon(e.kind), size: 42),
             title: Text(e.title),
             subtitle: Text(
               [
@@ -87,7 +88,7 @@ class PlacesTab extends StatelessWidget {
         final p = places[i];
         return Card(
           child: ListTile(
-            leading: const CircleAvatar(child: Icon(Icons.place_outlined)),
+            leading: const Medallion(icon: Icons.place_rounded, size: 42),
             title: Text(p.place),
             subtitle: Text(p.members.map((m) => m.name).join(', ')),
             trailing: IconButton(
@@ -126,14 +127,8 @@ class InsightsTab extends StatelessWidget {
     final stats = tree.stats;
 
     Widget section(String title, IconData icon) => Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ],
-      ),
+      padding: const EdgeInsets.only(top: 22),
+      child: SectionHeader(title: title, icon: icon),
     );
 
     String reminderLabel(Reminder r) => switch (r.kind) {
@@ -323,22 +318,24 @@ class InsightsTab extends StatelessWidget {
   ) {
     return SizedBox(
       width: 160,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
+      child: GlassCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Medallion(icon: icon, size: 42),
+            const SizedBox(height: 12),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 2),
+            Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
         ),
       ),
     );

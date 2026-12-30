@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import 'design.dart';
 
 /// Deterministic avatar colour from a name (original, code-drawn feel).
 Color avatarColor(String name, Brightness brightness) {
@@ -27,10 +28,31 @@ class MemberAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final photo = member.allPhotos.isEmpty ? null : member.allPhotos.first;
+    final base = avatarColor(member.name, brightness);
     return Semantics(
       label: member.name,
       image: photo != null,
-      child: CircleAvatar(
+      child: Container(
+        padding: EdgeInsets.all(radius > 20 ? 3 : 2),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Heritage.goldLight, base, Heritage.emerald],
+          ),
+          boxShadow: [
+            BoxShadow(color: base.withValues(alpha: .45),
+                blurRadius: 10, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: brightness == Brightness.dark
+                ? Heritage.emeraldNight : Colors.white,
+          ),
+          child: CircleAvatar(
         radius: radius,
         backgroundColor: avatarColor(member.name, brightness),
         backgroundImage: photo != null && photo.startsWith('http')
@@ -51,6 +73,8 @@ class MemberAvatar extends StatelessWidget {
                       : Colors.black87,
                 ),
               ),
+          ),
+        ),
       ),
     );
   }
@@ -83,8 +107,8 @@ class TreeCanvas extends StatelessWidget {
                 painter: _ConnectorPainter(
                   tree: tree,
                   layout: layout,
-                  spouseColor: scheme.tertiary,
-                  lineColor: scheme.outline,
+                  spouseColor: Heritage.gold,
+                  lineColor: scheme.brightness == Brightness.dark ? Heritage.mint.withValues(alpha: .65) : Heritage.emerald.withValues(alpha: .55),
                 ),
               ),
             ),
@@ -115,15 +139,27 @@ class _PersonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
+    final dark = theme.brightness == Brightness.dark;
+    final tint = avatarColor(member.name, theme.brightness);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: dark
+              ? [const Color(0xFF173528), const Color(0xFF0C2118)]
+              : [Colors.white, tint.withValues(alpha: .35)],
+        ),
+        border: Border.all(color: Heritage.gold.withValues(alpha: .45), width: 1.2),
+        boxShadow: [
+          BoxShadow(color: Heritage.emeraldDeep.withValues(alpha: dark ? .5 : .16),
+              blurRadius: 16, offset: const Offset(0, 7)),
+        ],
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -151,6 +187,7 @@ class _PersonCard extends StatelessWidget {
                 ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -180,11 +217,18 @@ class _ConnectorPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final spousePaint = Paint()
       ..color = spouseColor
-      ..strokeWidth = 2.5
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
     final linePaint = Paint()
       ..color = lineColor
-      ..strokeWidth = 1.8
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final glowPaint = Paint()
+      ..color = lineColor.withValues(alpha: .18)
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     // Spouse links (drawn once per couple).
@@ -200,7 +244,9 @@ class _ConnectorPainter extends CustomPainter {
       canvas.drawLine(_center(a), _center(b), spousePaint);
       // Small heart-dot at the couple midpoint, where children drop from.
       final mid = (_center(a) + _center(b)) / 2;
-      canvas.drawCircle(mid, 4, Paint()..color = spouseColor);
+      canvas.drawCircle(mid, 7, Paint()..color = spouseColor.withValues(alpha: .25));
+      canvas.drawCircle(mid, 4.5, Paint()..color = spouseColor);
+      canvas.drawCircle(mid, 2, Paint()..color = Colors.white);
     }
 
     // Parent -> child elbow connectors. When both parents are known the
@@ -221,13 +267,14 @@ class _ConnectorPainter extends CustomPainter {
         continue;
       }
       final target = _top(child);
-      final midY = (origin.dy + target.dy) / 2;
+      final bend = (target.dy - origin.dy).abs() * .55;
       final path = Path()
         ..moveTo(origin.dx, origin.dy)
-        ..lineTo(origin.dx, midY)
-        ..lineTo(target.dx, midY)
-        ..lineTo(target.dx, target.dy);
+        ..cubicTo(origin.dx, origin.dy + bend, target.dx, target.dy - bend,
+            target.dx, target.dy);
+      canvas.drawPath(path, glowPaint);
       canvas.drawPath(path, linePaint);
+      canvas.drawCircle(target, 3.5, Paint()..color = Heritage.gold);
     }
   }
 

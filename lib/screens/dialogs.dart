@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../models.dart';
+import '../widgets/design.dart';
 
 /// Single-field text prompt; returns the trimmed value or null.
 Future<String?> promptText(
@@ -269,8 +270,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final state = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: HeritageBackground(
+        child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -369,6 +371,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const Center(child: CircularProgressIndicator()),
           ],
         ],
+        ),
       ),
     );
   }

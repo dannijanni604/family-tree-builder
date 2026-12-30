@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../enhancements.dart';
 import '../models.dart';
+import '../widgets/design.dart';
 import '../widgets/tree_canvas.dart';
 import 'connect_screen.dart';
 import 'dialogs.dart';
@@ -75,13 +76,16 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
+      body: HeritageBackground(
+        child: Column(
         children: [
+          _Hero(state: state),
           if (!state.onboardingSeen)
-            Card(
-              margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            GlassCard(
+              margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              padding: const EdgeInsets.all(18),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -128,11 +132,7 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.account_tree_outlined,
-                            size: 72,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          const TreeMotif(size: 140),
                           const SizedBox(height: 16),
                           Text(l10n.noFamilies, textAlign: TextAlign.center),
                         ],
@@ -144,82 +144,104 @@ class HomeScreen extends StatelessWidget {
                     itemCount: state.trees.length,
                     itemBuilder: (context, index) {
                       final tree = state.trees[index];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
+                      return GlassCard(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.all(18),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TreeScreen(treeId: tree.id),
                           ),
-                          leading: CircleAvatar(
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer,
-                            child: const Icon(Icons.account_tree_outlined),
-                          ),
-                          title: Text(
-                            tree.name,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          subtitle: Text(
-                            '${l10n.memberCount(tree.members.length)} • '
-                            '${l10n.generationCount(tree.generationCount)}',
-                          ),
-                          trailing: PopupMenuButton<String>(
-                            onSelected: (value) async {
-                              switch (value) {
-                                case 'rename':
-                                  final name = await promptText(
-                                    context,
-                                    title: l10n.rename,
-                                    label: l10n.familyName,
-                                    initial: tree.name,
-                                    confirmLabel: l10n.save,
-                                  );
-                                  if (name != null) {
-                                    await state.renameTree(tree, name);
-                                  }
-                                case 'export':
-                                  await showExportDialog(
-                                    context,
-                                    state.exportJson(tree),
-                                  );
-                                case 'delete':
-                                  final ok = await confirmDelete(
-                                    context,
-                                    l10n.deleteFamilyTitle,
-                                    tree.name,
-                                  );
-                                  if (ok) await state.deleteTree(tree);
-                              }
-                            },
-                            itemBuilder: (context) => [
-                              PopupMenuItem(
-                                value: 'rename',
-                                child: Text(l10n.rename),
-                              ),
-                              PopupMenuItem(
-                                value: 'export',
-                                child: Text(l10n.exportJson),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: Text(l10n.delete),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Medallion(icon: Icons.account_tree_rounded, size: 54),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(tree.name,
+                                          style: Theme.of(context).textTheme.titleLarge),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '${l10n.memberCount(tree.members.length)} • '
+                                        '${l10n.generationCount(tree.generationCount)}',
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuButton<String>(
+                                  onSelected: (value) async {
+                                    switch (value) {
+                                      case 'rename':
+                                        final name = await promptText(
+                                          context,
+                                          title: l10n.rename,
+                                          label: l10n.familyName,
+                                          initial: tree.name,
+                                          confirmLabel: l10n.save,
+                                        );
+                                        if (name != null) {
+                                          await state.renameTree(tree, name);
+                                        }
+                                      case 'export':
+                                        await showExportDialog(
+                                          context,
+                                          state.exportJson(tree),
+                                        );
+                                      case 'delete':
+                                        final ok = await confirmDelete(
+                                          context,
+                                          l10n.deleteFamilyTitle,
+                                          tree.name,
+                                        );
+                                        if (ok) await state.deleteTree(tree);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+                                    PopupMenuItem(value: 'export', child: Text(l10n.exportJson)),
+                                    PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            if (tree.members.isNotEmpty) ...[
+                              const SizedBox(height: 14),
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8, runSpacing: 8,
+                                children: [
+                                  Row(mainAxisSize: MainAxisSize.min, children: [
+                                  for (var i = 0; i < tree.members.length && i < 6; i++)
+                                    Align(
+                                      widthFactor: 0.72,
+                                      child: MemberAvatar(member: tree.members[i], radius: 17),
+                                    ),
+                                  ]),
+                                  StatPill(icon: Icons.people_rounded,
+                                      label: l10n.memberCount(tree.members.length)),
+                                  StatPill(icon: Icons.layers_rounded,
+                                      label: l10n.generationCount(tree.generationCount)),
+                                  const Icon(Icons.arrow_forward_rounded,
+                                      color: Heritage.gold),
+                                ],
                               ),
                             ],
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => TreeScreen(treeId: tree.id),
-                            ),
-                          ),
+                          ],
                         ),
                       );
                     },
                   ),
           ),
         ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
@@ -282,14 +304,21 @@ class _TreeScreenState extends State<TreeScreen> {
           ),
         ],
       ),
-      body: switch (_tab) {
+      body: HeritageBackground(
+        child: switch (_tab) {
         0 => _treeTab(context, tree),
         1 => _membersTab(context, tree),
         2 => TimelineTab(tree: tree),
         3 => PlacesTab(tree: tree),
         _ => InsightsTab(tree: tree),
-      },
-      bottomNavigationBar: NavigationBar(
+        },
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          child: NavigationBar(
+            height: 68,
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: [
@@ -313,7 +342,9 @@ class _TreeScreenState extends State<TreeScreen> {
             icon: const Icon(Icons.insights_outlined),
             label: l10n.insights,
           ),
-        ],
+            ],
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.person_add_outlined),
@@ -421,8 +452,11 @@ class _TreeScreenState extends State<TreeScreen> {
                   itemCount: results.length,
                   itemBuilder: (context, index) {
                     final member = results[index];
-                    return ListTile(
-                      leading: MemberAvatar(member: member),
+                    return GlassCard(
+                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                      leading: MemberAvatar(member: member, radius: 24),
                       title: Text(member.name),
                       subtitle: Text(
                         [
@@ -430,13 +464,68 @@ class _TreeScreenState extends State<TreeScreen> {
                           if (member.yearsLabel.isNotEmpty) member.yearsLabel,
                         ].join(' • '),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Icons.chevron_right, color: Heritage.gold),
                       onTap: () => showMemberDetail(context, tree, member),
+                      ),
                     );
                   },
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Premium gradient hero with tree motif + family stats.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final members = state.trees.fold<int>(0, (a, t) => a + t.members.length);
+    final generations = state.trees.fold<int>(
+        0, (a, t) => a > t.generationCount ? a : t.generationCount);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(22, 22, 12, 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        gradient: Heritage.heroGradient(theme.brightness),
+        border: Border.all(color: Heritage.goldLight.withValues(alpha: .5)),
+        boxShadow: [
+          BoxShadow(color: Heritage.emeraldDeep.withValues(alpha: .35),
+              blurRadius: 28, offset: const Offset(0, 14)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.appTitle.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                        color: Heritage.goldLight, letterSpacing: 2.2)),
+                const SizedBox(height: 8),
+                Text(l10n.onboardingTitle,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                        color: Colors.white, height: 1.15)),
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  StatPill(icon: Icons.people_rounded, onDark: true,
+                      label: l10n.memberCount(members)),
+                  StatPill(icon: Icons.layers_rounded, onDark: true,
+                      label: l10n.generationCount(generations)),
+                ]),
+              ],
+            ),
+          ),
+          const TreeMotif(size: 128),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../models.dart';
+import '../widgets/design.dart';
 import '../widgets/tree_canvas.dart';
 import 'dialogs.dart';
 
@@ -176,10 +177,11 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
           ),
         ],
       ),
-      body: Form(
+      body: HeritageBackground(
+        child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             TextFormField(
               controller: _name,
@@ -295,6 +297,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               label: Text(l10n.save),
             ),
           ],
+        ),
         ),
       ),
     );
