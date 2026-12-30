@@ -1,8 +1,8 @@
 {
   "@@locale": "ar",
   "appTitle": "منشئ شجرة العائلة",
-  "myFamilies": "عائلاتي",
-  "newFamily": "عائلة جديدة",
+  "myFamilies": "عائلتي",
+  "newFamily": "إنشاء عائلتي",
   "familyName": "اسم العائلة",
   "create": "إنشاء",
   "cancel": "إلغاء",
@@ -57,7 +57,7 @@
   "deleteFamilyTitle": "حذف العائلة؟",
   "deleteMemberTitle": "حذف العضو؟",
   "deleteConfirm": "سيتم حذف \"{name}\" نهائيًا.",
-  "noFamilies": "لا توجد عائلات بعد. أنشئ عائلتك الأولى.",
+  "noFamilies": "ليس لديك عائلة بعد. أنشئ عائلتك الواحدة أو انضم برمز العائلة.",
   "noMembers": "لا يوجد أعضاء بعد. أضف العضو الأول.",
   "noResults": "لا يوجد أعضاء مطابقون",
   "demoFamily": "العائلة التجريبية",
@@ -105,7 +105,7 @@
   "hideLiving": "إخفاء الأحياء",
   "hideLivingHint": "يُخفى الأعضاء الأحياء عن المطابقة والمشاهدين.",
   "recommendations": "أقارب محتملون",
-  "noRecommendations": "لا يوجد أقارب محتملون بعد. أضف فرعًا آخر أو فعّل الاكتشاف.",
+  "noRecommendations": "لا يوجد أقارب محتملون بعد. أضف المزيد من الأجداد أو فعّل الاكتشاف.",
   "commonAncestor": "جد مشترك",
   "possibleSamePerson": "ربما نفس الشخص",
   "matchScore": "تطابق {score}%",
@@ -183,7 +183,7 @@
   "birthday": "عيد ميلاد",
   "anniversary": "ذكرى الزواج",
   "remembrance": "ذكرى الوفاة",
-  "daysAway": "خلال {count} يوم",
+  "daysAway": "خلال {count, plural, =1{يوم واحد} other{{count} أيام}}",
   "turningYears": "يبلغ {years}",
   "yearsSince": "{years} سنة",
   "places": "الأماكن",
@@ -224,12 +224,141 @@
   "filterMemories": "مع ذكريات",
   "filterRoots": "الجذور",
   "onboardingTitle": "مرحبًا بقصة عائلتك",
-  "onboardingBody": "أضف الأشخاص والصور والأماكن والذكريات. شارك رمز العائلة لينضم الأقارب البعيدون.",
+  "onboardingBody": "لكل شخص عائلة واحدة. أضف الأشخاص والصور والأماكن والذكريات — بما في ذلك جد جدك وجدة جدتك. شارك رمز العائلة لينضم الأقارب البعيدون ويربطوا ملفهم.",
   "gotIt": "فهمت",
   "exploreDemo": "استكشف العائلة التجريبية",
   "noReminders": "لا أعياد قريبة.",
   "noTimeline": "أضف تواريخ لرؤية الخط الزمني.",
   "noPlaces": "أضف أماكن الولادة والأحداث لتظهر هنا.",
   "bornIn": "وُلد في {place}",
-  "memberPhoto": "صورة {name}"
+  "memberPhoto": "صورة {name}",
+  "oneFamilyTitle": "شخص واحد، عائلة واحدة",
+  "oneFamilyBody": "أنت تنتمي بالفعل إلى هذه العائلة، فلا يمكنك إنشاء عائلة أخرى أو الانضمام إليها. أضف المزيد من الأشخاص هنا بدلاً من ذلك — الوالدين والأجداد وجد الجد وجدة الجدة وكل جيل فوقهم.",
+  "leaveFamily": "مغادرة العائلة",
+  "leaveFamilyTitle": "مغادرة هذه العائلة؟",
+  "leaveFamilyBody": "سيتم فك ارتباطك بـ \"{name}\" ولن يعرضها هذا الجهاز بعد الآن. عندها فقط يمكنك إنشاء عائلة مختلفة أو الانضمام إليها.",
+  "@leaveFamilyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "مغادرة",
+  "alreadyOneFamily": "أنت تنتمي بالفعل إلى عائلة. غادرها أولاً إذا أردت إنشاء عائلة مختلفة أو الانضمام إليها.",
+  "joinOnlyNoFamily": "الانضمام برمز متاح فقط لمن لا ينتمي إلى عائلة بعد.",
+  "thisIsMe": "هذا أنا",
+  "unbindProfile": "فك ارتباط ملفي",
+  "myProfile": "ملفي",
+  "addFather": "إضافة الأب",
+  "addMother": "إضافة الأم",
+  "addFatherOf": "إضافة والد {name}",
+  "@addFatherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addMotherOf": "إضافة والدة {name}",
+  "@addMotherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBoundTo": "ملفك: {name}",
+  "@profileBoundTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importIntoMyFamily": "يُضاف الأشخاص المستوردون إلى عائلتك الواحدة.",
+  "uploadPhoto": "رفع صورة الملف الشخصي",
+  "changePhoto": "تغيير الصورة",
+  "removePhoto": "إزالة الصورة",
+  "takePhoto": "التقاط صورة",
+  "chooseFromGallery": "اختيار من المعرض",
+  "usePhotoUrl": "استخدام رابط الصورة",
+  "cropPhoto": "قص الصورة",
+  "usePhoto": "استخدام الصورة",
+  "dragToPosition": "اسحب لتحديد الموضع واستخدم المنزلق للتكبير",
+  "profilePhoto": "صورة الملف الشخصي",
+  "photoUploadFailed": "تعذر رفع الصورة. تم حفظها على هذا الجهاز.",
+  "parentsChildren": "من الوالدين إلى الأبناء",
+  "spouseLink": "رابط الزوجين",
+  "generationLabel": "جيل {number}",
+  "@generationLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard": "لوحة المعلومات",
+  "familyMap": "خريطة العائلة",
+  "whereRelativesLive": "أين يعيش الأقارب",
+  "livingCity": "مدينة الإقامة",
+  "livingCountry": "بلد الإقامة",
+  "showOnMap": "إظهار على خريطة العائلة",
+  "showOnMapHint": "المدينة فقط، وليس العنوان الدقيق أبدًا. متوقف ما لم تفعّله.",
+  "mapPrivacyNote": "الدبابيس في مركز المدينة. لا تُحفظ المنازل الدقيقة ولا تُعرض أبدًا.",
+  "noMapLocations": "لا أقارب على الخريطة بعد. أضف مدينة إقامة وفعّل «إظهار على خريطة العائلة».",
+  "quickActions": "إجراءات سريعة",
+  "recentMembers": "أفراد العائلة",
+  "viewMap": "عرض الخريطة",
+  "citiesCount": "{count, plural, =1{مدينة واحدة} other{{count} مدن}}",
+  "@citiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countriesCount": "{count, plural, =1{بلد واحد} other{{count} بلدان}}",
+  "@countriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativesHere": "{count, plural, =1{قريب واحد} other{{count} أقارب}}",
+  "@relativesHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenFromMap": "{count, plural, =1{قريب حي واحد غير معروض (خصوصية أو لا مدينة بعد)} other{{count} أقارب أحياء غير معروضين (خصوصية أو لا مدينة بعد)}}",
+  "@hiddenFromMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCompleteness": "اكتمال الملفات",
+  "livingIn": "يعيش في {place}",
+  "@livingIn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "openTree": "فتح الشجرة",
+  "noRemindersSoon": "لا أعياد ميلاد أو ذكرى زواج في الستين يومًا القادمة.",
+  "@daysAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "اليوم"
 }

@@ -8,9 +8,26 @@ import 'enhancements.dart';
 import 'matching.dart';
 import 'models.dart';
 import 'services/api_client.dart';
+import 'services/photo_service.dart';
 
-/// App-wide state: trees, locale, theme and API settings, all persisted
-/// locally as JSON in shared_preferences (offline-first).
+/// Thrown when someone who already belongs to a family tries to create
+/// or join another one. One person has exactly one family; switching
+/// means leaving/unbinding first (see [AppState.leaveFamily]).
+class OneFamilyException implements Exception {
+  const OneFamilyException();
+  @override
+  String toString() =>
+      'OneFamilyException: one person can belong to only one family';
+}
+
+/// App-wide state: the user's one family, locale, theme and API settings,
+/// all persisted locally as JSON in shared_preferences (offline-first).
+///
+/// One-family rule: [trees] holds at most one tree — the family this
+/// person belongs to. Creating/joining a second family is blocked;
+/// imports merge their people into the one family instead. Ancestors
+/// (great-grandfather, great-grandmother, ...) are simply more people
+/// added inside that family.
 class AppState extends ChangeNotifier {
   AppState._();
 
@@ -95,6 +112,14 @@ class AppState extends ChangeNotifier {
       await p.setBool(_kSeeded, true);
       await state._persistTrees();
     }
+    // Migration: older versions allowed multiple families. Keep the
+    // family the profile is bound to (else the first) and merge every
+    // other family's people into it, so nobody is lost.
+    if (state.trees.length > 1) {
+      state.trees = [state._mergeIntoOne(state.trees)];
+      await state._persistTrees();
+    }
+    state._enforceSingleClaim();
     state.ready = true;
     return state;
   }
@@ -140,11 +165,97 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// The one family this person belongs to, or null before they create
+  /// or join one.
+  FamilyTree? get myFamily => trees.isEmpty ? null : trees.first;
+  bool get hasFamily => trees.isNotEmpty;
+
+  /// The person in [myFamily] bound to this user ("this is me"), if any.
+  Member? get myProfile {
+    for (final m in myFamily?.members ?? const <Member>[]) {
+      if (m.claimedByMe) return m;
+    }
+    return null;
+  }
+
+  void _enforceSingleClaim() {
+    var seen = false;
+    for (final tree in trees) {
+      for (final m in tree.members) {
+        if (m.claimedByMe && seen) m.claimedByMe = false;
+        if (m.claimedByMe) seen = true;
+      }
+    }
+  }
+
+  /// Merge [all] into a single family, remapping member ids that would
+  /// collide and keeping parent/spouse links intact.
+  FamilyTree _mergeIntoOne(List<FamilyTree> all) {
+    final claimed = all.where((t) => t.members.any((m) => m.claimedByMe));
+    final base = claimed.length == 1 ? claimed.first : all.first;
+    for (final other in all) {
+      if (other.id == base.id) continue;
+      _mergePeopleInto(base, other);
+    }
+    return base;
+  }
+
+  void _mergePeopleInto(FamilyTree base, FamilyTree other) {
+    final idMap = <String, String>{};
+    for (final m in other.members) {
+      idMap[m.id] = base.byId(m.id) == null ? m.id : newId();
+    }
+    String? remap(String? id) => id == null ? null : idMap[id];
+    for (final m in other.members) {
+      final copy = m.copy();
+      // Member.id is final; rebuild through JSON with remapped links.
+      final json = copy.toJson()
+        ..['id'] = idMap[m.id]
+        ..['fatherId'] = remap(m.fatherId)
+        ..['motherId'] = remap(m.motherId)
+        ..['spouseId'] = remap(m.spouseId)
+        ..['claimedByMe'] =
+            m.claimedByMe && !base.members.any((x) => x.claimedByMe);
+      base.members.add(Member.fromJson(json));
+    }
+  }
+
+  /// Create the user's one family. Blocked when they already belong to
+  /// one — they must leave it first (see [leaveFamily]).
   Future<FamilyTree> addTree(String name) async {
+    if (hasFamily) throw const OneFamilyException();
     final tree = FamilyTree(id: newId(), name: name.trim());
     trees.add(tree);
     await _save();
     return tree;
+  }
+
+  /// Leave/unbind from the current family so a different one can be
+  /// created or joined. The local copy is removed; callers must confirm
+  /// with the user first.
+  Future<void> leaveFamily() async {
+    trees = [];
+    matchDecisions = {};
+    await _prefs.setString(_kMatchDecisions, '{}');
+    await _save();
+  }
+
+  /// Bind [member] as this user's profile. Only one profile can be
+  /// bound, in the one family.
+  Future<void> bindMyProfile(Member member) async {
+    final tree = myFamily;
+    if (tree == null || tree.byId(member.id) == null) return;
+    for (final m in tree.members) {
+      m.claimedByMe = m.id == member.id;
+    }
+    await _save();
+  }
+
+  Future<void> unbindMyProfile() async {
+    for (final m in myFamily?.members ?? const <Member>[]) {
+      m.claimedByMe = false;
+    }
+    await _save();
   }
 
   Future<void> renameTree(FamilyTree tree, String name) async {
@@ -158,7 +269,54 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> upsertMember(FamilyTree tree, Member member) async {
+    if (member.claimedByMe) {
+      for (final m in tree.members) {
+        if (m.id != member.id) m.claimedByMe = false;
+      }
+    }
     tree.upsertMember(member);
+    await _save();
+  }
+
+  /// Add a father/mother for [child] inside the same family — this is
+  /// how grandparents, great-grandfather and great-grandmother (and
+  /// every generation above) are added. Returns the new ancestor.
+  Future<Member> addAncestor(
+    FamilyTree tree,
+    Member child, {
+    required bool father,
+    required String name,
+  }) async {
+    final ancestor = Member(
+      id: newId(),
+      name: name.trim(),
+      gender: father ? Gender.male : Gender.female,
+    );
+    tree.members.add(ancestor);
+    await linkAncestor(tree, child, ancestor, father: father);
+    return ancestor;
+  }
+
+  /// Link [ancestor] as [child]'s father/mother in the same family.
+  Future<void> linkAncestor(
+    FamilyTree tree,
+    Member child,
+    Member ancestor, {
+    required bool father,
+  }) async {
+    final c = tree.byId(child.id) ?? child;
+    final a = tree.byId(ancestor.id) ?? ancestor;
+    if (father) {
+      c.fatherId = a.id;
+    } else {
+      c.motherId = a.id;
+    }
+    // Keep the parents married to each other when both are known.
+    final otherParent = tree.byId(father ? c.motherId : c.fatherId);
+    if (otherParent != null && otherParent.spouseId == null) {
+      otherParent.spouseId = a.id;
+      a.spouseId = otherParent.id;
+    }
     await _save();
   }
 
@@ -167,18 +325,27 @@ class AppState extends ChangeNotifier {
     await _save();
   }
 
-  /// Merge imported trees by id (same id replaces, new ids are added).
+  /// Import people into the user's one family. Importing never creates
+  /// a second family: with no family yet the first import becomes it
+  /// (further imports merge in); with a family, imported people merge
+  /// into it. A same-id import (sync pull) replaces the family copy.
+  /// Returns how many people were imported.
   Future<int> importTrees(List<FamilyTree> imported) async {
+    var people = 0;
     for (final tree in imported) {
-      final i = trees.indexWhere((t) => t.id == tree.id);
-      if (i >= 0) {
-        trees[i] = tree;
+      people += tree.members.length;
+      final mine = myFamily;
+      if (mine == null) {
+        trees = [tree];
+      } else if (tree.id == mine.id) {
+        trees = [tree];
       } else {
-        trees.add(tree);
+        _mergePeopleInto(mine, tree);
       }
     }
+    _enforceSingleClaim();
     await _save();
-    return imported.length;
+    return people;
   }
 
   Future<void> setLocale(Locale value) async {
@@ -222,32 +389,50 @@ class AppState extends ChangeNotifier {
     await _save();
   }
 
-  /// Join a family already on this device (shared/imported) by its code and
-  /// bind your profile: claims a same-name member, else creates one.
-  /// Returns the joined tree, or null when no local family has that code.
-  Future<FamilyTree?> joinWithCodeLocal(String code, String profileName) async {
+  /// Join a family by its code and bind your profile: claims a same-name
+  /// member, else creates one. Only someone with no family yet can join
+  /// — when this device already belongs to a family, a code for a
+  /// different family throws [OneFamilyException] (leave first), while
+  /// the family's own code simply binds the profile.
+  /// Returns the joined tree, or null when the code is unknown locally
+  /// (online join is handled by the caller when a server is configured).
+  Future<FamilyTree?> joinWithCodeLocal(
+    String code,
+    String profileName, {
+    FamilyTree? joinedTree,
+  }) async {
     if (!isValidFamilyCode(code)) return null;
     final normalized = normalizeFamilyCode(code);
-    for (final tree in trees) {
-      if (tree.inviteCode == null ||
-          normalizeFamilyCode(tree.inviteCode!) != normalized) {
-        continue;
-      }
-      final name = profileName.trim();
-      if (name.isNotEmpty && !tree.members.any((m) => m.claimedByMe)) {
-        final existing = tree.members.where(
-          (m) => normalizeName(m.name) == normalizeName(name),
-        );
-        if (existing.isNotEmpty) {
-          existing.first.claimedByMe = true;
-        } else {
-          tree.members.add(Member(id: newId(), name: name, claimedByMe: true));
-        }
-      }
-      await _save();
-      return tree;
+    final mine = myFamily;
+    final target =
+        joinedTree ??
+        (mine != null &&
+                mine.inviteCode != null &&
+                normalizeFamilyCode(mine.inviteCode!) == normalized
+            ? mine
+            : null);
+    if (target == null) {
+      if (mine != null) throw const OneFamilyException();
+      return null;
     }
-    return null;
+    if (mine != null && mine.id != target.id) {
+      throw const OneFamilyException();
+    }
+    if (mine == null) trees = [target];
+    final tree = trees.first;
+    final name = profileName.trim();
+    if (name.isNotEmpty && !tree.members.any((m) => m.claimedByMe)) {
+      final existing = tree.members.where(
+        (m) => normalizeName(m.name) == normalizeName(name),
+      );
+      if (existing.isNotEmpty) {
+        existing.first.claimedByMe = true;
+      } else {
+        tree.members.add(Member(id: newId(), name: name, claimedByMe: true));
+      }
+    }
+    await _save();
+    return tree;
   }
 
   Future<void> decideMatch(String key, String decision) async {
@@ -256,7 +441,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Offline recommendations of [tree] against every other local family.
+  /// Offline recommendations of [tree] against other local families.
+  /// With the one-family rule there is no second local family, so this
+  /// is normally empty; online recommendations cover distant relatives.
   List<RelativeRecommendation> recommendationsFor(FamilyTree tree) {
     final all = <RelativeRecommendation>[];
     for (final other in trees) {
@@ -293,6 +480,41 @@ class AppState extends ChangeNotifier {
     await _save();
   }
 
+  /// Set [member]'s profile photo from an uploaded/cropped image.
+  /// When a backend + token are configured the JPEG is uploaded and
+  /// the returned URL stored; otherwise (or on upload failure) the
+  /// compressed image is stored locally as a data URI so the photo
+  /// still shows everywhere offline. Returns true when uploaded.
+  Future<bool> setProfilePhoto(
+    FamilyTree tree,
+    Member member,
+    PickedProfilePhoto photo,
+  ) async {
+    var stored = photo.dataUri;
+    var uploaded = false;
+    if (syncConfigured && (apiToken?.isNotEmpty ?? false)) {
+      try {
+        stored = await api.uploadMemberPhoto(tree.id, member.id, photo.bytes);
+        uploaded = true;
+      } catch (_) {
+        uploaded = false; // fall back to local data URI below
+      }
+    }
+    member.photoUrl = stored;
+    if (!member.photoUrls.contains(stored)) {
+      member.photoUrls.insert(0, stored);
+    }
+    await _save();
+    return uploaded;
+  }
+
+  Future<void> removeProfilePhoto(FamilyTree tree, Member member) async {
+    final old = member.photoUrl;
+    member.photoUrl = null;
+    if (old != null) member.photoUrls.remove(old);
+    await _save();
+  }
+
   Future<void> addEvent(FamilyTree tree, Member member, LifeEvent event) async {
     member.events.add(event);
     await _save();
@@ -307,14 +529,14 @@ class AppState extends ChangeNotifier {
     await _save();
   }
 
+  /// Import GEDCOM people into the one family (never a second family).
   Future<FamilyTree> importGedcom(
     String text, {
     String name = 'Imported family',
   }) async {
     final tree = importGedcomTree(text, name: name);
-    trees.add(tree);
-    await _save();
-    return tree;
+    await importTrees([tree]);
+    return myFamily!;
   }
 
   ApiClient get api => ApiClient(baseUrl: apiBaseUrl, token: apiToken);

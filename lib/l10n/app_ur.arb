@@ -1,8 +1,8 @@
 {
   "@@locale": "ur",
   "appTitle": "خاندانی شجرہ ساز",
-  "myFamilies": "میرے خاندان",
-  "newFamily": "نیا خاندان",
+  "myFamilies": "میرا خاندان",
+  "newFamily": "میرا خاندان بنائیں",
   "familyName": "خاندان کا نام",
   "create": "بنائیں",
   "cancel": "منسوخ کریں",
@@ -57,7 +57,7 @@
   "deleteFamilyTitle": "خاندان حذف کریں؟",
   "deleteMemberTitle": "فرد حذف کریں؟",
   "deleteConfirm": "\"{name}\" مستقل طور پر حذف ہو جائے گا۔",
-  "noFamilies": "ابھی کوئی خاندان نہیں۔ اپنا پہلا خاندان بنائیں۔",
+  "noFamilies": "ابھی آپ کا کوئی خاندان نہیں۔ اپنا ایک خاندان بنائیں یا فیملی کوڈ سے شامل ہوں۔",
   "noMembers": "ابھی کوئی فرد نہیں۔ پہلا فرد شامل کریں۔",
   "noResults": "کوئی مماثل فرد نہیں",
   "demoFamily": "نمونہ خاندان",
@@ -105,7 +105,7 @@
   "hideLiving": "زندہ افراد چھپائیں",
   "hideLivingHint": "زندہ ارکان تلاش اور دیکھنے والوں سے چھپے رہیں گے۔",
   "recommendations": "ممکنہ رشتہ دار",
-  "noRecommendations": "ابھی کوئی ممکنہ رشتہ دار نہیں ملا۔ خاندان کی دوسری شاخ شامل کریں یا ظاہر کرنا آن کریں۔",
+  "noRecommendations": "ابھی کوئی ممکنہ رشتہ دار نہیں ملا۔ مزید بزرگ شامل کریں یا ظاہر کرنا آن کریں۔",
   "commonAncestor": "مشترکہ بزرگ",
   "possibleSamePerson": "ممکنہ ایک ہی شخص",
   "matchScore": "{score}% مماثلت",
@@ -183,7 +183,7 @@
   "birthday": "سالگرہ",
   "anniversary": "شادی کی سالگرہ",
   "remembrance": "یاد کا دن",
-  "daysAway": "{count} دن میں",
+  "daysAway": "{count, plural, =1{1 دن میں} other{{count} دن میں}}",
   "turningYears": "{years} سال کے ہو رہے ہیں",
   "yearsSince": "{years} سال",
   "places": "مقامات",
@@ -224,12 +224,141 @@
   "filterMemories": "یادوں کے ساتھ",
   "filterRoots": "جڑیں",
   "onboardingTitle": "اپنی خاندانی کہانی میں خوش آمدید",
-  "onboardingBody": "لوگ، تصاویر، مقامات اور یادیں شامل کریں۔ فیملی کوڈ شیئر کریں تاکہ دور کے رشتے دار شامل ہو سکیں۔",
+  "onboardingBody": "ایک شخص کا ایک ہی خاندان ہوتا ہے۔ لوگ، تصاویر، مقامات اور یادیں شامل کریں — پردادا اور پردادی سمیت۔ فیملی کوڈ شیئر کریں تاکہ دور کے رشتے دار شامل ہو کر اپنا پروفائل جوڑ سکیں۔",
   "gotIt": "سمجھ گیا",
   "exploreDemo": "ڈیمو خاندان دیکھیں",
   "noReminders": "جلد کوئی سالگرہ نہیں آ رہی۔",
   "noTimeline": "ٹائم لائن کے لیے تاریخیں شامل کریں۔",
   "noPlaces": "مقامات یہاں دیکھنے کے لیے جائے پیدائش شامل کریں۔",
   "bornIn": "{place} میں پیدا ہوئے",
-  "memberPhoto": "{name} کی تصویر"
+  "memberPhoto": "{name} کی تصویر",
+  "oneFamilyTitle": "ایک شخص، ایک خاندان",
+  "oneFamilyBody": "آپ پہلے ہی اس خاندان کا حصہ ہیں، اس لیے دوسرا خاندان نہیں بنا سکتے اور نہ شامل ہو سکتے ہیں۔ اسی میں مزید لوگ شامل کریں — والدین، دادا دادی، پردادا پردادی اور ان سے اوپر کی ہر نسل۔",
+  "leaveFamily": "خاندان چھوڑیں",
+  "leaveFamilyTitle": "یہ خاندان چھوڑیں؟",
+  "leaveFamilyBody": "آپ کا پروفائل \"{name}\" سے الگ ہو جائے گا اور یہ آلہ اسے مزید نہیں دکھائے گا۔ اس کے بعد ہی آپ دوسرا خاندان بنا یا شامل ہو سکتے ہیں۔",
+  "@leaveFamilyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "چھوڑیں",
+  "alreadyOneFamily": "آپ پہلے ہی ایک خاندان کا حصہ ہیں۔ دوسرا خاندان بنانے یا شامل ہونے کے لیے پہلے اسے چھوڑیں۔",
+  "joinOnlyNoFamily": "کوڈ سے شامل ہونا صرف اس کے لیے ہے جو ابھی کسی خاندان کا حصہ نہ ہو۔",
+  "thisIsMe": "یہ میں ہوں",
+  "unbindProfile": "میرا پروفائل الگ کریں",
+  "myProfile": "میرا پروفائل",
+  "addFather": "والد شامل کریں",
+  "addMother": "والدہ شامل کریں",
+  "addFatherOf": "{name} کے والد شامل کریں",
+  "@addFatherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addMotherOf": "{name} کی والدہ شامل کریں",
+  "@addMotherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBoundTo": "آپ کا پروفائل: {name}",
+  "@profileBoundTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importIntoMyFamily": "درآمد شدہ لوگ آپ کے ایک خاندان میں شامل ہوتے ہیں۔",
+  "uploadPhoto": "پروفائل تصویر اپ لوڈ کریں",
+  "changePhoto": "تصویر بدلیں",
+  "removePhoto": "تصویر ہٹائیں",
+  "takePhoto": "تصویر لیں",
+  "chooseFromGallery": "گیلری سے منتخب کریں",
+  "usePhotoUrl": "تصویر کا لنک استعمال کریں",
+  "cropPhoto": "تصویر کاٹیں",
+  "usePhoto": "تصویر استعمال کریں",
+  "dragToPosition": "جگہ بدلنے کے لیے کھینچیں، زوم کے لیے سلائیڈر استعمال کریں",
+  "profilePhoto": "پروفائل تصویر",
+  "photoUploadFailed": "تصویر اپ لوڈ نہ ہو سکی۔ یہ اسی آلے پر محفوظ ہو گئی ہے۔",
+  "parentsChildren": "والدین سے بچے",
+  "spouseLink": "شریک حیات کا تعلق",
+  "generationLabel": "نسل {number}",
+  "@generationLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard": "ڈیش بورڈ",
+  "familyMap": "خاندانی نقشہ",
+  "whereRelativesLive": "رشتہ دار کہاں رہتے ہیں",
+  "livingCity": "رہائشی شہر",
+  "livingCountry": "رہائشی ملک",
+  "showOnMap": "خاندانی نقشے پر دکھائیں",
+  "showOnMapHint": "صرف شہر، درست پتہ کبھی نہیں۔ جب تک آپ آن نہ کریں، بند رہے گا۔",
+  "mapPrivacyNote": "پن شہر کے مرکز پر ہے۔ درست گھر کبھی محفوظ یا ظاہر نہیں ہوتا۔",
+  "noMapLocations": "ابھی نقشے پر کوئی رشتہ دار نہیں۔ رہائشی شہر لکھیں اور ”خاندانی نقشے پر دکھائیں“ آن کریں۔",
+  "quickActions": "فوری اعمال",
+  "recentMembers": "خاندان کے افراد",
+  "viewMap": "نقشہ دیکھیں",
+  "citiesCount": "{count, plural, =1{1 شہر} other{{count} شہر}}",
+  "@citiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countriesCount": "{count, plural, =1{1 ملک} other{{count} ممالک}}",
+  "@countriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativesHere": "{count, plural, =1{1 رشتہ دار} other{{count} رشتہ دار}}",
+  "@relativesHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenFromMap": "{count, plural, =1{1 زندہ رشتہ دار ظاہر نہیں (پرائیویسی یا شہر نہیں)} other{{count} زندہ رشتہ دار ظاہر نہیں (پرائیویسی یا شہر نہیں)}}",
+  "@hiddenFromMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCompleteness": "پروفائل کی تکمیل",
+  "livingIn": "{place} میں رہائش",
+  "@livingIn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "openTree": "شجرہ کھولیں",
+  "noRemindersSoon": "اگلے 60 دن میں کوئی سالگرہ یا شادی کی سالگرہ نہیں۔",
+  "@daysAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "آج"
 }

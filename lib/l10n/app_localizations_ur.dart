@@ -13,10 +13,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appTitle => 'خاندانی شجرہ ساز';
 
   @override
-  String get myFamilies => 'میرے خاندان';
+  String get myFamilies => 'میرا خاندان';
 
   @override
-  String get newFamily => 'نیا خاندان';
+  String get newFamily => 'میرا خاندان بنائیں';
 
   @override
   String get familyName => 'خاندان کا نام';
@@ -183,7 +183,8 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get noFamilies => 'ابھی کوئی خاندان نہیں۔ اپنا پہلا خاندان بنائیں۔';
+  String get noFamilies =>
+      'ابھی آپ کا کوئی خاندان نہیں۔ اپنا ایک خاندان بنائیں یا فیملی کوڈ سے شامل ہوں۔';
 
   @override
   String get noMembers => 'ابھی کوئی فرد نہیں۔ پہلا فرد شامل کریں۔';
@@ -320,7 +321,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noRecommendations =>
-      'ابھی کوئی ممکنہ رشتہ دار نہیں ملا۔ خاندان کی دوسری شاخ شامل کریں یا ظاہر کرنا آن کریں۔';
+      'ابھی کوئی ممکنہ رشتہ دار نہیں ملا۔ مزید بزرگ شامل کریں یا ظاہر کرنا آن کریں۔';
 
   @override
   String get commonAncestor => 'مشترکہ بزرگ';
@@ -433,7 +434,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String daysAway(int count) {
-    return '$count دن میں';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن میں',
+      one: '1 دن میں',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -564,7 +571,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'لوگ، تصاویر، مقامات اور یادیں شامل کریں۔ فیملی کوڈ شیئر کریں تاکہ دور کے رشتے دار شامل ہو سکیں۔';
+      'ایک شخص کا ایک ہی خاندان ہوتا ہے۔ لوگ، تصاویر، مقامات اور یادیں شامل کریں — پردادا اور پردادی سمیت۔ فیملی کوڈ شیئر کریں تاکہ دور کے رشتے دار شامل ہو کر اپنا پروفائل جوڑ سکیں۔';
 
   @override
   String get gotIt => 'سمجھ گیا';
@@ -590,4 +597,214 @@ class AppLocalizationsUr extends AppLocalizations {
   String memberPhoto(String name) {
     return '$name کی تصویر';
   }
+
+  @override
+  String get oneFamilyTitle => 'ایک شخص، ایک خاندان';
+
+  @override
+  String get oneFamilyBody =>
+      'آپ پہلے ہی اس خاندان کا حصہ ہیں، اس لیے دوسرا خاندان نہیں بنا سکتے اور نہ شامل ہو سکتے ہیں۔ اسی میں مزید لوگ شامل کریں — والدین، دادا دادی، پردادا پردادی اور ان سے اوپر کی ہر نسل۔';
+
+  @override
+  String get leaveFamily => 'خاندان چھوڑیں';
+
+  @override
+  String get leaveFamilyTitle => 'یہ خاندان چھوڑیں؟';
+
+  @override
+  String leaveFamilyBody(String name) {
+    return 'آپ کا پروفائل \"$name\" سے الگ ہو جائے گا اور یہ آلہ اسے مزید نہیں دکھائے گا۔ اس کے بعد ہی آپ دوسرا خاندان بنا یا شامل ہو سکتے ہیں۔';
+  }
+
+  @override
+  String get leave => 'چھوڑیں';
+
+  @override
+  String get alreadyOneFamily =>
+      'آپ پہلے ہی ایک خاندان کا حصہ ہیں۔ دوسرا خاندان بنانے یا شامل ہونے کے لیے پہلے اسے چھوڑیں۔';
+
+  @override
+  String get joinOnlyNoFamily =>
+      'کوڈ سے شامل ہونا صرف اس کے لیے ہے جو ابھی کسی خاندان کا حصہ نہ ہو۔';
+
+  @override
+  String get thisIsMe => 'یہ میں ہوں';
+
+  @override
+  String get unbindProfile => 'میرا پروفائل الگ کریں';
+
+  @override
+  String get myProfile => 'میرا پروفائل';
+
+  @override
+  String get addFather => 'والد شامل کریں';
+
+  @override
+  String get addMother => 'والدہ شامل کریں';
+
+  @override
+  String addFatherOf(String name) {
+    return '$name کے والد شامل کریں';
+  }
+
+  @override
+  String addMotherOf(String name) {
+    return '$name کی والدہ شامل کریں';
+  }
+
+  @override
+  String profileBoundTo(String name) {
+    return 'آپ کا پروفائل: $name';
+  }
+
+  @override
+  String get importIntoMyFamily =>
+      'درآمد شدہ لوگ آپ کے ایک خاندان میں شامل ہوتے ہیں۔';
+
+  @override
+  String get uploadPhoto => 'پروفائل تصویر اپ لوڈ کریں';
+
+  @override
+  String get changePhoto => 'تصویر بدلیں';
+
+  @override
+  String get removePhoto => 'تصویر ہٹائیں';
+
+  @override
+  String get takePhoto => 'تصویر لیں';
+
+  @override
+  String get chooseFromGallery => 'گیلری سے منتخب کریں';
+
+  @override
+  String get usePhotoUrl => 'تصویر کا لنک استعمال کریں';
+
+  @override
+  String get cropPhoto => 'تصویر کاٹیں';
+
+  @override
+  String get usePhoto => 'تصویر استعمال کریں';
+
+  @override
+  String get dragToPosition =>
+      'جگہ بدلنے کے لیے کھینچیں، زوم کے لیے سلائیڈر استعمال کریں';
+
+  @override
+  String get profilePhoto => 'پروفائل تصویر';
+
+  @override
+  String get photoUploadFailed =>
+      'تصویر اپ لوڈ نہ ہو سکی۔ یہ اسی آلے پر محفوظ ہو گئی ہے۔';
+
+  @override
+  String get parentsChildren => 'والدین سے بچے';
+
+  @override
+  String get spouseLink => 'شریک حیات کا تعلق';
+
+  @override
+  String generationLabel(int number) {
+    return 'نسل $number';
+  }
+
+  @override
+  String get dashboard => 'ڈیش بورڈ';
+
+  @override
+  String get familyMap => 'خاندانی نقشہ';
+
+  @override
+  String get whereRelativesLive => 'رشتہ دار کہاں رہتے ہیں';
+
+  @override
+  String get livingCity => 'رہائشی شہر';
+
+  @override
+  String get livingCountry => 'رہائشی ملک';
+
+  @override
+  String get showOnMap => 'خاندانی نقشے پر دکھائیں';
+
+  @override
+  String get showOnMapHint =>
+      'صرف شہر، درست پتہ کبھی نہیں۔ جب تک آپ آن نہ کریں، بند رہے گا۔';
+
+  @override
+  String get mapPrivacyNote =>
+      'پن شہر کے مرکز پر ہے۔ درست گھر کبھی محفوظ یا ظاہر نہیں ہوتا۔';
+
+  @override
+  String get noMapLocations =>
+      'ابھی نقشے پر کوئی رشتہ دار نہیں۔ رہائشی شہر لکھیں اور ”خاندانی نقشے پر دکھائیں“ آن کریں۔';
+
+  @override
+  String get quickActions => 'فوری اعمال';
+
+  @override
+  String get recentMembers => 'خاندان کے افراد';
+
+  @override
+  String get viewMap => 'نقشہ دیکھیں';
+
+  @override
+  String citiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شہر',
+      one: '1 شہر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ممالک',
+      one: '1 ملک',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativesHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رشتہ دار',
+      one: '1 رشتہ دار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hiddenFromMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زندہ رشتہ دار ظاہر نہیں (پرائیویسی یا شہر نہیں)',
+      one: '1 زندہ رشتہ دار ظاہر نہیں (پرائیویسی یا شہر نہیں)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileCompleteness => 'پروفائل کی تکمیل';
+
+  @override
+  String livingIn(String place) {
+    return '$place میں رہائش';
+  }
+
+  @override
+  String get openTree => 'شجرہ کھولیں';
+
+  @override
+  String get noRemindersSoon =>
+      'اگلے 60 دن میں کوئی سالگرہ یا شادی کی سالگرہ نہیں۔';
+
+  @override
+  String get today => 'آج';
 }

@@ -36,7 +36,8 @@ Future<void> _loadFonts() async {
     '$noto/NotoSansDevanagari-Regular.ttf',
     '$noto/NotoSansDevanagari-Bold.ttf',
   ]);
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
+  final flutterRoot =
+      Platform.environment['FLUTTER_ROOT'] ??
       '${Platform.environment['HOME']}/workspace/tools/flutter';
   await load('MaterialIcons', [
     '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
@@ -53,57 +54,148 @@ void main() {
     final state = await AppState.load(demoName: 'Demo Family');
     await state.markOnboardingSeen();
     await tester.pumpWidget(FamilyTreeApp(state: state));
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/home-light.png'));
+    await tester.runAsync(() async {
+      final context = tester.element(find.byType(MaterialApp));
+      for (final id in [
+        'ggp1',
+        'ggp2',
+        'gp1',
+        'gp2',
+        'p1',
+        'p2',
+        'a1',
+        'c1',
+        'c2',
+      ]) {
+        await precacheImage(AssetImage('assets/demo/$id.jpg'), context);
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/home-light.png',
+      ),
+    );
 
-    await tester.tap(find.text('Demo Family'));
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/tree-light.png'));
+    // Dashboard scrolled: map preview + reminders.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/dashboard-light.png',
+      ),
+    );
+    // Family map: pins/clusters + city list.
+    await tester.tap(find.text('View map'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/map-light.png',
+      ),
+    );
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.scrollUntilVisible(
+      find.text('Demo Family'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+
+    await tester.tap(find.text('Demo Family').last);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/tree-light.png',
+      ),
+    );
 
     await tester.tap(find.text('Insights'));
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/insights-light.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/insights-light.png',
+      ),
+    );
 
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.byIcon(Icons.people_outline).first);
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/connect-light.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/connect-light.png',
+      ),
+    );
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
 
     // Settings light via popup menu
     await tester.tapAt(const Offset(465, 28));
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Settings').last);
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/settings-light.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/settings-light.png',
+      ),
+    );
 
     await state.setThemeMode(ThemeMode.dark);
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/settings-dark.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/settings-dark.png',
+      ),
+    );
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Demo Family'));
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/tree-dark.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/tree-dark.png',
+      ),
+    );
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
 
     await state.setThemeMode(ThemeMode.light);
     await state.setLocale(const Locale('ur'));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(FamilyTreeApp(state: state));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 600)); await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('../../your_files/family-tree-screenshots/home-urdu.png'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile(
+        '../../your_files/family-tree-screenshots/home-urdu.png',
+      ),
+    );
   });
 }

@@ -72,6 +72,33 @@ Future<bool> confirmDelete(
   return result ?? false;
 }
 
+/// Confirmation before leaving/unbinding from the one family. Only
+/// after leaving can a different family be created or joined.
+Future<bool> confirmLeaveFamily(BuildContext context, String name) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.leaveFamilyTitle),
+      content: Text(l10n.leaveFamilyBody(name)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.leave),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
 /// Export dialog: selectable JSON text plus copy-to-clipboard.
 Future<void> showExportDialog(BuildContext context, String json) async {
   final l10n = AppLocalizations.of(context);
@@ -272,105 +299,105 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settings)),
       body: HeritageBackground(
         child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.language),
-            title: Text(l10n.language),
-            subtitle: Text(
-              AppState.languageNames[state.locale.languageCode] ?? '',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLanguagePicker(context),
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.theme, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto),
-                label: Text(l10n.system),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.language),
+              title: Text(l10n.language),
+              subtitle: Text(
+                AppState.languageNames[state.locale.languageCode] ?? '',
               ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode),
-                label: Text(l10n.light),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode),
-                label: Text(l10n.dark),
-              ),
-            ],
-            selected: {state.themeMode},
-            onSelectionChanged: (s) => state.setThemeMode(s.first),
-          ),
-          const Divider(height: 40),
-          TextField(
-            controller: _url,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: l10n.apiBaseUrl,
-              hintText: 'https://api.example.com',
-              helperText: state.syncConfigured ? null : l10n.offlineMode,
-              border: const OutlineInputBorder(),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLanguagePicker(context),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.apiHint, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: l10n.apiEmail,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            decoration: InputDecoration(
-              labelText: l10n.apiPassword,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _busy || _url.text.trim().isEmpty
-                      ? null
-                      : () => _sync(true),
-                  icon: const Icon(Icons.cloud_upload_outlined),
-                  label: Text(l10n.syncPush),
+            const SizedBox(height: 8),
+            Text(l10n.theme, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<ThemeMode>(
+              segments: [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: const Icon(Icons.brightness_auto),
+                  label: Text(l10n.system),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _busy || _url.text.trim().isEmpty
-                      ? null
-                      : () => _sync(false),
-                  icon: const Icon(Icons.cloud_download_outlined),
-                  label: Text(l10n.syncPull),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: const Icon(Icons.light_mode),
+                  label: Text(l10n.light),
                 ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: const Icon(Icons.dark_mode),
+                  label: Text(l10n.dark),
+                ),
+              ],
+              selected: {state.themeMode},
+              onSelectionChanged: (s) => state.setThemeMode(s.first),
+            ),
+            const Divider(height: 40),
+            TextField(
+              controller: _url,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.apiBaseUrl,
+                hintText: 'https://api.example.com',
+                helperText: state.syncConfigured ? null : l10n.offlineMode,
+                border: const OutlineInputBorder(),
               ),
-            ],
-          ),
-          if (_busy) ...[
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.apiHint, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
-            const Center(child: CircularProgressIndicator()),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.apiEmail,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: l10n.apiPassword,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _busy || _url.text.trim().isEmpty
+                        ? null
+                        : () => _sync(true),
+                    icon: const Icon(Icons.cloud_upload_outlined),
+                    label: Text(l10n.syncPush),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _busy || _url.text.trim().isEmpty
+                        ? null
+                        : () => _sync(false),
+                    icon: const Icon(Icons.cloud_download_outlined),
+                    label: Text(l10n.syncPull),
+                  ),
+                ),
+              ],
+            ),
+            if (_busy) ...[
+              const SizedBox(height: 16),
+              const Center(child: CircularProgressIndicator()),
+            ],
           ],
-        ],
         ),
       ),
     );

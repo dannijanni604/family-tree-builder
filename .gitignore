@@ -51,3 +51,6 @@ backend/node_modules/
 backend/dist/
 backend/*.db
 backend/.env
+
+.tmp/
+test/failures/

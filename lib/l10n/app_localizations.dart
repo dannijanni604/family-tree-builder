@@ -110,13 +110,13 @@ abstract class AppLocalizations {
   /// No description provided for @myFamilies.
   ///
   /// In en, this message translates to:
-  /// **'My Families'**
+  /// **'My Family'**
   String get myFamilies;
 
   /// No description provided for @newFamily.
   ///
   /// In en, this message translates to:
-  /// **'New Family'**
+  /// **'Create my family'**
   String get newFamily;
 
   /// No description provided for @familyName.
@@ -446,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @noFamilies.
   ///
   /// In en, this message translates to:
-  /// **'No families yet. Create your first family.'**
+  /// **'You have no family yet. Create your one family, or join with a family code.'**
   String get noFamilies;
 
   /// No description provided for @noMembers.
@@ -692,7 +692,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRecommendations.
   ///
   /// In en, this message translates to:
-  /// **'No possible relatives found yet. Import or add another family branch, or turn on discoverable.'**
+  /// **'No possible relatives found yet. Add more ancestors, or turn on discoverable.'**
   String get noRecommendations;
 
   /// No description provided for @commonAncestor.
@@ -890,7 +890,7 @@ abstract class AppLocalizations {
   /// No description provided for @daysAway.
   ///
   /// In en, this message translates to:
-  /// **'In {count} days'**
+  /// **'in {count, plural, =1{1 day} other{{count} days}}'**
   String daysAway(int count);
 
   /// No description provided for @turningYears.
@@ -1136,7 +1136,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In en, this message translates to:
-  /// **'Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.'**
+  /// **'One person has one family. Add people, photos, places and memories — including your great-grandfather and great-grandmother. Share your family code so distant relatives can join and bind their profile.'**
   String get onboardingBody;
 
   /// No description provided for @gotIt.
@@ -1180,6 +1180,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo of {name}'**
   String memberPhoto(String name);
+
+  /// No description provided for @oneFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One person, one family'**
+  String get oneFamilyTitle;
+
+  /// No description provided for @oneFamilyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already belong to this family, so you cannot create or join another one. Add more people here instead — parents, grandparents, great-grandfather and great-grandmother, and every generation above them.'**
+  String get oneFamilyBody;
+
+  /// No description provided for @leaveFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave family'**
+  String get leaveFamily;
+
+  /// No description provided for @leaveFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this family?'**
+  String get leaveFamilyTitle;
+
+  /// No description provided for @leaveFamilyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be unbound from \"{name}\" and this device will no longer show it. Only then can you create or join a different family.'**
+  String leaveFamilyBody(String name);
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @alreadyOneFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'You already belong to a family. Leave it first if you want to create or join a different one.'**
+  String get alreadyOneFamily;
+
+  /// No description provided for @joinOnlyNoFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining with a code is only for someone who does not belong to a family yet.'**
+  String get joinOnlyNoFamily;
+
+  /// No description provided for @thisIsMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This is me'**
+  String get thisIsMe;
+
+  /// No description provided for @unbindProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind my profile'**
+  String get unbindProfile;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get myProfile;
+
+  /// No description provided for @addFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Add father'**
+  String get addFather;
+
+  /// No description provided for @addMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mother'**
+  String get addMother;
+
+  /// No description provided for @addFatherOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add father of {name}'**
+  String addFatherOf(String name);
+
+  /// No description provided for @addMotherOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mother of {name}'**
+  String addMotherOf(String name);
+
+  /// No description provided for @profileBoundTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile: {name}'**
+  String profileBoundTo(String name);
+
+  /// No description provided for @importIntoMyFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported people are added to your one family.'**
+  String get importIntoMyFamily;
+
+  /// No description provided for @uploadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload profile photo'**
+  String get uploadPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @usePhotoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo URL'**
+  String get usePhotoUrl;
+
+  /// No description provided for @cropPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo'**
+  String get cropPhoto;
+
+  /// No description provided for @usePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get usePhoto;
+
+  /// No description provided for @dragToPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to position, use slider to zoom'**
+  String get dragToPosition;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhoto;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo could not be uploaded. It was saved on this device.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @parentsChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents to children'**
+  String get parentsChildren;
+
+  /// No description provided for @spouseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse link'**
+  String get spouseLink;
+
+  /// No description provided for @generationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gen {number}'**
+  String generationLabel(int number);
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @familyMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Family map'**
+  String get familyMap;
+
+  /// No description provided for @whereRelativesLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where relatives live'**
+  String get whereRelativesLive;
+
+  /// No description provided for @livingCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Living city'**
+  String get livingCity;
+
+  /// No description provided for @livingCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Living country'**
+  String get livingCountry;
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on family map'**
+  String get showOnMap;
+
+  /// No description provided for @showOnMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'City only, never exact address. Off unless you turn it on.'**
+  String get showOnMapHint;
+
+  /// No description provided for @mapPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins sit on the city centre. Exact homes are never stored or shown.'**
+  String get mapPrivacyNote;
+
+  /// No description provided for @noMapLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'No relatives on the map yet. Add a living city and turn on “Show on family map”.'**
+  String get noMapLocations;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActions;
+
+  /// No description provided for @recentMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Family members'**
+  String get recentMembers;
+
+  /// No description provided for @viewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'View map'**
+  String get viewMap;
+
+  /// No description provided for @citiesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 city} other{{count} cities}}'**
+  String citiesCount(int count);
+
+  /// No description provided for @countriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country} other{{count} countries}}'**
+  String countriesCount(int count);
+
+  /// No description provided for @relativesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 relative} other{{count} relatives}}'**
+  String relativesHere(int count);
+
+  /// No description provided for @hiddenFromMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 living relative not shown (privacy or no city yet)} other{{count} living relatives not shown (privacy or no city yet)}}'**
+  String hiddenFromMap(int count);
+
+  /// No description provided for @profileCompleteness.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile completeness'**
+  String get profileCompleteness;
+
+  /// No description provided for @livingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Living in {place}'**
+  String livingIn(String place);
+
+  /// No description provided for @openTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tree'**
+  String get openTree;
+
+  /// No description provided for @noRemindersSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'No birthdays or anniversaries in the next 60 days.'**
+  String get noRemindersSoon;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,8 @@
 {
   "@@locale": "es",
   "appTitle": "Creador de árbol familiar",
-  "myFamilies": "Mis familias",
-  "newFamily": "Nueva familia",
+  "myFamilies": "Mi familia",
+  "newFamily": "Crear mi familia",
   "familyName": "Nombre de la familia",
   "create": "Crear",
   "cancel": "Cancelar",
@@ -57,7 +57,7 @@
   "deleteFamilyTitle": "¿Eliminar familia?",
   "deleteMemberTitle": "¿Eliminar miembro?",
   "deleteConfirm": "\"{name}\" se eliminará permanentemente.",
-  "noFamilies": "Aún no hay familias. Crea tu primera familia.",
+  "noFamilies": "Aún no tienes familia. Crea tu única familia o únete con un código familiar.",
   "noMembers": "Aún no hay miembros. Añade el primero.",
   "noResults": "Sin miembros coincidentes",
   "demoFamily": "Familia de demostración",
@@ -105,7 +105,7 @@
   "hideLiving": "Ocultar personas vivas",
   "hideLivingHint": "Los miembros vivos se ocultan de las coincidencias y los espectadores.",
   "recommendations": "Posibles parientes",
-  "noRecommendations": "Aún no hay posibles parientes. Añade otra rama familiar o activa la visibilidad.",
+  "noRecommendations": "Aún no hay posibles parientes. Añade más antepasados o activa la visibilidad.",
   "commonAncestor": "Ancestro común",
   "possibleSamePerson": "Posible misma persona",
   "matchScore": "{score}% de coincidencia",
@@ -183,7 +183,7 @@
   "birthday": "Cumpleaños",
   "anniversary": "Aniversario",
   "remembrance": "Recuerdo",
-  "daysAway": "En {count} días",
+  "daysAway": "en {count, plural, =1{1 día} other{{count} días}}",
   "turningYears": "Cumple {years}",
   "yearsSince": "{years} años",
   "places": "Lugares",
@@ -224,12 +224,141 @@
   "filterMemories": "Con recuerdos",
   "filterRoots": "Raíces",
   "onboardingTitle": "Bienvenido a tu historia familiar",
-  "onboardingBody": "Añade personas, fotos, lugares y recuerdos. Comparte tu código para que se unan familiares lejanos.",
+  "onboardingBody": "Una persona tiene una sola familia. Añade personas, fotos, lugares y recuerdos, incluidos tu bisabuelo y tu bisabuela. Comparte tu código para que los familiares lejanos se unan y vinculen su perfil.",
   "gotIt": "Entendido",
   "exploreDemo": "Explora la familia de ejemplo",
   "noReminders": "Sin cumpleaños próximos.",
   "noTimeline": "Añade fechas para ver la cronología.",
   "noPlaces": "Añade lugares para verlos aquí.",
   "bornIn": "Nació en {place}",
-  "memberPhoto": "Foto de {name}"
+  "memberPhoto": "Foto de {name}",
+  "oneFamilyTitle": "Una persona, una familia",
+  "oneFamilyBody": "Ya perteneces a esta familia, así que no puedes crear otra ni unirte a otra. Añade más personas aquí: padres, abuelos, bisabuelo y bisabuela, y cada generación anterior.",
+  "leaveFamily": "Salir de la familia",
+  "leaveFamilyTitle": "¿Salir de esta familia?",
+  "leaveFamilyBody": "Tu perfil se desvinculará de \"{name}\" y este dispositivo dejará de mostrarla. Solo entonces podrás crear una familia diferente o unirte a ella.",
+  "@leaveFamilyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "Salir",
+  "alreadyOneFamily": "Ya perteneces a una familia. Sal de ella primero si quieres crear una diferente o unirte a otra.",
+  "joinOnlyNoFamily": "Unirse con un código es solo para quien aún no pertenece a una familia.",
+  "thisIsMe": "Soy yo",
+  "unbindProfile": "Desvincular mi perfil",
+  "myProfile": "Mi perfil",
+  "addFather": "Añadir padre",
+  "addMother": "Añadir madre",
+  "addFatherOf": "Añadir padre de {name}",
+  "@addFatherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addMotherOf": "Añadir madre de {name}",
+  "@addMotherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBoundTo": "Tu perfil: {name}",
+  "@profileBoundTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importIntoMyFamily": "Las personas importadas se añaden a tu única familia.",
+  "uploadPhoto": "Subir foto de perfil",
+  "changePhoto": "Cambiar foto",
+  "removePhoto": "Quitar foto",
+  "takePhoto": "Tomar foto",
+  "chooseFromGallery": "Elegir de la galería",
+  "usePhotoUrl": "Usar URL de foto",
+  "cropPhoto": "Recortar foto",
+  "usePhoto": "Usar foto",
+  "dragToPosition": "Arrastra para ubicar y usa el control para ampliar",
+  "profilePhoto": "Foto de perfil",
+  "photoUploadFailed": "No se pudo subir la foto. Se guardó en este dispositivo.",
+  "parentsChildren": "De padres a hijos",
+  "spouseLink": "Enlace de cónyuges",
+  "generationLabel": "Gen {number}",
+  "@generationLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard": "Panel",
+  "familyMap": "Mapa familiar",
+  "whereRelativesLive": "Dónde viven los familiares",
+  "livingCity": "Ciudad de residencia",
+  "livingCountry": "País de residencia",
+  "showOnMap": "Mostrar en el mapa familiar",
+  "showOnMapHint": "Solo la ciudad, nunca la dirección exacta. Desactivado hasta que lo actives.",
+  "mapPrivacyNote": "Los marcadores están en el centro de la ciudad. Nunca se guardan ni muestran hogares exactos.",
+  "noMapLocations": "Aún no hay familiares en el mapa. Añade una ciudad de residencia y activa «Mostrar en el mapa familiar».",
+  "quickActions": "Acciones rápidas",
+  "recentMembers": "Miembros de la familia",
+  "viewMap": "Ver mapa",
+  "citiesCount": "{count, plural, =1{1 ciudad} other{{count} ciudades}}",
+  "@citiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countriesCount": "{count, plural, =1{1 país} other{{count} países}}",
+  "@countriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativesHere": "{count, plural, =1{1 familiar} other{{count} familiares}}",
+  "@relativesHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenFromMap": "{count, plural, =1{1 familiar vivo no mostrado (privacidad o sin ciudad)} other{{count} familiares vivos no mostrados (privacidad o sin ciudad)}}",
+  "@hiddenFromMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCompleteness": "Perfiles completos",
+  "livingIn": "Vive en {place}",
+  "@livingIn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "openTree": "Abrir árbol",
+  "noRemindersSoon": "Sin cumpleaños ni aniversarios en los próximos 60 días.",
+  "@daysAway": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "Hoy"
 }

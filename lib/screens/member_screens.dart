@@ -4,16 +4,30 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../models.dart';
+import '../services/photo_service.dart';
 import '../widgets/design.dart';
+import '../widgets/photo_picker.dart';
 import '../widgets/tree_canvas.dart';
 import 'dialogs.dart';
 
 /// Add / edit member form. Returns via [AppState] persistence on save.
 class MemberFormScreen extends StatefulWidget {
-  const MemberFormScreen({super.key, required this.tree, this.existing});
+  const MemberFormScreen({
+    super.key,
+    required this.tree,
+    this.existing,
+    this.child,
+    this.childFather,
+  });
 
   final FamilyTree tree;
   final Member? existing;
+
+  /// When adding an ancestor: the person this new member is the
+  /// father ([childFather] true) or mother of. Adding a father's
+  /// father is how great-grandfather enters the same family.
+  final Member? child;
+  final bool? childFather;
 
   @override
   State<MemberFormScreen> createState() => _MemberFormScreenState();
@@ -26,6 +40,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   late final TextEditingController _photoUrl;
   late final TextEditingController _birthPlace;
   late final TextEditingController _occupation;
+  late final TextEditingController _livingCity;
+  late final TextEditingController _livingCountry;
+  bool _showOnMap = false;
   DateTime? _marriage;
   late Gender _gender;
   DateTime? _birth;
@@ -33,6 +50,8 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   String? _fatherId;
   String? _motherId;
   String? _spouseId;
+  PickedProfilePhoto? _pickedPhoto;
+  String? _photoValue;
 
   @override
   void initState() {
@@ -43,13 +62,23 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     _photoUrl = TextEditingController(text: e?.photoUrl ?? '');
     _birthPlace = TextEditingController(text: e?.birthPlace ?? '');
     _occupation = TextEditingController(text: e?.occupation ?? '');
+    _livingCity = TextEditingController(text: e?.livingCity ?? '');
+    _livingCountry = TextEditingController(text: e?.livingCountry ?? '');
+    _showOnMap = e?.showOnMap ?? false;
     _marriage = e?.marriageDate;
-    _gender = e?.gender ?? Gender.other;
+    _gender =
+        e?.gender ??
+        (widget.childFather == null
+            ? Gender.other
+            : widget.childFather!
+            ? Gender.male
+            : Gender.female);
     _birth = e?.birthDate;
     _death = e?.deathDate;
     _fatherId = e?.fatherId;
     _motherId = e?.motherId;
     _spouseId = e?.spouseId;
+    _photoValue = e?.photoUrl;
   }
 
   @override
@@ -59,11 +88,15 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     _photoUrl.dispose();
     _birthPlace.dispose();
     _occupation.dispose();
+    _livingCity.dispose();
+    _livingCountry.dispose();
     super.dispose();
   }
 
   List<Member> get _candidates =>
-      widget.tree.members.where((m) => m.id != widget.existing?.id).toList()
+      widget.tree.members
+          .where((m) => m.id != widget.existing?.id && m.id != widget.child?.id)
+          .toList()
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   Future<void> _pickDate(bool birth) async {
@@ -150,16 +183,35 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       motherId: _motherId,
       spouseId: _spouseId,
       claimedByMe: widget.existing?.claimedByMe ?? false,
-      photoUrl: _photoUrl.text.trim().isEmpty ? null : _photoUrl.text.trim(),
+      photoUrl:
+          _pickedPhoto?.dataUri ??
+          (_photoUrl.text.trim().isNotEmpty
+              ? _photoUrl.text.trim()
+              : _photoValue),
       photoUrls: List.of(widget.existing?.photoUrls ?? const []),
       birthPlace: _birthPlace.text.trim(),
       deathPlace: widget.existing?.deathPlace ?? '',
       occupation: _occupation.text.trim(),
+      livingCity: _livingCity.text.trim(),
+      livingCountry: _livingCountry.text.trim(),
+      showOnMap: _showOnMap,
       marriageDate: _marriage,
       events: List.of(widget.existing?.events ?? const []),
       memories: List.of(widget.existing?.memories ?? const []),
     );
     await state.upsertMember(widget.tree, member);
+    if (_pickedPhoto != null) {
+      // Upload to backend when configured; local data URI otherwise.
+      await state.setProfilePhoto(widget.tree, member, _pickedPhoto!);
+    }
+    if (widget.child != null && widget.childFather != null) {
+      await state.linkAncestor(
+        widget.tree,
+        widget.child!,
+        member,
+        father: widget.childFather!,
+      );
+    }
     if (mounted) Navigator.pop(context, member);
   }
 
@@ -168,7 +220,15 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing == null ? l10n.addMember : l10n.editMember),
+        title: Text(
+          widget.child != null
+              ? (widget.childFather!
+                    ? l10n.addFatherOf(widget.child!.name)
+                    : l10n.addMotherOf(widget.child!.name))
+              : widget.existing == null
+              ? l10n.addMember
+              : l10n.editMember,
+        ),
         actions: [
           IconButton(
             tooltip: l10n.save,
@@ -179,125 +239,164 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       ),
       body: HeritageBackground(
         child: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-          children: [
-            TextFormField(
-              controller: _name,
-              autofocus: widget.existing == null,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: l10n.name,
-                border: const OutlineInputBorder(),
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              TextFormField(
+                controller: _name,
+                autofocus: widget.existing == null,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.name,
+                  border: const OutlineInputBorder(),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? l10n.required : null,
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? l10n.required : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<Gender>(
-              key: ValueKey(_gender),
-              initialValue: _gender,
-              decoration: InputDecoration(
-                labelText: l10n.gender,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<Gender>(
+                key: ValueKey(_gender),
+                initialValue: _gender,
+                decoration: InputDecoration(
+                  labelText: l10n.gender,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  for (final g in Gender.values)
+                    DropdownMenuItem(
+                      value: g,
+                      child: Text(genderLabel(l10n, g)),
+                    ),
+                ],
+                onChanged: (g) => setState(() => _gender = g ?? Gender.other),
               ),
-              items: [
-                for (final g in Gender.values)
-                  DropdownMenuItem(value: g, child: Text(genderLabel(l10n, g))),
-              ],
-              onChanged: (g) => setState(() => _gender = g ?? Gender.other),
-            ),
-            _dateField(l10n.birthDate, _birth, true),
-            _dateField(l10n.deathDate, _death, false),
-            const SizedBox(height: 8),
-            _personDropdown(
-              label: l10n.father,
-              value: _fatherId,
-              onChanged: (v) => setState(() => _fatherId = v),
-            ),
-            const SizedBox(height: 16),
-            _personDropdown(
-              label: l10n.mother,
-              value: _motherId,
-              onChanged: (v) => setState(() => _motherId = v),
-            ),
-            const SizedBox(height: 16),
-            _personDropdown(
-              label: l10n.spouse,
-              value: _spouseId,
-              onChanged: (v) => setState(() => _spouseId = v),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _photoUrl,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                labelText: l10n.photoUrl,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.photo_outlined),
+              _dateField(l10n.birthDate, _birth, true),
+              _dateField(l10n.deathDate, _death, false),
+              const SizedBox(height: 8),
+              _personDropdown(
+                label: l10n.father,
+                value: _fatherId,
+                onChanged: (v) => setState(() => _fatherId = v),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _birthPlace,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: l10n.birthPlace,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.place_outlined),
+              const SizedBox(height: 16),
+              _personDropdown(
+                label: l10n.mother,
+                value: _motherId,
+                onChanged: (v) => setState(() => _motherId = v),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _occupation,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: l10n.occupation,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.work_outline),
+              const SizedBox(height: 16),
+              _personDropdown(
+                label: l10n.spouse,
+                value: _spouseId,
+                onChanged: (v) => setState(() => _spouseId = v),
               ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.favorite_outline),
-              title: Text(l10n.marriageDate),
-              subtitle: Text(
-                _marriage == null
-                    ? l10n.notSet
-                    : DateFormat.yMMMMd(
-                        Localizations.localeOf(context).toLanguageTag(),
-                      ).format(_marriage!),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _photoUrl,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: l10n.photoUrl,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.photo_outlined),
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _marriage ?? DateTime.now(),
-                  firstDate: DateTime(1000),
-                  lastDate: DateTime(DateTime.now().year + 1),
-                );
-                if (picked != null) setState(() => _marriage = picked);
-              },
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _notes,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: l10n.notes,
-                alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _birthPlace,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.birthPlace,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.place_outlined),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _save,
-              icon: const Icon(Icons.save_outlined),
-              label: Text(l10n.save),
-            ),
-          ],
-        ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _occupation,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.occupation,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.work_outline),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _livingCity,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: l10n.livingCity,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.location_city_outlined),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _livingCountry,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: l10n.livingCountry,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.public_outlined),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.map_outlined),
+                title: Text(l10n.showOnMap),
+                subtitle: Text(l10n.showOnMapHint),
+                value: _showOnMap,
+                onChanged: (v) => setState(() => _showOnMap = v),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.favorite_outline),
+                title: Text(l10n.marriageDate),
+                subtitle: Text(
+                  _marriage == null
+                      ? l10n.notSet
+                      : DateFormat.yMMMMd(
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ).format(_marriage!),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _marriage ?? DateTime.now(),
+                    firstDate: DateTime(1000),
+                    lastDate: DateTime(DateTime.now().year + 1),
+                  );
+                  if (picked != null) setState(() => _marriage = picked);
+                },
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _notes,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: l10n.notes,
+                  alignLabelWithHint: true,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: _save,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.save),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -421,6 +520,21 @@ Future<void> showMemberDetail(
               if (member.birthPlace.isNotEmpty)
                 Text(l10n.bornIn(member.birthPlace)),
               if (member.occupation.isNotEmpty) Text(member.occupation),
+              if (member.showOnMap && member.livingLabel.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.place_rounded,
+                        size: 17,
+                        color: Heritage.gold,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(l10n.livingIn(member.livingLabel)),
+                    ],
+                  ),
+                ),
               if (member.allPhotos.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -441,8 +555,10 @@ Future<void> showMemberDetail(
                             image: true,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                url,
+                              child: Image(
+                                image:
+                                    memberPhotoProvider(url) ??
+                                    const AssetImage('assets/demo/ggp1.jpg'),
                                 width: 96,
                                 height: 96,
                                 fit: BoxFit.cover,
@@ -464,6 +580,71 @@ Future<void> showMemberDetail(
                   ),
                 ),
               ],
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (member.fatherId == null)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.man_outlined),
+                      label: Text(l10n.addFather),
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        await Navigator.push<Member>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MemberFormScreen(
+                              tree: tree,
+                              child: member,
+                              childFather: true,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  if (member.motherId == null)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.woman_outlined),
+                      label: Text(l10n.addMother),
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        await Navigator.push<Member>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MemberFormScreen(
+                              tree: tree,
+                              child: member,
+                              childFather: false,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  if (member.claimedByMe)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.link_off_outlined),
+                      label: Text(l10n.unbindProfile),
+                      onPressed: () async {
+                        await state.unbindMyProfile();
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
+                      },
+                    )
+                  else if (state.myProfile == null)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.verified_outlined),
+                      label: Text(l10n.thisIsMe),
+                      onPressed: () async {
+                        await state.bindMyProfile(member);
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
+                      },
+                    ),
+                ],
+              ),
               _detailSection(sheetContext, context, tree, member, state),
               relativeRow(l10n.parents, tree.parentsOf(member)),
               relativeRow(l10n.spouse, [?spouse]),
@@ -534,17 +715,48 @@ Widget _detailSection(
         children: [
           OutlinedButton.icon(
             icon: const Icon(Icons.add_a_photo_outlined),
-            label: Text(l10n.addPhoto),
+            label: Text(l10n.uploadPhoto),
             onPressed: () async {
-              final url = await promptText(
+              final choice = await showPhotoChoiceSheet(
                 context,
-                title: l10n.addPhoto,
-                label: l10n.photoUrl,
-                confirmLabel: l10n.save,
+                hasPhoto: member.allPhotos.isNotEmpty,
               );
-              if (url != null) {
-                await state.addPhoto(tree, member, url);
+              if (choice == null || !context.mounted) return;
+              if (choice == PhotoChoice.remove) {
+                await state.removeProfilePhoto(tree, member);
                 await refresh();
+              } else if (choice == PhotoChoice.url) {
+                final url = await promptText(
+                  context,
+                  title: l10n.usePhotoUrl,
+                  label: l10n.photoUrl,
+                  confirmLabel: l10n.save,
+                );
+                if (url != null) {
+                  member.photoUrl = url;
+                  await state.addPhoto(tree, member, url);
+                  await refresh();
+                }
+              } else {
+                if (!context.mounted) return;
+                final messenger = ScaffoldMessenger.of(context);
+                final picked = await pickAndCropPhoto(
+                  context,
+                  camera: choice == PhotoChoice.camera,
+                );
+                if (picked != null) {
+                  final uploaded = await state.setProfilePhoto(
+                    tree,
+                    member,
+                    picked,
+                  );
+                  if (!uploaded && state.syncConfigured) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.photoUploadFailed)),
+                    );
+                  }
+                  await refresh();
+                }
               }
             },
           ),

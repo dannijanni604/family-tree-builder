@@ -6,7 +6,15 @@ an optional REST backend can be configured in Settings for sync.
 
 ## Features (v1 + phase 2 connect/matching)
 
-- Multiple families/trees: create, rename, delete.
+- **One person, one family**: create your family or join one with a
+  family code — never both, never a second one. Creating/joining
+  another family is blocked (explained in the UI; backend returns
+  `409 one_family_only`) until you leave/unbind with confirmation.
+  Inside your one family you add people of every generation: parents,
+  grandparents, great-grandfather and great-grandmother (member
+  detail → Add father / Add mother, repeated upwards). Imports
+  (JSON/GEDCOM) merge their people into your one family. Older
+  multi-family data is migrated by merging everyone into one family.
 - Members: add/edit/delete with name, gender, birth/death dates, notes and
   initials avatars. Relationships: father, mother, spouse (kept reciprocal);
   children and siblings are derived.
@@ -25,8 +33,7 @@ an optional REST backend can be configured in Settings for sync.
 - **Connect Family** (people icon): family invite code `FTB-XXXX-XXXX`
   to share/join and bind your profile, privacy controls (discoverable
   opt-in, hide living), possible-relative recommendations including
-  **common-ancestor** matching (works offline between local trees and
-  online against discoverable families), link requests accept/reject,
+  **common-ancestor** matching (online against discoverable families), link requests accept/reject,
   relationship/cousin finder. Competitor research: `docs/competitor-research.md`.
 - API client stub (`lib/services/api_client.dart`, `http` package): base URL
   configurable in Settings, offline local mode by default. When a URL is set,
@@ -71,3 +78,35 @@ cd backend && cp .env.example .env && npm install && npm run build && npm start
   `memories`, `media` CRUD, `/timeline`, `/places`, `/reminders`,
   `/insights`, `/duplicates`, member merge, `/trees/import-gedcom`,
   `/poster.svg`.
+
+
+## Profile photos and tree connectors
+
+- Upload a real profile photo from gallery, camera, or web file picker in
+  the member form / member detail; square-crop with drag + zoom, compressed
+  to a 512x512 JPEG. Photos show in tree nodes, member lists, home avatar
+  stack and profile detail, with initials as fallback.
+- Offline, the compressed photo is stored locally as a data URI. With a
+  backend + token configured it uploads to
+  `POST /trees/:treeId/members/:memberId/photo` (auth, editor role,
+  JPEG/PNG/WebP magic-byte + 1.5 MB validation) and is served from
+  `GET /trees/:treeId/members/:memberId/photos/:photoId` by unguessable id.
+- Tree connectors use a family-bus layout: gold spouse link between card
+  edges, then one orthogonal drop from the couple midpoint to a shared
+  horizontal bus, with straight arrow-headed drops into each child.
+  Generation labels and a legend explain the lines; the tree fits the
+  screen width on open.
+
+## Dashboard and family map
+
+- Premium dashboard home: hero stats (members, generations, cities),
+  quick actions, living-map preview, upcoming reminders, profile
+  completeness and family members.
+- Where relatives live: each member has a living city + country and an
+  opt-in "Show on family map" switch (off by default). Exact addresses
+  are never stored; pins sit on the city centre from a built-in
+  gazetteer (~110 Pakistan + diaspora cities), clustered per city with
+  a list underneath. Unknown cities still list, just without a pin.
+- Backend: `living_city` / `living_country` / `show_on_map` member
+  fields, viewer masking of non-opted-in cities, and
+  `GET /trees/:treeId/locations` (city clusters + hidden count).

@@ -87,7 +87,9 @@ test("phase3: media/events/memories, timeline, places, reminders, insights, dupl
   ].join("\n");
   const imported = await req("POST", "/trees/import-gedcom", { token, body: { gedcom: ged, name: "Imported" } });
   assert.equal(imported.status, 201, JSON.stringify(imported.data));
-  assert.equal(imported.data.members.length, 3);
+  // One-family rule: GEDCOM people merge into the existing family.
+  assert.equal(imported.data.mergedIntoExistingFamily, true);
+  assert.equal(imported.data.members.length, 5);
   const son = imported.data.members.find((m) => m.name === "Son Ditta");
   assert.equal(son.parentIds.length, 2);
   const haji = imported.data.members.find((m) => m.name === "Haji Ditta");

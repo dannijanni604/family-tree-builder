@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -206,6 +207,23 @@ class ApiClient {
       'POST',
       '/matching/link-requests/$requestId/${accept ? 'accept' : 'reject'}',
     );
+  }
+
+  /// POST /trees/:treeId/members/:memberId/photo — uploads a cropped
+  /// JPEG and returns its servable URL (absolute when possible).
+  Future<String> uploadMemberPhoto(
+    String treeId,
+    String memberId,
+    Uint8List jpegBytes,
+  ) async {
+    final body = await _json('POST', '/trees/$treeId/members/$memberId/photo', {
+      'mimeType': 'image/jpeg',
+      'dataBase64': base64Encode(jpegBytes),
+    });
+    final url = body['url']?.toString() ?? body['photoUrl']?.toString() ?? '';
+    if (url.isEmpty) throw const ApiException('Upload returned no URL');
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    return '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}$url';
   }
 
   void _ensureOk(http.Response res) {

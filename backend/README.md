@@ -51,8 +51,8 @@ not visible to you, 409 conflict, 429 auth rate limit).
 | `POST /auth/register` | — | `{name,email,password}` (password ≥ 8) → `201 {token,user}` |
 | `POST /auth/login` | — | `{email,password}` → `{token,user}` |
 | `GET /auth/me` | user | → `{user}` |
-| `GET /trees` | user | → `{trees:[{id,ownerId,name,description,role,memberCount,createdAt,updatedAt}]}` (owned + shared) |
-| `POST /trees` | user | `{name,description?}` → `201 {tree}` |
+| `GET /trees` | user | → `{trees:[...]}` your one family (owned or joined), at most one |
+| `POST /trees` | user | `{name,description?}` → `201 {tree}`; `409 one_family_only` if you already belong to a family |
 | `GET /trees/:treeId` | viewer+ | → `{tree}` |
 | `PUT /trees/:treeId` | editor+ | `{name?,description?}` → `{tree}` |
 | `DELETE /trees/:treeId` | owner | → `{ok:true}` (members/shares cascade) |
@@ -123,3 +123,37 @@ so migration is mechanical:
 - `GET /matching/recommendations?treeId=` possible same person + common ancestor vs discoverable families (living hidden).
 - `POST /matching/link-requests`, `GET /matching/link-requests`, `POST /matching/link-requests/:id/accept|reject`, `GET /matching/links`.
 - `GET /trees/:id/export.ged` GEDCOM 5.5.1 (living masked for viewers when hideLiving).
+
+
+## One person, one family
+
+`users.family_tree_id` binds each person to exactly one family (created
+or joined by code/share). Creating a second family, joining another by
+code, or being shared into another returns `409 one_family_only`.
+Ancestors (great-grandfather, great-grandmother, ...) are members added
+to the same family. `POST /me/family/leave` with `{confirm:true}`
+unbinds: members lose share + profile binding; an owner leaving
+deletes the family and unbinds everyone. JSON/GEDCOM imports merge
+people into the existing family. Pre-rule databases are migrated on
+open: earliest owned (else joined) family is kept, people from other
+owned families are merged in, other shares/bindings are dropped, and
+unique indexes enforce one owned tree / one share / one bound profile
+per user.
+
+
+## Profile photos and tree connectors
+
+- Upload a real profile photo from gallery, camera, or web file picker in
+  the member form / member detail; square-crop with drag + zoom, compressed
+  to a 512x512 JPEG. Photos show in tree nodes, member lists, home avatar
+  stack and profile detail, with initials as fallback.
+- Offline, the compressed photo is stored locally as a data URI. With a
+  backend + token configured it uploads to
+  `POST /trees/:treeId/members/:memberId/photo` (auth, editor role,
+  JPEG/PNG/WebP magic-byte + 1.5 MB validation) and is served from
+  `GET /trees/:treeId/members/:memberId/photos/:photoId` by unguessable id.
+- Tree connectors use a family-bus layout: gold spouse link between card
+  edges, then one orthogonal drop from the couple midpoint to a shared
+  horizontal bus, with straight arrow-headed drops into each child.
+  Generation labels and a legend explain the lines; the tree fits the
+  screen width on open.

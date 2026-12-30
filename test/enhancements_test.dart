@@ -33,7 +33,7 @@ void main() {
   test('timeline, places, reminders, insights', () {
     final tree = sample();
     final timeline = familyTimeline(tree);
-    expect(timeline.first.date.year, 1948);
+    expect(timeline.first.date.year, 1920);
     expect(timeline.any((e) => e.kind == 'marriage'), isTrue);
     expect(timeline.any((e) => e.kind == 'memory'), isTrue);
     expect(
@@ -51,7 +51,10 @@ void main() {
       isTrue,
     );
     final insights = treeInsights(tree);
-    expect(insights.withPhotos, 1);
+    expect(
+      insights.withPhotos,
+      tree.members.length,
+    ); // demo portraits + added photo
     expect(insights.memories, greaterThanOrEqualTo(2));
     expect(insights.completeness, inInclusiveRange(0, 1));
     expect(insights.surnameCounts['Khan'], tree.members.length);
@@ -64,11 +67,14 @@ void main() {
       dupes.any((d) => {d.a.id, d.b.id}.containsAll(['gp1', 'dup'])),
       isTrue,
     );
-    expect(filterMembers(tree, '', MemberFilter.withPhoto).length, 1);
+    expect(
+      filterMembers(tree, '', MemberFilter.withPhoto).length,
+      tree.members.length,
+    );
     expect(filterMembers(tree, 'lahore', MemberFilter.all).length, 1);
     expect(
       filterMembers(tree, '', MemberFilter.roots).map((m) => m.id),
-      contains('gp1'),
+      contains('ggp1'),
     );
     expect(tree.mergeMembers('gp1', 'dup'), isTrue);
     expect(tree.byId('dup'), isNull);

@@ -63,7 +63,7 @@ function normGender(v: unknown): string {
 }
 
 // ---------- serializers ----------
-const userOut = (u: any) => ({ id: u.id, email: u.email, name: u.name, createdAt: u.created_at });
+const userOut = (u: any) => ({ id: u.id, email: u.email, name: u.name, familyTreeId: u.family_tree_id ?? null, createdAt: u.created_at });
 const treeOut = (t: any, role?: Role, memberCount?: number) => ({
   id: t.id, ownerId: t.owner_id, name: t.name, description: t.description,
   discoverable: !!t.discoverable, hideLiving: t.hide_living === undefined ? true : !!t.hide_living,
@@ -79,6 +79,8 @@ const memberOut = (m: any) => ({
   photoUrls: JSON.parse(m.photo_urls ?? "[]"),
   birthPlace: m.birth_place ?? "", deathPlace: m.death_place ?? "",
   occupation: m.occupation ?? "", marriageDate: m.marriage_date ?? null,
+  livingCity: m.living_city ?? "", livingCountry: m.living_country ?? "",
+  showOnMap: m.show_on_map === 1,
   createdAt: m.created_at, updatedAt: m.updated_at,
 });
 const shareOut = (s: any) => ({
@@ -127,10 +129,44 @@ export function createApp(opts: AppOptions = {}) {
   }
   const me = (req: Request) => (req as any).user;
 
+  // ---- one person, one family ----
+  // A person belongs to exactly one family: the one they created or
+  // joined by code/share. Creating or joining another is a 409 until
+  // they leave (POST /me/family/leave). Ancestors such as
+  // great-grandfather/great-grandmother are added as members of the
+  // same family, never as a new family.
+  const oneFamily = () => new ApiError(409, "one_family_only",
+    "You already belong to a family. One person has one family: add people (including great-grandfather and great-grandmother) to it, or leave it first to create or join a different family.");
+  function familyOf(user: any): any | null {
+    if (user.family_tree_id) {
+      const t = db.prepare("SELECT * FROM trees WHERE id=?").get(user.family_tree_id);
+      if (t) return t;
+      db.prepare("UPDATE users SET family_tree_id=NULL WHERE id=?").run(user.id);
+      user.family_tree_id = null;
+    }
+    const owned = db.prepare("SELECT * FROM trees WHERE owner_id=? ORDER BY created_at").get(user.id);
+    const shared = owned ?? db.prepare(
+      "SELECT t.* FROM shares s JOIN trees t ON t.id=s.tree_id WHERE s.user_id=? OR s.email=? ORDER BY s.created_at"
+    ).get(user.id, user.email);
+    if (shared) bindFamily(user, shared.id);
+    return shared ?? null;
+  }
+  function bindFamily(user: any, treeId: string) {
+    db.prepare("UPDATE users SET family_tree_id=? WHERE id=?").run(treeId, user.id);
+    user.family_tree_id = treeId;
+  }
+  function assertNoFamily(user: any, exceptTreeId?: string) {
+    const fam = familyOf(user);
+    if (fam && fam.id !== exceptTreeId) throw oneFamily();
+    return fam;
+  }
+
   // ---------- access control ----------
   function treeAccess(treeId: string, user: any): { tree: any; role: Role } {
     const tree = db.prepare("SELECT * FROM trees WHERE id = ?").get(treeId);
     if (!tree) throw notFound("Tree not found");
+    const fam = familyOf(user);
+    if (fam && fam.id !== tree.id) throw notFound("Tree not found");
     if (tree.owner_id === user.id) return { tree, role: "owner" };
     const share = db.prepare(
       "SELECT * FROM shares WHERE tree_id = ? AND (user_id = ? OR email = ?)"
@@ -180,13 +216,18 @@ export function createApp(opts: AppOptions = {}) {
         if (row) stack.push(...JSON.parse(row.parent_ids));
       }
     }
-    const photoUrl = body.photoUrl !== undefined ? (body.photoUrl === null ? null : optString(body.photoUrl, "photoUrl", 2000)) : existing?.photo_url ?? null;
+    const photoUrl = body.photoUrl !== undefined ? (body.photoUrl === null ? null : optString(body.photoUrl, "photoUrl", 600000)) : existing?.photo_url ?? null;
     const photoUrls = body.photoUrls !== undefined ? idArray(body.photoUrls, "photoUrls") : existing ? JSON.parse(existing.photo_urls ?? "[]") : [];
     const birthPlace = body.birthPlace !== undefined ? optString(body.birthPlace, "birthPlace", 300) : existing?.birth_place ?? "";
     const deathPlace = body.deathPlace !== undefined ? optString(body.deathPlace, "deathPlace", 300) : existing?.death_place ?? "";
     const occupation = body.occupation !== undefined ? optString(body.occupation, "occupation", 300) : existing?.occupation ?? "";
     const marriageDate = body.marriageDate !== undefined ? optDate(body.marriageDate, "marriageDate") : existing?.marriage_date ?? null;
-    return { name, gender, birthDate, deathDate, notes, parentIds, spouseIds, photoUrl, photoUrls, birthPlace, deathPlace, occupation, marriageDate };
+    // Living location: city + country only, never an exact address.
+    // showOnMap is opt-in (default off).
+    const livingCity = body.livingCity !== undefined ? optString(body.livingCity, "livingCity", 120) : existing?.living_city ?? "";
+    const livingCountry = body.livingCountry !== undefined ? optString(body.livingCountry, "livingCountry", 120) : existing?.living_country ?? "";
+    const showOnMap = body.showOnMap !== undefined ? body.showOnMap === true : existing?.show_on_map === 1;
+    return { name, gender, birthDate, deathDate, notes, parentIds, spouseIds, photoUrl, photoUrls, birthPlace, deathPlace, occupation, marriageDate, livingCity, livingCountry, showOnMap };
   }
 
   const wrap = (fn: (req: Request, res: Response) => unknown) =>
@@ -209,8 +250,16 @@ export function createApp(opts: AppOptions = {}) {
     const user = { id: crypto.randomUUID(), email, name, created_at: now() };
     db.prepare("INSERT INTO users (id,email,name,password_hash,created_at) VALUES (?,?,?,?,?)")
       .run(user.id, email, name, await bcrypt.hash(password, 10), user.created_at);
-    // claim any pending shares invited to this email
-    db.prepare("UPDATE shares SET user_id = ? WHERE email = ? AND user_id IS NULL").run(user.id, email);
+    // Claim at most one pending share: one person, one family. Other
+    // pending invites to this email stay unclaimed and grant no access.
+    const pending = db.prepare(
+      "SELECT * FROM shares WHERE email = ? AND user_id IS NULL ORDER BY created_at"
+    ).get(email);
+    if (pending) {
+      db.prepare("UPDATE shares SET user_id = ? WHERE id = ?").run(user.id, pending.id);
+      db.prepare("UPDATE users SET family_tree_id = ? WHERE id = ?").run(pending.tree_id, user.id);
+      (user as any).family_tree_id = pending.tree_id;
+    }
     res.status(201).json({ token: sign(user), user: userOut(user) });
   }));
 
@@ -236,15 +285,19 @@ export function createApp(opts: AppOptions = {}) {
       FROM trees t LEFT JOIN shares s ON s.tree_id = t.id AND (s.user_id = ? OR s.email = ?)
       WHERE t.owner_id = ? OR s.id IS NOT NULL
       GROUP BY t.id ORDER BY t.updated_at DESC`).all(user.id, user.id, user.email, user.id);
-    res.json({ trees: rows.map((t: any) => treeOut(t, t.role, t.mc)) });
+    const fam = familyOf(user);
+    const mine = fam ? rows.filter((t: any) => t.id === fam.id) : rows.slice(0, 1);
+    res.json({ trees: mine.map((t: any) => treeOut(t, t.role, t.mc)) });
   });
 
   app.post("/trees", auth, wrap((req, res) => {
+    assertNoFamily(me(req));
     const name = reqString(req.body?.name, "name", 200);
     const description = optString(req.body?.description, "description", 2000);
     const t = { id: crypto.randomUUID(), owner_id: me(req).id, name, description, created_at: now(), updated_at: now() };
     db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
       .run(t.id, t.owner_id, t.name, t.description, t.created_at, t.updated_at);
+    bindFamily(me(req), t.id);
     res.status(201).json({ tree: treeOut(t, "owner", 0) });
   }));
 
@@ -257,14 +310,20 @@ export function createApp(opts: AppOptions = {}) {
     const membersIn = body.members ?? srcTree.members ?? [];
     if (!Array.isArray(membersIn)) throw bad("members must be an array");
     if (membersIn.length > 5000) throw bad("members exceeds 5000 limit");
-    const treeId = crypto.randomUUID();
+    // Importing adds people to your one family; it never creates a
+    // second family for someone who already belongs to one.
+    const existingFam = familyOf(me(req));
+    if (existingFam) requireRole(existingFam.id, me(req), "editor");
+    const treeId = existingFam ? existingFam.id : crypto.randomUUID();
     const idMap = new Map<string, string>();
     for (const m of membersIn) if (m && typeof m.id === "string") idMap.set(m.id, crypto.randomUUID());
     db.exec("BEGIN");
     try {
       const ts = now();
-      db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
-        .run(treeId, me(req).id, name, description, ts, ts);
+      if (!existingFam) {
+        db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+          .run(treeId, me(req).id, name, description, ts, ts);
+      }
       for (const m of membersIn) {
         if (!m || typeof m !== "object") throw bad("each member must be an object");
         const memberName = reqString(m.name, "member name", 200);
@@ -281,8 +340,10 @@ export function createApp(opts: AppOptions = {}) {
       }
       db.exec("COMMIT");
     } catch (e) { db.exec("ROLLBACK"); throw e; }
+    if (!existingFam) bindFamily(me(req), treeId);
     const tree = db.prepare("SELECT * FROM trees WHERE id = ?").get(treeId);
-    res.status(201).json({ tree: treeOut(tree, "owner", memberCount(treeId)), members: listMembers(treeId).map(memberOut) });
+    const role = existingFam ? treeAccess(treeId, me(req)).role : "owner";
+    res.status(201).json({ tree: treeOut(tree, role, memberCount(treeId)), members: listMembers(treeId).map(memberOut), mergedIntoExistingFamily: !!existingFam });
   }));
 
   app.get("/trees/:treeId", auth, wrap((req, res) => {
@@ -301,8 +362,35 @@ export function createApp(opts: AppOptions = {}) {
 
   app.delete("/trees/:treeId", auth, wrap((req, res) => {
     const { tree } = requireRole(req.params.treeId, me(req), "owner");
+    db.prepare("UPDATE users SET family_tree_id=NULL WHERE family_tree_id=?").run(tree.id);
     db.prepare("DELETE FROM trees WHERE id = ?").run(tree.id); // members/shares cascade
     res.json({ ok: true, deletedTreeId: tree.id });
+  }));
+
+  // Leave/unbind from your one family. Required before creating or
+  // joining a different family. Owners leaving delete the family
+  // (everyone bound to it is unbound); members lose their share and
+  // profile binding but the family and their person record remain.
+  app.post("/me/family/leave", auth, wrap((req, res) => {
+    if (req.body?.confirm !== true) throw bad("confirm:true is required to leave your family");
+    const user = me(req);
+    const fam = familyOf(user);
+    if (!fam) throw notFound("You do not belong to a family");
+    const wasOwner = fam.owner_id === user.id;
+    db.exec("BEGIN");
+    try {
+      if (wasOwner) {
+        db.prepare("UPDATE users SET family_tree_id=NULL WHERE family_tree_id=?").run(fam.id);
+        db.prepare("DELETE FROM trees WHERE id=?").run(fam.id);
+      } else {
+        db.prepare("DELETE FROM shares WHERE tree_id=? AND (user_id=? OR email=?)").run(fam.id, user.id, user.email);
+        db.prepare("UPDATE members SET linked_user_id=NULL WHERE tree_id=? AND linked_user_id=?").run(fam.id, user.id);
+        db.prepare("UPDATE users SET family_tree_id=NULL WHERE id=?").run(user.id);
+      }
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    user.family_tree_id = null;
+    res.json({ ok: true, leftTreeId: fam.id, wasOwner, familyDeleted: wasOwner });
   }));
 
   // ---------- members ----------
@@ -311,7 +399,8 @@ export function createApp(opts: AppOptions = {}) {
     let members = listMembers(req.params.treeId).map(memberOut);
     if (role === "viewer" && tree.hide_living) {
       members = members.map((m: any) => (!m.deathDate && m.linkedUserId !== me(req).id)
-        ? { ...m, birthDate: null, notes: "", privacyMasked: true } : m);
+        ? { ...m, birthDate: null, notes: "", privacyMasked: true,
+            ...(m.showOnMap ? {} : { livingCity: "", livingCountry: "" }) } : m);
     }
     res.json({ members });
   }));
@@ -320,11 +409,12 @@ export function createApp(opts: AppOptions = {}) {
     requireRole(req.params.treeId, me(req), "editor");
     const v = validateMemberBody(req.body ?? {}, req.params.treeId);
     const m = { id: crypto.randomUUID(), created_at: now(), updated_at: now() };
-    db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,photo_url,photo_urls,birth_place,death_place,occupation,marriage_date,created_at,updated_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,photo_url,photo_urls,birth_place,death_place,occupation,marriage_date,living_city,living_country,show_on_map,created_at,updated_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
       .run(m.id, req.params.treeId, v.name, v.gender, v.birthDate, v.deathDate, v.notes,
            JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds), v.photoUrl, JSON.stringify(v.photoUrls),
-           v.birthPlace, v.deathPlace, v.occupation, v.marriageDate, m.created_at, m.updated_at);
+           v.birthPlace, v.deathPlace, v.occupation, v.marriageDate,
+           v.livingCity, v.livingCountry, v.showOnMap ? 1 : 0, m.created_at, m.updated_at);
     db.prepare("UPDATE trees SET updated_at=? WHERE id=?").run(now(), req.params.treeId);
     res.status(201).json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(m.id)) });
   }));
@@ -341,9 +431,10 @@ export function createApp(opts: AppOptions = {}) {
     const existing = db.prepare("SELECT * FROM members WHERE id=? AND tree_id=?").get(req.params.memberId, req.params.treeId);
     if (!existing) throw notFound("Member not found");
     const v = validateMemberBody(req.body ?? {}, req.params.treeId, existing.id, existing);
-    db.prepare(`UPDATE members SET name=?,gender=?,birth_date=?,death_date=?,notes=?,parent_ids=?,spouse_ids=?,photo_url=?,photo_urls=?,birth_place=?,death_place=?,occupation=?,marriage_date=?,updated_at=? WHERE id=?`)
+    db.prepare(`UPDATE members SET name=?,gender=?,birth_date=?,death_date=?,notes=?,parent_ids=?,spouse_ids=?,photo_url=?,photo_urls=?,birth_place=?,death_place=?,occupation=?,marriage_date=?,living_city=?,living_country=?,show_on_map=?,updated_at=? WHERE id=?`)
       .run(v.name, v.gender, v.birthDate, v.deathDate, v.notes, JSON.stringify(v.parentIds), JSON.stringify(v.spouseIds),
-           v.photoUrl, JSON.stringify(v.photoUrls), v.birthPlace, v.deathPlace, v.occupation, v.marriageDate, now(), existing.id);
+           v.photoUrl, JSON.stringify(v.photoUrls), v.birthPlace, v.deathPlace, v.occupation, v.marriageDate,
+           v.livingCity, v.livingCountry, v.showOnMap ? 1 : 0, now(), existing.id);
     db.prepare("UPDATE trees SET updated_at=? WHERE id=?").run(now(), req.params.treeId);
     res.json({ member: memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(existing.id)) });
   }));
@@ -367,6 +458,55 @@ export function createApp(opts: AppOptions = {}) {
       db.exec("COMMIT");
     } catch (e) { db.exec("ROLLBACK"); throw e; }
     res.json({ ok: true, deletedMemberId: existing.id });
+  }));
+
+  // ---------- profile photo upload ----------
+  // POST a cropped JPEG/PNG/WebP as base64 JSON. Stored in SQLite and
+  // served by unguessable id; the member's photoUrl is updated when
+  // the member already exists on the backend.
+  app.post("/trees/:treeId/members/:memberId/photo", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "editor");
+    const mimeType = reqString(req.body?.mimeType, "mimeType", 60).toLowerCase();
+    const dataBase64 = reqString(req.body?.dataBase64, "dataBase64", 2_200_000);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+      throw bad("mimeType must be image/jpeg, image/png or image/webp");
+    }
+    let data: Buffer;
+    try { data = Buffer.from(dataBase64, "base64"); } catch { throw bad("dataBase64 is not valid base64"); }
+    if (data.length < 100) throw bad("photo data is too small");
+    if (data.length > 1_500_000) throw bad("photo must be at most 1.5 MB after compression");
+    const isJpeg = data[0] === 0xff && data[1] === 0xd8;
+    const isPng = data.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    const isWebp = data.subarray(0, 4).toString() === "RIFF" && data.subarray(8, 12).toString() === "WEBP";
+    if ((mimeType === "image/jpeg" && !isJpeg) ||
+        (mimeType === "image/png" && !isPng) ||
+        (mimeType === "image/webp" && !isWebp)) {
+      throw bad("photo bytes do not match mimeType");
+    }
+    const id = crypto.randomUUID();
+    db.prepare("INSERT INTO member_photos (id,tree_id,member_id,mime_type,data,created_at) VALUES (?,?,?,?,?,?)")
+      .run(id, req.params.treeId, req.params.memberId, mimeType, data, now());
+    const url = `/trees/${req.params.treeId}/members/${req.params.memberId}/photos/${id}`;
+    const existing = db.prepare("SELECT id FROM members WHERE id=? AND tree_id=?")
+      .get(req.params.memberId, req.params.treeId);
+    if (existing) {
+      db.prepare("UPDATE members SET photo_url=?, updated_at=? WHERE id=?")
+        .run(url, now(), req.params.memberId);
+    }
+    res.status(201).json({ id, url, photoUrl: url, mimeType, bytes: data.length });
+  }));
+
+  // Serve an uploaded photo by its unguessable id (image widgets
+  // cannot send auth headers). Ids are random UUIDs, never listed.
+  app.get("/trees/:treeId/members/:memberId/photos/:photoId", wrap((req, res) => {
+    const row = db.prepare(
+      "SELECT mime_type, data FROM member_photos WHERE id=? AND tree_id=? AND member_id=?"
+    ).get(req.params.photoId, req.params.treeId, req.params.memberId);
+    if (!row) throw notFound("Photo not found");
+    res.setHeader("Content-Type", row.mime_type);
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(Buffer.from(row.data));
   }));
 
   // ---------- stats / export ----------
@@ -421,15 +561,22 @@ export function createApp(opts: AppOptions = {}) {
     const role = req.body?.role ?? "viewer";
     if (role !== "viewer" && role !== "editor") throw bad("role must be viewer or editor");
     if (email === me(req).email) throw bad("You already own this tree");
-    const invitee = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+    const invitee = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+    if (invitee) assertNoFamily(invitee, tree.id);
+    const pendingElsewhere = db.prepare(
+      "SELECT id FROM shares WHERE email=? AND tree_id<>?"
+    ).get(email, tree.id);
+    if (!invitee && pendingElsewhere) throw oneFamily();
     const existing = db.prepare("SELECT * FROM shares WHERE tree_id=? AND email=?").get(tree.id, email);
     if (existing) {
       db.prepare("UPDATE shares SET role=?, user_id=? WHERE id=?").run(role, invitee?.id ?? existing.user_id, existing.id);
+      if (invitee) bindFamily(invitee, tree.id);
       return res.json({ share: shareOut(db.prepare("SELECT * FROM shares WHERE id=?").get(existing.id)) });
     }
     const share = { id: crypto.randomUUID(), created_at: now() };
     db.prepare("INSERT INTO shares (id,tree_id,email,user_id,role,created_at) VALUES (?,?,?,?,?,?)")
       .run(share.id, tree.id, email, invitee?.id ?? null, role, share.created_at);
+    if (invitee) bindFamily(invitee, tree.id);
     res.status(201).json({ share: shareOut(db.prepare("SELECT * FROM shares WHERE id=?").get(share.id)) });
   }));
 
@@ -508,6 +655,7 @@ export function createApp(opts: AppOptions = {}) {
     const tree = db.prepare("SELECT * FROM trees WHERE id=?").get(invite.tree_id);
     if (!tree) throw notFound("Family not found");
     const user = me(req);
+    assertNoFamily(user, tree.id);
     const isOwner = tree.owner_id === user.id;
     const existing = db.prepare("SELECT * FROM shares WHERE tree_id=? AND (user_id=? OR email=?)")
       .get(tree.id, user.id, user.email);
@@ -544,6 +692,7 @@ export function createApp(opts: AppOptions = {}) {
         boundMember = memberOut(db.prepare("SELECT * FROM members WHERE id=?").get(id));
       }
     }
+    bindFamily(user, tree.id);
     const role: Role = isOwner ? "owner" : invite.role;
     res.json({ tree: treeOut(tree, role, memberCount(tree.id)), role, boundMember });
   }));
@@ -787,6 +936,31 @@ export function createApp(opts: AppOptions = {}) {
     })).sort((a, b) => b.memberIds.length - a.memberIds.length) });
   }));
 
+  // Where relatives are living: city clusters for the family map.
+  // Only living members who opted in (show_on_map) are included;
+  // exact addresses are never stored, so none can leak here.
+  app.get("/trees/:treeId/locations", auth, wrap((req, res) => {
+    requireRole(req.params.treeId, me(req), "viewer");
+    const members = listMembers(req.params.treeId).map(memberOut);
+    const groups = new Map<string, any>();
+    let hidden = 0;
+    for (const m of members) {
+      if (m.deathDate) continue;
+      const city = (m.livingCity ?? "").trim();
+      if (!m.showOnMap || !city) { hidden++; continue; }
+      const country = (m.livingCountry ?? "").trim();
+      const key = `${city.toLowerCase()}|${country.toLowerCase()}`;
+      if (!groups.has(key)) groups.set(key, { city, country, members: [] });
+      groups.get(key).members.push({ id: m.id, name: m.name, photoUrl: m.photoUrl });
+    }
+    const locations = [...groups.values()]
+      .map((g) => ({ ...g, count: g.members.length }))
+      .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+    res.json({ locations, hiddenCount: hidden,
+      cityCount: locations.length,
+      countryCount: new Set(locations.map((g) => g.country.toLowerCase()).filter(Boolean)).size });
+  }));
+
   app.get("/trees/:treeId/reminders", auth, wrap((req, res) => {
     requireRole(req.params.treeId, me(req), "viewer");
     const within = Math.min(366, Math.max(1, parseInt(String(req.query.withinDays ?? "60"), 10) || 60));
@@ -979,13 +1153,17 @@ export function createApp(opts: AppOptions = {}) {
     }
     const people = [...indis.entries()].filter(([, v]) => v.name);
     if (!people.length) throw bad("No people found in GEDCOM");
-    const treeId = crypto.randomUUID();
+    const existingFam = familyOf(me(req));
+    if (existingFam) requireRole(existingFam.id, me(req), "editor");
+    const treeId = existingFam ? existingFam.id : crypto.randomUUID();
     const idMap = new Map(people.map(([xref]) => [xref, crypto.randomUUID()]));
     db.exec("BEGIN");
     try {
       const ts = now();
-      db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
-        .run(treeId, me(req).id, name, "", ts, ts);
+      if (!existingFam) {
+        db.prepare("INSERT INTO trees (id,owner_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+          .run(treeId, me(req).id, name, "", ts, ts);
+      }
       for (const [xref, v] of people) {
         db.prepare(`INSERT INTO members (id,tree_id,name,gender,birth_date,death_date,notes,parent_ids,spouse_ids,birth_place,death_place,occupation,created_at,updated_at)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
@@ -1006,8 +1184,10 @@ export function createApp(opts: AppOptions = {}) {
       }
       db.exec("COMMIT");
     } catch (e) { db.exec("ROLLBACK"); throw e; }
+    if (!existingFam) bindFamily(me(req), treeId);
     const tree = db.prepare("SELECT * FROM trees WHERE id=?").get(treeId);
-    res.status(201).json({ tree: treeOut(tree, "owner", memberCount(treeId)), members: listMembers(treeId).map(memberOut) });
+    const role = existingFam ? treeAccess(treeId, me(req)).role : "owner";
+    res.status(201).json({ tree: treeOut(tree, role, memberCount(treeId)), members: listMembers(treeId).map(memberOut), mergedIntoExistingFamily: !!existingFam });
   }));
 
   app.get("/trees/:treeId/poster.svg", auth, wrap((req, res) => {

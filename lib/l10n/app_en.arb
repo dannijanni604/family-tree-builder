@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
   "appTitle": "Family Tree Builder",
-  "myFamilies": "My Families",
-  "newFamily": "New Family",
+  "myFamilies": "My Family",
+  "newFamily": "Create my family",
   "familyName": "Family name",
   "create": "Create",
   "cancel": "Cancel",
@@ -64,7 +64,7 @@
       }
     }
   },
-  "noFamilies": "No families yet. Create your first family.",
+  "noFamilies": "You have no family yet. Create your one family, or join with a family code.",
   "noMembers": "No members yet. Add the first member.",
   "noResults": "No matching members",
   "demoFamily": "Demo Family",
@@ -133,7 +133,7 @@
   "hideLiving": "Hide living people",
   "hideLivingHint": "Living members are hidden from matching and viewers.",
   "recommendations": "Possible relatives",
-  "noRecommendations": "No possible relatives found yet. Import or add another family branch, or turn on discoverable.",
+  "noRecommendations": "No possible relatives found yet. Add more ancestors, or turn on discoverable.",
   "commonAncestor": "Common ancestor",
   "possibleSamePerson": "Possible same person",
   "matchScore": "{score}% match",
@@ -211,7 +211,7 @@
   "birthday": "Birthday",
   "anniversary": "Anniversary",
   "remembrance": "Remembrance",
-  "daysAway": "In {count} days",
+  "daysAway": "in {count, plural, =1{1 day} other{{count} days}}",
   "@daysAway": {
     "placeholders": {
       "count": {
@@ -283,7 +283,7 @@
   "filterMemories": "With memories",
   "filterRoots": "Roots",
   "onboardingTitle": "Welcome to your family story",
-  "onboardingBody": "Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.",
+  "onboardingBody": "One person has one family. Add people, photos, places and memories — including your great-grandfather and great-grandmother. Share your family code so distant relatives can join and bind their profile.",
   "gotIt": "Got it",
   "exploreDemo": "Explore the demo family",
   "noReminders": "No birthdays or anniversaries coming up soon.",
@@ -304,5 +304,127 @@
         "type": "String"
       }
     }
-  }
+  },
+  "oneFamilyTitle": "One person, one family",
+  "oneFamilyBody": "You already belong to this family, so you cannot create or join another one. Add more people here instead — parents, grandparents, great-grandfather and great-grandmother, and every generation above them.",
+  "leaveFamily": "Leave family",
+  "leaveFamilyTitle": "Leave this family?",
+  "leaveFamilyBody": "You will be unbound from \"{name}\" and this device will no longer show it. Only then can you create or join a different family.",
+  "@leaveFamilyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leave": "Leave",
+  "alreadyOneFamily": "You already belong to a family. Leave it first if you want to create or join a different one.",
+  "joinOnlyNoFamily": "Joining with a code is only for someone who does not belong to a family yet.",
+  "thisIsMe": "This is me",
+  "unbindProfile": "Unbind my profile",
+  "myProfile": "My profile",
+  "addFather": "Add father",
+  "addMother": "Add mother",
+  "addFatherOf": "Add father of {name}",
+  "@addFatherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addMotherOf": "Add mother of {name}",
+  "@addMotherOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBoundTo": "Your profile: {name}",
+  "@profileBoundTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importIntoMyFamily": "Imported people are added to your one family.",
+  "uploadPhoto": "Upload profile photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove photo",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "usePhotoUrl": "Use photo URL",
+  "cropPhoto": "Crop photo",
+  "usePhoto": "Use photo",
+  "dragToPosition": "Drag to position, use slider to zoom",
+  "profilePhoto": "Profile photo",
+  "photoUploadFailed": "Photo could not be uploaded. It was saved on this device.",
+  "parentsChildren": "Parents to children",
+  "spouseLink": "Spouse link",
+  "generationLabel": "Gen {number}",
+  "@generationLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard": "Dashboard",
+  "familyMap": "Family map",
+  "whereRelativesLive": "Where relatives live",
+  "livingCity": "Living city",
+  "livingCountry": "Living country",
+  "showOnMap": "Show on family map",
+  "showOnMapHint": "City only, never exact address. Off unless you turn it on.",
+  "mapPrivacyNote": "Pins sit on the city centre. Exact homes are never stored or shown.",
+  "noMapLocations": "No relatives on the map yet. Add a living city and turn on “Show on family map”.",
+  "quickActions": "Quick actions",
+  "recentMembers": "Family members",
+  "viewMap": "View map",
+  "citiesCount": "{count, plural, =1{1 city} other{{count} cities}}",
+  "@citiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countriesCount": "{count, plural, =1{1 country} other{{count} countries}}",
+  "@countriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativesHere": "{count, plural, =1{1 relative} other{{count} relatives}}",
+  "@relativesHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenFromMap": "{count, plural, =1{1 living relative not shown (privacy or no city yet)} other{{count} living relatives not shown (privacy or no city yet)}}",
+  "@hiddenFromMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCompleteness": "Profile completeness",
+  "livingIn": "Living in {place}",
+  "@livingIn": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "openTree": "Open tree",
+  "noRemindersSoon": "No birthdays or anniversaries in the next 60 days.",
+  "today": "Today"
 }

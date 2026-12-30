@@ -44,21 +44,23 @@ void main() {
   group('FamilyTree relationships', () {
     test('demo tree: generations, children, siblings, stats', () {
       final tree = demoTree('Demo');
-      expect(tree.members, hasLength(7));
-      expect(tree.generationCount, 3);
+      expect(tree.members, hasLength(9));
+      expect(tree.generationCount, 4);
       final gens = tree.generations();
-      expect(gens['gp1'], 0);
-      expect(gens['p1'], 1);
-      expect(gens['c1'], 2);
+      expect(gens['ggp1'], 0);
+      expect(gens['gp1'], 1);
+      expect(gens['p1'], 2);
+      expect(gens['c1'], 3);
+      expect(gens['gp2'], gens['gp1']); // spouses share a row
       expect(tree.childrenOf('p1').map((m) => m.id), ['c1', 'c2']);
       expect(tree.siblingsOf(tree.byId('c1')!).map((m) => m.id), ['c2']);
       expect(tree.siblingsOf(tree.byId('p1')!).map((m) => m.id), ['a1']);
       final stats = tree.stats;
-      expect(stats.total, 7);
-      expect(stats.generations, 3);
-      expect(stats.deceased, 1);
+      expect(stats.total, 9);
+      expect(stats.generations, 4);
+      expect(stats.deceased, 3);
       expect(stats.living, 6);
-      expect(stats.oldest!.id, 'gp1');
+      expect(stats.oldest!.id, 'ggp1');
       expect(stats.youngest!.id, 'c2');
     });
 
@@ -67,7 +69,7 @@ void main() {
       expect(tree.search('noor').single.id, 'c2');
       expect(tree.search('FOUNDER').single.id, 'gp1');
       expect(tree.search('zzz'), isEmpty);
-      expect(tree.search(''), hasLength(7));
+      expect(tree.search(''), hasLength(9));
     });
 
     test('spouse links stay reciprocal; delete scrubs references', () {
@@ -107,7 +109,7 @@ void main() {
     test('tree JSON round-trip and import decoding shapes', () {
       final tree = demoTree('Demo');
       final listJson = jsonEncode([tree.toJson()]);
-      expect(AppState.decodeTrees(listJson).single.members, hasLength(7));
+      expect(AppState.decodeTrees(listJson).single.members, hasLength(9));
       expect(
         AppState.decodeImport(jsonEncode(tree.toJson())).single.id,
         'demo',
@@ -128,7 +130,7 @@ void main() {
     test('rows are generations, spouses adjacent, no overlap in a row', () {
       final tree = demoTree('Demo');
       final layout = TreeLayout(tree);
-      expect(layout.positions, hasLength(7));
+      expect(layout.positions, hasLength(9));
       final gp1 = layout.positionOf('gp1')!;
       final gp2 = layout.positionOf('gp2')!;
       final c1 = layout.positionOf('c1')!;

@@ -107,6 +107,9 @@ class Member {
     List<String>? photoUrls,
     this.birthPlace = '',
     this.deathPlace = '',
+    this.livingCity = '',
+    this.livingCountry = '',
+    this.showOnMap = false,
     this.occupation = '',
     this.marriageDate,
     List<LifeEvent>? events,
@@ -131,6 +134,19 @@ class Member {
   final List<String> photoUrls;
   String birthPlace;
   String deathPlace;
+
+  /// Where this relative lives now — city + country only, never an
+  /// exact address. Shown on the family map only when [showOnMap]
+  /// (opt-in, off by default).
+  String livingCity;
+  String livingCountry;
+  bool showOnMap;
+
+  String get livingLabel => livingCity.trim().isEmpty
+      ? ''
+      : (livingCountry.trim().isEmpty
+            ? livingCity.trim()
+            : '${livingCity.trim()}, ${livingCountry.trim()}');
   String occupation;
   DateTime? marriageDate;
   final List<LifeEvent> events;
@@ -192,6 +208,9 @@ class Member {
     photoUrls: List.of(photoUrls),
     birthPlace: birthPlace,
     deathPlace: deathPlace,
+    livingCity: livingCity,
+    livingCountry: livingCountry,
+    showOnMap: showOnMap,
     occupation: occupation,
     marriageDate: marriageDate,
     events: events.map((e) => e.copy()).toList(),
@@ -213,6 +232,9 @@ class Member {
     'photoUrls': photoUrls,
     'birthPlace': birthPlace,
     'deathPlace': deathPlace,
+    'livingCity': livingCity,
+    'livingCountry': livingCountry,
+    'showOnMap': showOnMap,
     'occupation': occupation,
     'marriageDate': marriageDate?.toIso8601String(),
     'events': events.map((e) => e.toJson()).toList(),
@@ -236,6 +258,9 @@ class Member {
     ],
     birthPlace: json['birthPlace']?.toString() ?? '',
     deathPlace: json['deathPlace']?.toString() ?? '',
+    livingCity: json['livingCity']?.toString() ?? '',
+    livingCountry: json['livingCountry']?.toString() ?? '',
+    showOnMap: json['showOnMap'] == true,
     occupation: json['occupation']?.toString() ?? '',
     marriageDate: DateTime.tryParse(json['marriageDate']?.toString() ?? ''),
     events: [
@@ -348,6 +373,31 @@ class FamilyTree {
     for (final m in members) {
       depth(m, <String>{});
     }
+    // Spouses share a generation row even when only one side has known
+    // parents (e.g. grandmother next to grandfather, below the
+    // great-grandparents), and children sit below both parents.
+    for (var pass = 0; pass < members.length; pass++) {
+      var changed = false;
+      for (final m in members) {
+        final spouse = byId(m.spouseId);
+        if (spouse != null) {
+          final g = math.max(memo[m.id] ?? 0, memo[spouse.id] ?? 0);
+          if (memo[m.id] != g || memo[spouse.id] != g) {
+            memo[m.id] = g;
+            memo[spouse.id] = g;
+            changed = true;
+          }
+        }
+        for (final parent in parentsOf(m)) {
+          final g = (memo[parent.id] ?? 0) + 1;
+          if ((memo[m.id] ?? 0) < g) {
+            memo[m.id] = g;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
     return memo;
   }
 
@@ -415,6 +465,9 @@ class FamilyTree {
     if (keep.notes.isEmpty) keep.notes = drop.notes;
     if (keep.birthPlace.isEmpty) keep.birthPlace = drop.birthPlace;
     if (keep.deathPlace.isEmpty) keep.deathPlace = drop.deathPlace;
+    if (keep.livingCity.isEmpty) keep.livingCity = drop.livingCity;
+    if (keep.livingCountry.isEmpty) keep.livingCountry = drop.livingCountry;
+    keep.showOnMap = keep.showOnMap || drop.showOnMap;
     if (keep.occupation.isEmpty) keep.occupation = drop.occupation;
     if (keep.gender == Gender.other) keep.gender = drop.gender;
     keep.fatherId ??= drop.fatherId == keepId ? null : drop.fatherId;
@@ -518,8 +571,8 @@ class NodePosition {
 class TreeLayout {
   TreeLayout(
     this.tree, {
-    this.nodeWidth = 148,
-    this.nodeHeight = 104,
+    this.nodeWidth = 156,
+    this.nodeHeight = 112,
     this.hGap = 36,
     this.vGap = 72,
   });
@@ -604,7 +657,9 @@ class TreeLayout {
   }
 }
 
-/// Three-generation sample family seeded on first run.
+/// Four-generation sample family seeded on first run. It shows the rule:
+/// one person has one family, and ancestors (great-grandfather and
+/// great-grandmother) are added as people inside that same family.
 FamilyTree demoTree(String name) {
   Member m(
     String id,
@@ -617,6 +672,7 @@ FamilyTree demoTree(String name) {
     String? spouse,
     String notes = '',
   }) => Member(
+    photoUrl: 'asset:assets/demo/$id.jpg',
     id: id,
     name: n,
     gender: g,
@@ -632,11 +688,31 @@ FamilyTree demoTree(String name) {
     name: name,
     members: [
       m(
+        'ggp1',
+        'Haji Muhammad Khan',
+        Gender.male,
+        1920,
+        died: 1995,
+        spouse: 'ggp2',
+        notes: 'Great-grandfather.',
+      ),
+      m(
+        'ggp2',
+        'Maryam Khan',
+        Gender.female,
+        1924,
+        died: 2001,
+        spouse: 'ggp1',
+        notes: 'Great-grandmother.',
+      ),
+      m(
         'gp1',
         'Ahmed Khan',
         Gender.male,
         1948,
         died: 2020,
+        father: 'ggp1',
+        mother: 'ggp2',
         spouse: 'gp2',
         notes: 'Founder of the family home.',
       ),
@@ -677,6 +753,20 @@ FamilyTree demoTree(String name) {
       date: DateTime(1990, 7, 1),
     ),
   );
+  // Where the living relatives are now (opted in to the family map).
+  void lives(String id, String city, String country) {
+    final m = tree.byId(id)!;
+    m.livingCity = city;
+    m.livingCountry = country;
+    m.showOnMap = true;
+  }
+
+  lives('gp2', 'Okara', 'Pakistan');
+  lives('p1', 'Lahore', 'Pakistan');
+  lives('p2', 'Lahore', 'Pakistan');
+  lives('a1', 'Dubai', 'UAE');
+  lives('c1', 'Lahore', 'Pakistan');
+  lives('c2', 'London', 'United Kingdom');
   tree.byId('p1')!.birthPlace = 'Okara';
   tree.byId('p1')!.occupation = 'Teacher';
   return tree;

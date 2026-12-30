@@ -13,10 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Family Tree Builder';
 
   @override
-  String get myFamilies => 'My Families';
+  String get myFamilies => 'My Family';
 
   @override
-  String get newFamily => 'New Family';
+  String get newFamily => 'Create my family';
 
   @override
   String get familyName => 'Family name';
@@ -183,7 +183,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noFamilies => 'No families yet. Create your first family.';
+  String get noFamilies =>
+      'You have no family yet. Create your one family, or join with a family code.';
 
   @override
   String get noMembers => 'No members yet. Add the first member.';
@@ -320,7 +321,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRecommendations =>
-      'No possible relatives found yet. Import or add another family branch, or turn on discoverable.';
+      'No possible relatives found yet. Add more ancestors, or turn on discoverable.';
 
   @override
   String get commonAncestor => 'Common ancestor';
@@ -433,7 +434,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysAway(int count) {
-    return 'In $count days';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'in $_temp0';
   }
 
   @override
@@ -564,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Add people, photos, places and memories. Share your family code so distant relatives can join and bind their profile.';
+      'One person has one family. Add people, photos, places and memories — including your great-grandfather and great-grandmother. Share your family code so distant relatives can join and bind their profile.';
 
   @override
   String get gotIt => 'Got it';
@@ -590,4 +597,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberPhoto(String name) {
     return 'Photo of $name';
   }
+
+  @override
+  String get oneFamilyTitle => 'One person, one family';
+
+  @override
+  String get oneFamilyBody =>
+      'You already belong to this family, so you cannot create or join another one. Add more people here instead — parents, grandparents, great-grandfather and great-grandmother, and every generation above them.';
+
+  @override
+  String get leaveFamily => 'Leave family';
+
+  @override
+  String get leaveFamilyTitle => 'Leave this family?';
+
+  @override
+  String leaveFamilyBody(String name) {
+    return 'You will be unbound from \"$name\" and this device will no longer show it. Only then can you create or join a different family.';
+  }
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get alreadyOneFamily =>
+      'You already belong to a family. Leave it first if you want to create or join a different one.';
+
+  @override
+  String get joinOnlyNoFamily =>
+      'Joining with a code is only for someone who does not belong to a family yet.';
+
+  @override
+  String get thisIsMe => 'This is me';
+
+  @override
+  String get unbindProfile => 'Unbind my profile';
+
+  @override
+  String get myProfile => 'My profile';
+
+  @override
+  String get addFather => 'Add father';
+
+  @override
+  String get addMother => 'Add mother';
+
+  @override
+  String addFatherOf(String name) {
+    return 'Add father of $name';
+  }
+
+  @override
+  String addMotherOf(String name) {
+    return 'Add mother of $name';
+  }
+
+  @override
+  String profileBoundTo(String name) {
+    return 'Your profile: $name';
+  }
+
+  @override
+  String get importIntoMyFamily =>
+      'Imported people are added to your one family.';
+
+  @override
+  String get uploadPhoto => 'Upload profile photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get usePhotoUrl => 'Use photo URL';
+
+  @override
+  String get cropPhoto => 'Crop photo';
+
+  @override
+  String get usePhoto => 'Use photo';
+
+  @override
+  String get dragToPosition => 'Drag to position, use slider to zoom';
+
+  @override
+  String get profilePhoto => 'Profile photo';
+
+  @override
+  String get photoUploadFailed =>
+      'Photo could not be uploaded. It was saved on this device.';
+
+  @override
+  String get parentsChildren => 'Parents to children';
+
+  @override
+  String get spouseLink => 'Spouse link';
+
+  @override
+  String generationLabel(int number) {
+    return 'Gen $number';
+  }
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get familyMap => 'Family map';
+
+  @override
+  String get whereRelativesLive => 'Where relatives live';
+
+  @override
+  String get livingCity => 'Living city';
+
+  @override
+  String get livingCountry => 'Living country';
+
+  @override
+  String get showOnMap => 'Show on family map';
+
+  @override
+  String get showOnMapHint =>
+      'City only, never exact address. Off unless you turn it on.';
+
+  @override
+  String get mapPrivacyNote =>
+      'Pins sit on the city centre. Exact homes are never stored or shown.';
+
+  @override
+  String get noMapLocations =>
+      'No relatives on the map yet. Add a living city and turn on “Show on family map”.';
+
+  @override
+  String get quickActions => 'Quick actions';
+
+  @override
+  String get recentMembers => 'Family members';
+
+  @override
+  String get viewMap => 'View map';
+
+  @override
+  String citiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cities',
+      one: '1 city',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries',
+      one: '1 country',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativesHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relatives',
+      one: '1 relative',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hiddenFromMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count living relatives not shown (privacy or no city yet)',
+      one: '1 living relative not shown (privacy or no city yet)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileCompleteness => 'Profile completeness';
+
+  @override
+  String livingIn(String place) {
+    return 'Living in $place';
+  }
+
+  @override
+  String get openTree => 'Open tree';
+
+  @override
+  String get noRemindersSoon =>
+      'No birthdays or anniversaries in the next 60 days.';
+
+  @override
+  String get today => 'Today';
 }

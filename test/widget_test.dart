@@ -9,13 +9,16 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final state = await AppState.load(demoName: 'Demo Family');
     expect(state.trees, hasLength(1));
-    expect(state.trees.single.members, hasLength(7));
+    expect(state.trees.single.members, hasLength(9));
 
     await tester.pumpWidget(FamilyTreeApp(state: state));
     await tester.pumpAndSettle();
 
     // Home: localized title + seeded family.
-    expect(find.text('My Families'), findsOneWidget);
+    expect(find.text('My Family'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Demo Family'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     expect(find.text('Demo Family'), findsOneWidget);
 
     // Open the family -> tree canvas with person cards.
